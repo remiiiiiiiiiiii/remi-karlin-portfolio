@@ -1,12 +1,22 @@
 import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getNewProjects, agencyLine, type ProjectVideoEntry } from "@/lib/projects";
+import { getNewProjects, getPreviewVideos, agencyLine, type Project, type ProjectVideoEntry } from "@/lib/projects";
 import { pageMeta } from "@/lib/seo";
 import Footer from "@/components/Footer";
 import ProjectVideo from "@/components/ProjectVideo";
 import ScrollReveal from "@/components/ScrollReveal";
 import ImageGallery from "@/components/ImageGallery";
+import CyclingVideo from "@/components/CyclingVideo";
+
+const VERTICAL = new Set(["9:16", "4:5"]);
+
+// Same check as the project page: a portrait first clip gets the portrait hero frame.
+function heroIsPortrait(project: Project): boolean {
+  const first = getPreviewVideos(project)[0];
+  const v = project.videos.find((x) => x.previewVideo === first);
+  return !!v?.aspect && VERTICAL.has(v.aspect);
+}
 
 export const metadata: Metadata = pageMeta({
   title: "New",
@@ -21,12 +31,39 @@ function videoKey(v: ProjectVideoEntry, i: number) {
 export default function NewPage() {
   const items = getNewProjects();
 
+  const lead = items[0];
+  const heroSrcs = lead ? getPreviewVideos(lead) : [];
+  const hasHero = !!lead && heroSrcs.length > 0;
+
   return (
     <main className="page project-page">
-      <header className="page-header" style={{ paddingBottom: 32 }}>
-        <div className="page-eyebrow">Recent work</div>
-        <h1 className="page-title">New</h1>
-      </header>
+      {hasHero ? (
+        <div className={heroIsPortrait(lead) ? "project-hero project-hero--portrait" : "project-hero"}>
+          <div className="project-video-frame">
+            <CyclingVideo srcs={heroSrcs} />
+          </div>
+          <div className="project-hero-overlay">
+            <div className="project-hero-inner">
+              <div className="project-hero-eyebrow">New</div>
+              <h1 className="project-hero-title">
+                <Link href={`/work/${lead.slug}`}>{lead.title}</Link>
+              </h1>
+              <div className="project-hero-tagline">
+                {lead.agency ? `${lead.agency.name} · ${lead.tag}` : lead.tag}
+              </div>
+              <div className="project-hero-meta">
+                <span>{lead.year}</span>
+                <span>{lead.location}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <header className="page-header" style={{ paddingBottom: 32 }}>
+          <div className="page-eyebrow">Recent work</div>
+          <h1 className="page-title">New</h1>
+        </header>
+      )}
 
       {items.length === 0 && (
         <section className="project-section">
@@ -38,13 +75,19 @@ export default function NewPage() {
         const agency = project.agency;
         // The label above already shows the tag, so this line is only location and year.
         const meta = [project.location, project.year].filter(Boolean).join(" · ");
+        // The hero already shows the first project's tag, title, location and year.
+        const inHero = hasHero && pi === 0;
         return (
           <section key={project.slug} className="project-section" aria-label={project.title}>
-            <div className="project-section-label">{agency ? `${agency.name} · ${project.tag}` : project.tag}</div>
-            <h2 className="project-section-title">
-              <Link href={`/work/${project.slug}`}>{project.title}</Link>
-            </h2>
-            {meta && (
+            {!inHero && (
+              <>
+                <div className="project-section-label">{agency ? `${agency.name} · ${project.tag}` : project.tag}</div>
+                <h2 className="project-section-title">
+                  <Link href={`/work/${project.slug}`}>{project.title}</Link>
+                </h2>
+              </>
+            )}
+            {meta && !inHero && (
               <div className="page-subtitle" style={{ marginTop: 0, marginBottom: 24 }}>
                 {meta}
               </div>

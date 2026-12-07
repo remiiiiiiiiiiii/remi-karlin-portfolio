@@ -870,24 +870,24 @@
         "Year": "2026",
         "Location": "Colombia",
         "Roles": "Cinematography · Editing · Color",
-        "Camera": "Lumix S5II",
-        "Lens": "Lumix 20–60mm f/3.5–5.6",
+        "Camera": "Lumix S5II · Sony a5100",
+        "Lens": "Lumix S 18mm f/1.8",
         "Post": "DaVinci Resolve"
       }
     },
     {
       "slug": "travel",
       "title": "Travel",
-      "subtitle": "Six places, one camera",
+      "subtitle": "Seven places, two cameras",
       "shortDescription": "All the travel films in one place.",
       "tag": "Travel films",
       "category": "travel",
-      "year": "2024–25",
-      "location": "Hong Kong · France · Spain · Morocco · Venice · New York",
+      "year": "2024–26",
+      "location": "Hong Kong · France · Spain · Morocco · Venice · New York · Colombia",
       "roles": ["Cinematographer", "Editor", "Colorist"],
-      "description": "Personal films shot while travelling, from Hong Kong to New York, on a Lumix S5II. Each one is graded fresh in DaVinci Resolve: the grade evolves from film to film, with a film-emulation look running through all of them.",
+      "description": "Personal films shot while travelling, from Hong Kong to Colombia, on a Lumix S5II and a Sony a5100. Each one is graded fresh in DaVinci Resolve: the grade evolves from film to film, with a film-emulation look running through all of them.",
       "previewVideo": "/videos/newyork-preview.mp4",
-      "heroClips": ["/videos/newyork-preview.mp4", "/videos/spain-preview.mp4", "/videos/venice-preview.mp4"],
+      "heroClips": ["/videos/colombia-preview.mp4", "/videos/newyork-preview.mp4", "/videos/spain-preview.mp4", "/videos/venice-preview.mp4"],
       "coverImage": "",
       "thumbnail": "/images/thumbs/travel.webp",
       "featured": 8,
@@ -895,8 +895,8 @@
       "custom": true,
       "videos": [],
       "credits": {
-        "Camera": "Lumix S5II",
-        "Lens": "Lumix 20–60mm f/3.5–5.6",
+        "Camera": "Lumix S5II · Sony a5100",
+        "Lens": "Lumix 20–60mm f/3.5–5.6 · Lumix S 18mm f/1.8",
         "Post": "DaVinci Resolve"
       }
     },

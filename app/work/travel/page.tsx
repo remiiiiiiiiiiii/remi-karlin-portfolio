@@ -11,10 +11,10 @@ const SLUG = "travel";
 const hub = getProject(SLUG);
 
 export const metadata = pageMeta({
-  title: "Travel Films — Hong Kong to New York | Remi Karlin",
+  title: "Travel Films — Hong Kong to Colombia | Remi Karlin",
   description:
     hub?.description ??
-    "Personal travel films shot between Hong Kong and New York, filmed on a Lumix S5II and graded in DaVinci Resolve.",
+    "Personal travel films shot between Hong Kong and Colombia, filmed on a Lumix S5II and a Sony a5100 and graded in DaVinci Resolve.",
   path: `/work/${SLUG}`,
 });
 
@@ -38,7 +38,7 @@ export default function TravelHub() {
     "@type": "CollectionPage",
     "@id": `${pageUrl}#page`,
     url: pageUrl,
-    name: "Travel Films — Hong Kong to New York",
+    name: "Travel Films — Hong Kong to Colombia",
     description: hub.description,
     inLanguage: "en",
     isPartOf: { "@id": WEBSITE_ID },
