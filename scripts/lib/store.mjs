@@ -41,3 +41,32 @@ export function save(root, data) {
   JSON.parse(fs.readFileSync(tmp, "utf8"));
   fs.renameSync(tmp, file);
 }
+
+// ---------- data/new.json: the list behind the /new page ----------
+export const NEW_DEFAULT_MAX = 3;
+
+export function newPath(root) {
+  return path.join(root, "data", "new.json");
+}
+
+/** { max, slugs } (newest first). A missing file reads as an empty list with the default max; `exists` says which. */
+export function loadNew(root) {
+  const file = newPath(root);
+  if (!fs.existsSync(file)) return { max: NEW_DEFAULT_MAX, slugs: [], exists: false };
+  const data = JSON.parse(fs.readFileSync(file, "utf8"));
+  if (!data || !Number.isInteger(data.max) || data.max < 1 || !Array.isArray(data.slugs) || data.slugs.some((s) => typeof s !== "string")) {
+    throw new UserError('data/new.json must look like { "max": 3, "slugs": ["slug"] }.');
+  }
+  return { max: data.max, slugs: data.slugs, exists: true };
+}
+
+/** Same formatting as the other data files: 2-space indent, string arrays inline, trailing newline. */
+export function saveNew(root, list) {
+  const file = newPath(root);
+  const text = serialize({ max: list.max, slugs: list.slugs }) + "\n";
+  JSON.parse(text);
+  const tmp = file + ".tmp";
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(tmp, text);
+  fs.renameSync(tmp, file);
+}

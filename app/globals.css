@@ -184,6 +184,11 @@ button {
     gap: 18px;
   }
 }
+@media (max-width: 380px) {
+  .nav-links {
+    gap: 14px;
+  }
+}
 
 /* PreviewVideo: poster <img> underneath, <video> fades in over it once it is playing */
 .pv {

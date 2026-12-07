@@ -9,11 +9,12 @@ import { parseArgs, UserError } from "./lib/args.mjs";
 import { parseYoutubeSpec, parseYoutubeId } from "./lib/youtube.mjs";
 import os from "node:os";
 import { findFfmpeg, encodePreview, encodeFull, makePosters, convertImage, makeThumbnail, probeMedia, findOptimizer, runOptimizer } from "./lib/media.mjs";
-import { load, save } from "./lib/store.mjs";
+import { load, save, loadNew, saveNew, dataPath, newPath } from "./lib/store.mjs";
 import {
   CATEGORIES, buildEntry, insertionIndex, setFeatured, unsetFeatured, setHidden,
   moveTo, densify, findIndex, listRows, formatTable, validateSlug, setField, buildCaseEntry,
   FULL_MAX_SEC, classifyAspect, parseAspect, parseAgency, parseFullSpec, isPending, pendingCount, setBefore,
+  pushNew, dropNew, describeNew,
 } from "./lib/ops.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -30,6 +31,7 @@ const HELP = `Usage: node scripts/add-project.mjs <command> [options]
                   [--pending "Title"] (repeatable) a film that will go on YouTube later (no id yet; fill it with set-youtube)
                   [--aspect 9:16|16:9|1:1|4:5|3:2|other] (override the detected aspect of the new videos)
                   [--agency "Havas Play|havas-play"] [--client "KFC"]
+                  [--no-new] (do not put it on the New page list; by default it goes first in data/new.json)
                   [--json file.json] [--force] [--dry-run]
   add-video <slug> [--youtube "URL|title"] [--full "film.mp4|title"] [--pending "Title"] [--aspect A] [--preview clip.mp4] [--dry-run]
   set-youtube <slug> <n|title> <url>   fill the YouTube id of video n (1-based) or the one whose title matches; clears pending,
@@ -47,9 +49,13 @@ const HELP = `Usage: node scripts/add-project.mjs <command> [options]
   add-case        --slug s --title T --tag "Brand Identity" --year 2025 --description D --thumbnail image.jpg
                   [--subtitle S] [--location L] [--roles "Art Director,Brand Designer"] [--short D]
                   [--credit "Key=Value"] (repeatable) [--agency "Name|slug"] [--client C] [--position N] [--y 0..1] [--force]
+                  [--no-new] (do not put it on the New page list)
                   adds a category "other" entry; the custom page app/work/<slug>/ is still yours to create
-  remove <slug> [--delete-media]
-  list            slug, category, featured, hidden, videos, pending (videos waiting for YouTube), preview clip, thumbnail
+  new <slug>      put an existing project first on the New page list (data/new.json: newest first, at most "max" slugs)
+  unnew <slug>    take it off the New page list
+  remove <slug> [--delete-media]   also drops the slug from the New page list
+  list            slug, category, featured, hidden, videos, pending (videos waiting for YouTube), preview clip, thumbnail,
+                  then a line with the New page list
 
 Global: --root <dir> (default: the repo this script lives in), --dry-run (print the plan, change nothing).`;
 
@@ -286,6 +292,7 @@ function cmdAdd(ctx, flags) {
   const next = [...projects];
   next.splice(index, 0, entry);
   const featureChanges = o.featured !== undefined ? setFeatured(next, o.slug, Number(o.featured)) : [];
+  const newPlan = planNew(ctx, flags, o.slug);
 
   log(ctx.dryRun ? "DRY RUN: nothing will be written.\n" : "");
   log(`Planned entry for "${o.slug}" (position ${index + 1} of ${next.length} in projects.json):`);
@@ -294,13 +301,17 @@ function cmdAdd(ctx, flags) {
   for (const j of fullJobs) log(`  full:    ${j.src} -> ${path.relative(ctx.root, j.out)}`);
   for (const j of imageJobs) log(`  image:   ${j.src} -> ${path.relative(ctx.root, j.out)}`);
   featureChanges.forEach((l) => log("  " + l));
+  newPlan.lines.forEach((l) => log("  " + l));
   warnings.forEach((w) => log("  note: " + w));
   if (ctx.dryRun) return false;
 
   try {
     runMedia(ctx, previewJobs, imageJobs, fullJobs);
     data.projects = next;
-    save(ctx.root, data);
+    withBackup([dataPath(ctx.root), newPath(ctx.root)], () => {
+      save(ctx.root, data);
+      if (newPlan.next) saveNew(ctx.root, newPlan.next);
+    });
   } catch (e) {
     rollback(ctx);
     throw e;
@@ -591,6 +602,7 @@ function cmdAddCase(ctx, flags) {
   const next = [...projects];
   next.splice(index, 0, entry);
   const pageExists = fs.existsSync(path.join(ctx.root, "app", "work", o.slug, "page.tsx"));
+  const newPlan = planNew(ctx, flags, o.slug);
 
   log(ctx.dryRun ? "DRY RUN: nothing will be written.\n" : "");
   log(`Planned case study "${o.slug}" (position ${index + 1} of ${next.length} in projects.json):`);
@@ -598,12 +610,16 @@ function cmdAddCase(ctx, flags) {
   if (thumbJob) log(`  thumbnail: ${thumbJob.src} -> ${path.relative(ctx.root, thumbJob.out)} (2.39:1, + -tiny.webp)`);
   if (!o.location) log("  note: no --location");
   if (!o.short) log("  note: --short not given: used the first sentence of the description");
+  newPlan.lines.forEach((l) => log("  " + l));
   if (ctx.dryRun) { caseReminder(o.slug, pageExists); return false; }
 
   try {
     if (thumbJob) makeThumb(ctx, thumbJob.src, o.slug, y);
     data.projects = next;
-    save(ctx.root, data);
+    withBackup([dataPath(ctx.root), newPath(ctx.root)], () => {
+      save(ctx.root, data);
+      if (newPlan.next) saveNew(ctx.root, newPlan.next);
+    });
   } catch (e) {
     rollback(ctx);
     throw e;
@@ -624,6 +640,44 @@ Until it exists the card opens the generic project page, which is made for video
   cp app/work/b1nbags-process/page.tsx app/work/${slug}/page.tsx    # process / slides (use one of the two)
 Then put images in public/images/${slug}/ (hyphens, no spaces), list them in data/${slug}-images.json
 (no fs.readdirSync), edit the copy, and run "npm run media" to optimise. See docs/CONTENT.md.`);
+}
+
+// ---------- New page list (data/new.json) ----------
+/** What `add` / `add-case` do to the New list: { next, lines }. next is null when nothing changes (--no-new). */
+function planNew(ctx, flags, slug) {
+  if (flags["no-new"]) return { next: null, lines: ["New list: left alone (--no-new)."] };
+  const cur = loadNew(ctx.root);
+  const next = pushNew(cur, slug);
+  const lines = [`New list${cur.exists ? "" : " (data/new.json will be created, max " + cur.max + ")"}: ${describeNew(next)}`];
+  const dropped = cur.slugs.filter((s) => s !== slug && !next.slugs.includes(s));
+  if (dropped.length) lines.push(`  dropped from New (over max ${cur.max}): ${dropped.join(", ")}`);
+  return { next, lines };
+}
+
+function cmdNew(ctx, slug) {
+  if (!slug) throw new UserError("Usage: new <slug>");
+  const { projects } = load(ctx.root);
+  const project = projects[findIndex(projects, slug)];
+  const cur = loadNew(ctx.root);
+  const next = pushNew(cur, slug);
+  log(`New list: ${describeNew(cur)}  ->  ${describeNew(next)}`);
+  const dropped = cur.slugs.filter((s) => s !== slug && !next.slugs.includes(s));
+  if (dropped.length) log(`  dropped from New (over max ${cur.max}): ${dropped.join(", ")}`);
+  if (project.hidden) log("  note: this project is hidden, so it will not show on the New page until you unhide it.");
+  if (ctx.dryRun) { log("DRY RUN: nothing written."); return false; }
+  saveNew(ctx.root, next);
+  return true;
+}
+
+function cmdUnnew(ctx, slug) {
+  if (!slug) throw new UserError("Usage: unnew <slug>");
+  const cur = loadNew(ctx.root);
+  if (!cur.slugs.includes(slug)) { log(`"${slug}" is not on the New list (${describeNew(cur)}). Nothing to do.`); return false; }
+  const next = dropNew(cur, slug);
+  log(`New list: ${describeNew(cur)}  ->  ${describeNew(next)}`);
+  if (ctx.dryRun) { log("DRY RUN: nothing written."); return false; }
+  saveNew(ctx.root, next);
+  return true;
 }
 
 // ---------- small state commands ----------
@@ -664,11 +718,18 @@ function cmdRemove(ctx, slug, flags) {
   }
   const existing = [...files].filter((f) => fs.existsSync(f));
   densify(data.projects);
+  const curNew = loadNew(ctx.root);
+  const nextNew = dropNew(curNew, slug);
+  const onNew = curNew.slugs.includes(slug);
   log(`Removing "${slug}" from projects.json (it was position ${idx + 1}).`);
+  if (onNew) log(`  New list: ${describeNew(curNew)}  ->  ${describeNew(nextNew)}`);
   if (!existing.length) log("  no media files owned only by this project.");
   existing.forEach((f) => log(`  ${flags["delete-media"] ? (ctx.dryRun ? "would delete" : "delete") : "left in place"}: ${path.relative(ctx.root, f)}`));
   if (ctx.dryRun) { log("DRY RUN: nothing written."); return false; }
-  save(ctx.root, data);
+  withBackup([dataPath(ctx.root), newPath(ctx.root)], () => {
+    save(ctx.root, data);
+    if (onNew) saveNew(ctx.root, nextNew);
+  });
   if (flags["delete-media"]) {
     for (const f of existing) fs.rmSync(f, { force: true });
     const imgDir = ctx.pub("images", slug);
@@ -687,7 +748,7 @@ function gitSummary(ctx) {
   if (top.status !== 0) return;
   let real; try { real = fs.realpathSync(ctx.root); } catch { real = ctx.root; }
   if (fs.realpathSync(top.stdout.trim()) !== real) return;
-  const stat = git("diff", "--stat", "--", "data/projects.json", "public");
+  const stat = git("diff", "--stat", "--", "data/projects.json", "data/new.json", "public");
   const untracked = git("status", "--short", "--untracked-files=all", "--", "public").stdout.split("\n").filter((l) => l.startsWith("??"));
   log("\ngit diff --stat (data/ and public/):");
   log(stat.stdout.trim() || "  (no tracked changes)");
@@ -698,7 +759,7 @@ function gitSummary(ctx) {
 // ---------- main ----------
 function main() {
   const { flags, positionals } = parseArgs(process.argv.slice(2));
-  const known = new Set(["add", "add-case", "add-video", "set-youtube", "add-gallery", "set-preview", "set-thumbnail", "feature", "unfeature", "hide", "unhide", "move", "remove", "list", "help"]);
+  const known = new Set(["add", "add-case", "add-video", "set-youtube", "add-gallery", "set-preview", "set-thumbnail", "feature", "unfeature", "hide", "unhide", "move", "new", "unnew", "remove", "list", "help"]);
   let cmd = positionals[0];
   let args = positionals.slice(1);
   if (!cmd || !known.has(cmd)) {
@@ -730,10 +791,14 @@ function main() {
     case "move":
       if (!args[0] || !args[1]) throw new UserError("Usage: move <slug> <position>");
       changed = mutate(ctx, (ps) => { const r = moveTo(ps, args[0], args[1]); return [`moved ${args[0]}: ${r.from} -> ${r.to}`]; }); break;
+    case "new": changed = cmdNew(ctx, args[0]); break;
+    case "unnew": changed = cmdUnnew(ctx, args[0]); break;
     case "remove": changed = cmdRemove(ctx, args[0], flags); break;
     case "list": {
       const ps = load(ctx.root).projects;
+      const newList = loadNew(ctx.root);
       log(formatTable(listRows(ps)));
+      log(`\nNew page list (newest first, max ${newList.max}): ${describeNew(newList)}`);
       const pending = ps.reduce((n, p) => n + pendingCount(p), 0);
       if (pending) log(`\n${pending} film(s) waiting for a YouTube upload. Fill with: set-youtube <slug> <n|title> <url>`);
       return;

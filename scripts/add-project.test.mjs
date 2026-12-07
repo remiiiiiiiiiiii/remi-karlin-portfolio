@@ -662,5 +662,119 @@ test("projects.json is still valid and well-formed after everything", () => {
   assert.deepEqual(f, f.map((_, i) => i + 1), "featured is dense 1..N");
 });
 
+// ---------- New page list (data/new.json) ----------
+/** A bare root with only data/projects.json (the real one) and, optionally, a data/new.json. */
+const newRoot = (name, list) => {
+  const r0 = path.join(tmp, name);
+  fs.mkdirSync(path.join(r0, "data"), { recursive: true });
+  fs.copyFileSync(path.join(REPO, "data", "projects.json"), path.join(r0, "data", "projects.json"));
+  if (list) fs.writeFileSync(path.join(r0, "data", "new.json"), JSON.stringify(list, null, 2) + "\n");
+  return r0;
+};
+const newFile = (r0) => path.join(r0, "data", "new.json");
+const readNew = (r0) => JSON.parse(fs.readFileSync(newFile(r0), "utf8"));
+const addArgs = (slug) => [...baseArgs(slug), "--youtube", "dQw4w9WgXcQ|Film"];
+
+test("add prepends to data/new.json, creating it with max 3 when missing, and trims at max", () => {
+  const r0 = newRoot("new-add");
+  assert.ok(!fs.existsSync(newFile(r0)));
+  assert.equal(runIn(r0, "add", ...addArgs("n-one")).code, 0);
+  assert.equal(fs.readFileSync(newFile(r0), "utf8"), '{\n  "max": 3,\n  "slugs": ["n-one"]\n}\n');
+  for (const s of ["n-two", "n-three", "n-four"]) assert.equal(runIn(r0, "add", ...addArgs(s)).code, 0);
+  assert.deepEqual(readNew(r0), { max: 3, slugs: ["n-four", "n-three", "n-two"] });
+});
+
+test("add-case also prepends to the New list", () => {
+  const r0 = newRoot("new-case", { max: 3, slugs: ["colombia"] });
+  const r = runIn(r0, "add-case", "--slug", "n-case", "--title", "Case", "--tag", "Brand Identity", "--year", "2025",
+    "--description", "A case. More.", "--thumbnail", still);
+  assert.equal(r.code, 0, r.all);
+  assert.deepEqual(readNew(r0).slugs, ["n-case", "colombia"]);
+});
+
+test("add --no-new leaves the New list alone, and does not create it", () => {
+  const r0 = newRoot("new-skip", { max: 3, slugs: ["colombia"] });
+  assert.equal(runIn(r0, "add", ...addArgs("n-skip"), "--no-new").code, 0);
+  assert.deepEqual(readNew(r0), { max: 3, slugs: ["colombia"] });
+  const r1 = newRoot("new-skip-missing");
+  assert.equal(runIn(r1, "add", ...addArgs("n-skip"), "--no-new").code, 0);
+  assert.ok(!fs.existsSync(newFile(r1)));
+});
+
+test("add keeps a custom max and removes a duplicate slug", () => {
+  const r0 = newRoot("new-max", { max: 2, slugs: ["fan-yan", "colombia"] });
+  assert.equal(runIn(r0, "add", ...addArgs("n-max")).code, 0);
+  assert.deepEqual(readNew(r0), { max: 2, slugs: ["n-max", "fan-yan"] });
+});
+
+test("new moves an existing slug to the top, trims at max, rejects unknown slugs", () => {
+  const r0 = newRoot("new-cmd", { max: 3, slugs: ["a-x", "b-x", "colombia"] });
+  assert.equal(runIn(r0, "new", "colombia").code, 0);
+  assert.deepEqual(readNew(r0).slugs, ["colombia", "a-x", "b-x"]);
+  assert.equal(runIn(r0, "new", "fan-yan").code, 0);
+  assert.deepEqual(readNew(r0).slugs, ["fan-yan", "colombia", "a-x"]);
+  const bad = runIn(r0, "new", "no-such-project");
+  assert.equal(bad.code, 1);
+  assert.match(bad.err, /No project with slug/);
+  assert.deepEqual(readNew(r0).slugs, ["fan-yan", "colombia", "a-x"]);
+  const r1 = newRoot("new-cmd-missing");
+  assert.equal(runIn(r1, "new", "fan-yan").code, 0);
+  assert.deepEqual(readNew(r1), { max: 3, slugs: ["fan-yan"] });
+});
+
+test("unnew and remove drop the slug from the New list", () => {
+  const r0 = newRoot("new-drop", { max: 3, slugs: ["fan-yan", "colombia"] });
+  assert.equal(runIn(r0, "unnew", "fan-yan").code, 0);
+  assert.deepEqual(readNew(r0).slugs, ["colombia"]);
+  const again = runIn(r0, "unnew", "fan-yan");
+  assert.equal(again.code, 0);
+  assert.match(again.out, /not on the New list/);
+  assert.equal(runIn(r0, "remove", "colombia").code, 0);
+  assert.deepEqual(readNew(r0), { max: 3, slugs: [] });
+  assert.equal(JSON.parse(fs.readFileSync(path.join(r0, "data", "projects.json"), "utf8")).projects.some((p) => p.slug === "colombia"), false);
+  // remove of a project that is not on the list, with no new.json at all, does not create the file
+  const r1 = newRoot("new-drop-missing");
+  assert.equal(runIn(r1, "remove", "colombia").code, 0);
+  assert.ok(!fs.existsSync(newFile(r1)));
+});
+
+test("--dry-run writes nothing for add, add-case, new, unnew and remove", () => {
+  const r0 = newRoot("new-dry", { max: 3, slugs: ["colombia", "fan-yan"] });
+  const snap = () => [path.join(r0, "data", "projects.json"), newFile(r0)].map((f) => fs.readFileSync(f, "utf8")).join("\n--\n");
+  const before = snap();
+  const outs = [
+    runIn(r0, "add", ...addArgs("n-dry"), "--dry-run"),
+    runIn(r0, "add-case", "--slug", "n-dry-case", "--title", "Case", "--tag", "Brand Identity", "--year", "2025", "--description", "A case. More.", "--thumbnail", still, "--dry-run"),
+    runIn(r0, "new", "fan-yan", "--dry-run"),
+    runIn(r0, "unnew", "colombia", "--dry-run"),
+    runIn(r0, "remove", "colombia", "--dry-run"),
+  ];
+  outs.forEach((r) => assert.equal(r.code, 0, r.all));
+  assert.match(outs[0].out, /New list: n-dry, colombia, fan-yan/);
+  assert.match(outs[2].out, /New list: colombia, fan-yan\s+->\s+fan-yan, colombia/);
+  assert.match(outs[3].out, /New list: colombia, fan-yan\s+->\s+fan-yan/);
+  assert.match(outs[4].out, /New list: colombia, fan-yan\s+->\s+fan-yan/);
+  assert.equal(snap(), before);
+  const r1 = newRoot("new-dry-missing");
+  assert.equal(runIn(r1, "add", ...addArgs("n-dry"), "--dry-run").code, 0);
+  assert.equal(runIn(r1, "new", "fan-yan", "--dry-run").code, 0);
+  assert.ok(!fs.existsSync(newFile(r1)), "dry run must not create data/new.json");
+});
+
+test("list shows the New list on its own line", () => {
+  const r0 = newRoot("new-list", { max: 3, slugs: ["fan-yan", "colombia"] });
+  const r = runIn(r0, "list");
+  assert.equal(r.code, 0, r.all);
+  assert.match(r.out, /New page list \(newest first, max 3\): fan-yan, colombia/);
+});
+
+test("new.json keeps the repo's JSON style after every change", () => {
+  const r0 = newRoot("new-style", { max: 3, slugs: [] });
+  runIn(r0, "new", "fan-yan");
+  const raw = fs.readFileSync(newFile(r0), "utf8");
+  assert.equal(serialize(JSON.parse(raw)) + "\n", raw);
+  assert.ok(raw.endsWith("\n") && !raw.endsWith("\n\n"));
+});
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`\n${passed} tests passed${process.exitCode ? ", with failures" : ""}`);

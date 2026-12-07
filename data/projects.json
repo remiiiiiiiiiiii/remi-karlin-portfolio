@@ -649,6 +649,233 @@
       "hidden": false
     },
     {
+      "slug": "colombia",
+      "title": "Colombia",
+      "subtitle": "Travel · Colombia",
+      "shortDescription": "Short travel film from a trip to Colombia.",
+      "tag": "Travel",
+      "category": "travel",
+      "year": "2026",
+      "location": "Colombia",
+      "roles": ["Cinematographer", "Editor", "Colorist"],
+      "description": "Short travel film from a trip to Colombia.",
+      "previewVideo": "/videos/colombia-preview.mp4",
+      "coverImage": "",
+      "videos": [
+        {
+          "title": "Side quests in Colombia",
+          "youtubeId": "8kf4f4-NQjU",
+          "localVideo": "",
+          "previewVideo": "/videos/colombia-preview.mp4"
+        }
+      ],
+      "galleries": [
+        {
+          "title": "Photos",
+          "images": [
+            {
+              "path": "/images/colombia/dsc03599.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc03600.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc03646.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc03656.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc03659.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc03660.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc03663.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc03687.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc03699.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc03706.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc03768.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc03770.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc03868.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc03876.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc03910.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc03933.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc04043.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc04064.webp",
+              "width": 1600,
+              "height": 2400
+            },
+            {
+              "path": "/images/colombia/dsc04065.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc04089.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc04118.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc04227.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc04254.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/dsc04277.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/p1199153.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/p1199203.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/p1199222.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/p1199239.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/p1199278.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/p1199285.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/p1199313.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/p1199321.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/p1199348.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/p1199352.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/p1199380.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/p1199382.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/p1199385.webp",
+              "width": 1600,
+              "height": 1066
+            },
+            {
+              "path": "/images/colombia/p1199392.webp",
+              "width": 1600,
+              "height": 1066
+            }
+          ]
+        }
+      ],
+      "credits": {
+        "Year": "2026",
+        "Location": "Colombia",
+        "Roles": "Cinematography · Editing · Color",
+        "Camera": "Lumix S5II",
+        "Lens": "Lumix 20–60mm f/3.5–5.6",
+        "Post": "DaVinci Resolve"
+      }
+    },
+    {
       "slug": "travel",
       "title": "Travel",
       "subtitle": "Six places, one camera",

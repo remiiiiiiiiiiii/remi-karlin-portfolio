@@ -62,6 +62,9 @@ export default function Nav() {
         <Link className="nav-link" href="/#work" onClick={goToWork}>
           Work
         </Link>
+        <Link className={`nav-link${pathname.startsWith("/new") ? " active" : ""}`} href="/new">
+          New
+        </Link>
         <Link className={`nav-link${pathname.startsWith("/about") ? " active" : ""}`} href="/about">
           About
         </Link>

@@ -1,7 +1,7 @@
 // Tiny argument parser: --key value, --key=value, boolean flags, repeatable keys.
 export class UserError extends Error {}
 
-const BOOLEAN = new Set(["dry-run", "force", "delete-media", "help", "hidden"]);
+const BOOLEAN = new Set(["dry-run", "force", "delete-media", "help", "hidden", "no-new"]);
 export const REPEATABLE = new Set(["youtube", "preview", "image", "credit", "full", "pending"]);
 
 export function parseArgs(argv) {

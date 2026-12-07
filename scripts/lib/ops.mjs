@@ -323,3 +323,16 @@ export function formatTable(rows) {
   const line = (cells) => cells.map((c, i) => String(c).padEnd(widths[i])).join("  ").trimEnd();
   return [line(cols), line(widths.map((w) => "-".repeat(w))), ...rows.map((r) => line(cols.map((c) => r[c])))].join("\n");
 }
+
+// ---------- New list (data/new.json) ----------
+/** Put slug first, drop duplicates, keep at most `max`. Returns a new { max, slugs }. */
+export function pushNew(list, slug) {
+  const slugs = [slug, ...list.slugs.filter((s) => s !== slug)].slice(0, list.max);
+  return { max: list.max, slugs };
+}
+
+export function dropNew(list, slug) {
+  return { max: list.max, slugs: list.slugs.filter((s) => s !== slug) };
+}
+
+export const describeNew = (list) => (list.slugs.length ? list.slugs.join(", ") : "(empty)");

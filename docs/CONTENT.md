@@ -141,9 +141,29 @@ The poster of a pending film uses the same box. When the first clip of a project
 | `set-youtube <slug> <n\|title> <url>` | Fill the YouTube id of a (pending) video; keeps `localVideo` |
 | `add-gallery <slug> --title T --image f...` | WebP images into `public/images/<slug>/`, appended to `galleries[]` |
 | `add-case ...` | New case study entry (see recipe) |
-| `remove <slug> [--delete-media]` | Delete the entry; with the flag also the clip, posters, thumbnail and images no other project uses |
+| `remove <slug> [--delete-media]` | Delete the entry (and its slug from the New list); with the flag also the clip, posters, thumbnail and images no other project uses |
 
 A project only works in the hero if it has a `previewVideo`. Reversible way to pull something: `hide`. Permanent: `remove --delete-media` (dry run first). Custom pages under `app/work/<slug>/` and hand-written links are not touched by `remove`.
+
+## The New page list
+
+`/new` shows the newest projects. Its list lives in `data/new.json`:
+
+```json
+{ "max": 3, "slugs": ["colombia"] }
+```
+
+`slugs` is newest first and never longer than `max`. Edit `max` by hand if the page should show more or fewer. The script keeps the list in step with `projects.json`:
+
+| Command | What it does |
+|---|---|
+| `add` / `add-case` | Puts the new slug first, drops duplicates, trims to `max`. Creates `data/new.json` with `max: 3` if it is missing. `--no-new` skips this |
+| `new <slug>` | Moves an existing project to the top of the list (same prepend, dedupe and trim) |
+| `unnew <slug>` | Takes it off the list |
+| `remove <slug>` | Also drops the slug from the list |
+| `list` | Ends with a line showing the list in order |
+
+All of them honour `--dry-run`. A hidden project stays on the list but does not show on the page until it is unhidden.
 
 ## Choosing the landing banners from real frames
 

@@ -1,5 +1,6 @@
 import data from "@/data/projects.json";
 import havasCopy from "@/data/havas-copy.json";
+import newData from "@/data/new.json";
 
 export type ProjectVideoEntry = {
   title: string;
@@ -188,4 +189,16 @@ function childrenOf(match: (p: Project) => boolean, order: Record<string, number
         (order[a.p.slug] ?? Number.POSITIVE_INFINITY) - (order[b.p.slug] ?? Number.POSITIVE_INFINITY) || a.i - b.i
     )
     .map(({ p }) => p);
+}
+
+/** Newest projects for /new: slugs from data/new.json (newest first), unknown or hidden ones skipped, capped at `max`. */
+export function getNewProjects(): Project[] {
+  const max = typeof newData.max === "number" && newData.max > 0 ? newData.max : 3;
+  const out: Project[] = [];
+  for (const slug of newData.slugs) {
+    const p = projects.find((x) => x.slug === slug);
+    if (p && !p.hidden && !out.includes(p)) out.push(p);
+    if (out.length >= max) break;
+  }
+  return out;
 }
