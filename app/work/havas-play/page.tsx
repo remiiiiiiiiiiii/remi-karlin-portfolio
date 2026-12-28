@@ -1,10 +1,10 @@
-import Link from "next/link";
-import { getAgencyProjects, HAVAS_ALSO, HAVAS_ORDER, projects } from "@/lib/projects";
-import { pageMeta } from "@/lib/seo";
-import BackButton from "@/components/BackButton";
+import { notFound } from "next/navigation";
 import AgencyCard from "@/components/AgencyCard";
-import Footer from "@/components/Footer";
 import copy from "@/data/havas-copy.json";
+import { getAgencyProjects, getProject, HAVAS_ALSO, HAVAS_ORDER } from "@/lib/projects";
+import { headlineFor } from "@/lib/project-page";
+import { pageMeta } from "@/lib/seo";
+import { Intro, ProjectShell } from "@/components/project/parts";
 
 const SLUG = copy.hub.slug;
 
@@ -16,84 +16,32 @@ export const metadata = pageMeta({
 });
 
 export default function HavasPlayHub() {
+  const project = getProject(SLUG);
+  if (!project) notFound();
   // Every project made for Havas Play, in the order set in data/havas-copy.json, in two tiers:
-  // the main clients (full cards), then the smaller "Also at Havas" section.
+  // the main clients (large cards), then the smaller "Also at Havas" section.
   const all = getAgencyProjects(SLUG, HAVAS_ORDER);
   const clients = all.filter((p) => !HAVAS_ALSO.has(p.slug));
   const also = all.filter((p) => HAVAS_ALSO.has(p.slug));
-  // prev/next only link to listed pages: hidden projects are skipped
-  const visible = projects.filter((p) => !p.hidden || p.slug === SLUG);
-  const idx = visible.findIndex((p) => p.slug === SLUG);
-  const prev = idx > 0 ? visible[idx - 1] : null;
-  const next = idx >= 0 && idx < visible.length - 1 ? visible[idx + 1] : null;
 
   return (
-    <main className="page project-page" style={{ background: "var(--bg)" }}>
-      <BackButton />
-
-      <header className="page-header" style={{ paddingTop: 140, paddingBottom: 40 }}>
-        <div className="page-eyebrow" style={{ color: "rgba(255,255,255,0.45)" }}>
-          {copy.hub.tag}
-        </div>
-        <h1 className="page-title">{copy.hub.title}</h1>
-        <div className="page-subtitle" style={{ textTransform: "uppercase", fontSize: 14, letterSpacing: "0.08em" }}>
-          {copy.hub.subtitle}
-        </div>
-      </header>
-
-      <div className="havas-intro">
-        <p>{copy.hub.intro}</p>
-        <div className="havas-intro-meta">
-          <span>2026</span>
-          <span>Paris</span>
-          <span>{copy.hub.roles.join(" · ")}</span>
-        </div>
-      </div>
-
-      <section className="havas-clients" aria-label="Clients">
-        <div className="project-section-label">{copy.hub.mainLabel}</div>
-        {clients.length > 0 ? (
-          <div className="havas-grid">
-            {clients.map((p) => (
-              <AgencyCard key={p.slug} p={p} detail />
-            ))}
-          </div>
-        ) : (
-          <p className="havas-empty">The client work is being added. Check back soon.</p>
-        )}
+    <ProjectShell project={project}>
+      <Intro headline={headlineFor(project)} text={project.description} />
+      <section className="pp-wrap pp-hub" aria-label={copy.hub.mainLabel}>
+        {clients.map((p) => (
+          <AgencyCard key={p.slug} p={p} detail />
+        ))}
       </section>
-
       {also.length > 0 && (
-        <section className="havas-clients havas-also" aria-label={copy.hub.alsoLabel}>
-          <div className="project-section-label">{copy.hub.alsoLabel}</div>
-          <div className="havas-grid havas-grid--small">
+        <section className="pp-wrap pp-also" aria-label={copy.hub.alsoLabel}>
+          <h2 className="pp-label">{copy.hub.alsoLabel}</h2>
+          <div className="pp-hub pp-hub--small">
             {also.map((p) => (
               <AgencyCard key={p.slug} p={p} />
             ))}
           </div>
         </section>
       )}
-
-      <nav className="project-prev-next" aria-label="Project navigation">
-        <div>
-          {prev && (
-            <Link href={`/work/${prev.slug}`}>
-              <div className="pn-label">← Previous</div>
-              <div className="pn-title">{prev.title}</div>
-            </Link>
-          )}
-        </div>
-        <div className="pn-right">
-          {next && (
-            <Link href={`/work/${next.slug}`}>
-              <div className="pn-label">Next →</div>
-              <div className="pn-title">{next.title}</div>
-            </Link>
-          )}
-        </div>
-      </nav>
-
-      <Footer />
-    </main>
+    </ProjectShell>
   );
 }

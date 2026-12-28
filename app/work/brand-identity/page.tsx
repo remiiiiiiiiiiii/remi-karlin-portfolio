@@ -1,9 +1,9 @@
-import Link from "next/link";
-import { getHubEntries, projects } from "@/lib/projects";
-import { pageMeta } from "@/lib/seo";
-import BackButton from "@/components/BackButton";
+import { notFound } from "next/navigation";
 import AgencyCard from "@/components/AgencyCard";
-import Footer from "@/components/Footer";
+import { getHubEntries, getProject } from "@/lib/projects";
+import { headlineFor } from "@/lib/project-page";
+import { pageMeta } from "@/lib/seo";
+import { Intro, ProjectShell } from "@/components/project/parts";
 
 const SLUG = "brand-identity";
 const INTRO =
@@ -17,70 +17,18 @@ export const metadata = pageMeta({
 });
 
 export default function BrandIdentityHub() {
-  // Every project reached through this hub, in projects.json order.
-  const brands = getHubEntries(SLUG);
-  // prev/next only link to listed pages: hidden projects are skipped
-  const visible = projects.filter((p) => !p.hidden || p.slug === SLUG);
-  const idx = visible.findIndex((p) => p.slug === SLUG);
-  const prev = idx > 0 ? visible[idx - 1] : null;
-  const next = idx >= 0 && idx < visible.length - 1 ? visible[idx + 1] : null;
+  const project = getProject(SLUG);
+  if (!project) notFound();
 
   return (
-    <main className="page project-page" style={{ background: "var(--bg)" }}>
-      <BackButton />
-
-      <header className="page-header" style={{ paddingTop: 140, paddingBottom: 40 }}>
-        <div className="page-eyebrow" style={{ color: "rgba(255,255,255,0.45)" }}>
-          Case studies
-        </div>
-        <h1 className="page-title">Brand Identity</h1>
-        <div className="page-subtitle" style={{ textTransform: "uppercase", fontSize: 14, letterSpacing: "0.08em" }}>
-          Four identities · Paris · Hong Kong · 2023–25
-        </div>
-      </header>
-
-      <div className="havas-intro">
-        <p>{INTRO}</p>
-        <div className="havas-intro-meta">
-          <span>2023–25</span>
-          <span>Paris</span>
-          <span>Art Director · Brand Designer</span>
-        </div>
-      </div>
-
-      <section className="havas-clients" aria-label="Brands">
-        <div className="project-section-label">Brands</div>
-        {brands.length > 0 ? (
-          <div className="havas-grid">
-            {brands.map((e) => (
-              <AgencyCard key={e.href} p={e.project} title={e.title} href={e.href} detail />
-            ))}
-          </div>
-        ) : (
-          <p className="havas-empty">The brand work is being added. Check back soon.</p>
-        )}
+    <ProjectShell project={project} notes={false}>
+      <Intro headline={headlineFor(project)} text={INTRO} />
+      <section className="pp-wrap pp-hub" aria-label="Brands">
+        {/* every project reached through this hub, in projects.json order */}
+        {getHubEntries(SLUG).map((e) => (
+          <AgencyCard key={e.href} p={e.project} title={e.title} href={e.href} detail />
+        ))}
       </section>
-
-      <nav className="project-prev-next" aria-label="Project navigation">
-        <div>
-          {prev && (
-            <Link href={`/work/${prev.slug}`}>
-              <div className="pn-label">← Previous</div>
-              <div className="pn-title">{prev.title}</div>
-            </Link>
-          )}
-        </div>
-        <div className="pn-right">
-          {next && (
-            <Link href={`/work/${next.slug}`}>
-              <div className="pn-label">Next →</div>
-              <div className="pn-title">{next.title}</div>
-            </Link>
-          )}
-        </div>
-      </nav>
-
-      <Footer />
-    </main>
+    </ProjectShell>
   );
 }

@@ -74,6 +74,16 @@ Case studies are brand or process pages with their own code. Three parts: the en
 
 Change a thumbnail later: `node scripts/add-project.mjs set-thumbnail halatia /path/to/new.jpg` (replaces the file, same URL). It also works on a video project to override the clip poster in the index.
 
+## The project pages
+
+Every `/work/<slug>` page has the same order: sticker title, film with its silent preview, headline and first lines, other films and pictures, notes and credits, then the next project's sticker. The parts are in `components/project/`. Films and text still come from `data/projects.json`. After adding a project:
+
+1. **Headline**: add the slug to `data/project-pages.json`. Without one the page falls back to other text from the project (`headlineFor` in `lib/project-page.ts`).
+2. **Sticker**: add the slug and its colours to `LETTERS` in `scripts/make-stickers.py`, then run `python3 scripts/make-stickers.py <slug>`. To use your own artwork, follow the note at the top of that script.
+3. **Picture sizes**: run `python3 scripts/media-sizes.py` after adding a preview clip or pictures, so the page reserves the right space.
+
+Only one preview plays at a time, on purpose. With two, Chrome dropped scrolling to 30 frames a second. Phones never autoplay.
+
 ## Agency work and the Havas hub
 
 Work made for an agency is a normal project entry with two extra fields: `agency: { name, slug }` and `client`. The hub is a custom page (`app/work/havas-play/`, listed itself as a case-study entry). It lists every visible project whose `agency.slug` is `havas-play`, ordered by `order` in `data/havas-copy.json`; a client without an `order` goes after the numbered ones, in `projects.json` order. The hub has **two tiers**, set by `tier` in `havas-copy.json`: `main` clients (KFC, Renault, Sanofi, Havas internal, FFJ) get full cards under "Clients"; `also` clients (Kellogg's, Nissan, Allianz, Paris FC, Louis Burton) get smaller cards under "Also at Havas". The homepage hero bracket row lists the main tier only (`getHubEntries` in `lib/projects.ts`). Orange (`havas-tor`) and BKT (`havas-bkt`) were removed on 2026-10-10, along with several pieces (Sanofi animation, Showreel, Sephora crew, Allianz Slalom and Para, Kellogg's Tasty Krunchy, most Nissan films, Louis Burton cut v6) and their media. Re-running `scripts/import-havas.mjs` cannot bring them back: it only builds what `havas-manifest.json` lists for the clients in `havas-copy.json`, and it deletes a `havas-*` entry that is no longer in the copy file. The client page is the generic `/work/<slug>` page and links back to the hub through `agency`. So: set `agency` and the client shows up on the hub, nothing else to wire.

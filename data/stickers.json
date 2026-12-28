@@ -1,0 +1,182 @@
+{
+  "fan-yan": {
+    "src": "/stickers/fan-yan.svg",
+    "width": 1738,
+    "height": 498,
+    "corner": 1.2579
+  },
+  "solene": {
+    "src": "/stickers/solene.svg",
+    "width": 1485,
+    "height": 451,
+    "corner": 1.2249
+  },
+  "havas-kfc": {
+    "src": "/stickers/havas-kfc.svg",
+    "width": 1112,
+    "height": 544,
+    "corner": 1.346
+  },
+  "havas-renault": {
+    "src": "/stickers/havas-renault.svg",
+    "width": 1616,
+    "height": 448,
+    "corner": 1.246
+  },
+  "havas-kellogs": {
+    "src": "/stickers/havas-kellogs.svg",
+    "width": 1896,
+    "height": 524,
+    "corner": 1.1853
+  },
+  "havas-nissan": {
+    "src": "/stickers/havas-nissan.svg",
+    "width": 1575,
+    "height": 508,
+    "corner": 1.2909
+  },
+  "havas-allianz": {
+    "src": "/stickers/havas-allianz.svg",
+    "width": 1639,
+    "height": 548,
+    "corner": 1.2364
+  },
+  "havas-sanofi": {
+    "src": "/stickers/havas-sanofi.svg",
+    "width": 1435,
+    "height": 461,
+    "corner": 1.2583
+  },
+  "havas-paris-fc": {
+    "src": "/stickers/havas-paris-fc.svg",
+    "width": 1861,
+    "height": 508,
+    "corner": 1.2463
+  },
+  "havas-ffj": {
+    "src": "/stickers/havas-ffj.svg",
+    "width": 2237,
+    "height": 1129,
+    "corner": 1.3374
+  },
+  "havas-louis-burton": {
+    "src": "/stickers/havas-louis-burton.svg",
+    "width": 1464,
+    "height": 780,
+    "corner": 1.4992
+  },
+  "havas-internal": {
+    "src": "/stickers/havas-internal.svg",
+    "width": 1867,
+    "height": 548,
+    "corner": 1.2075
+  },
+  "colombia": {
+    "src": "/stickers/colombia.svg",
+    "width": 1980,
+    "height": 448,
+    "corner": 1.1935
+  },
+  "travel": {
+    "src": "/stickers/travel.svg",
+    "width": 1560,
+    "height": 548,
+    "corner": 1.2484
+  },
+  "hong-kong": {
+    "src": "/stickers/hong-kong.svg",
+    "width": 1130,
+    "height": 846,
+    "corner": 1.6515
+  },
+  "france": {
+    "src": "/stickers/france.svg",
+    "width": 1473,
+    "height": 438,
+    "corner": 1.2281
+  },
+  "spain": {
+    "src": "/stickers/spain.svg",
+    "width": 1350,
+    "height": 578,
+    "corner": 1.3911
+  },
+  "morocco": {
+    "src": "/stickers/morocco.svg",
+    "width": 2071,
+    "height": 538,
+    "corner": 1.1837
+  },
+  "amsterdam": {
+    "src": "/stickers/amsterdam.svg",
+    "width": 2462,
+    "height": 448,
+    "corner": 1.1622
+  },
+  "vietnam": {
+    "src": "/stickers/vietnam.svg",
+    "width": 1760,
+    "height": 448,
+    "corner": 1.2173
+  },
+  "venice": {
+    "src": "/stickers/venice.svg",
+    "width": 1433,
+    "height": 448,
+    "corner": 1.2307
+  },
+  "new-york": {
+    "src": "/stickers/new-york.svg",
+    "width": 1047,
+    "height": 770,
+    "corner": 1.6884
+  },
+  "b1nbags": {
+    "src": "/stickers/b1nbags.svg",
+    "width": 2120,
+    "height": 504,
+    "corner": 1.2143
+  },
+  "brand-identity": {
+    "src": "/stickers/brand-identity.svg",
+    "width": 1650,
+    "height": 855,
+    "corner": 1.4114
+  },
+  "modessec": {
+    "src": "/stickers/modessec.svg",
+    "width": 2182,
+    "height": 448,
+    "corner": 1.1531
+  },
+  "rmx": {
+    "src": "/stickers/rmx.svg",
+    "width": 1293,
+    "height": 532,
+    "corner": 1.2912
+  },
+  "the-outfiters": {
+    "src": "/stickers/the-outfiters.webp",
+    "width": 900,
+    "height": 898,
+    "corner": 1.7167
+  },
+  "halatia": {
+    "src": "/stickers/halatia.webp",
+    "width": 900,
+    "height": 308,
+    "corner": 1.2
+  },
+  "ruinarktefact": {
+    "src": "/stickers/ruinarktefact.webp",
+    "width": 900,
+    "height": 304,
+    "corner": 1.22
+  },
+  "havas-play": {
+    "src": "/stickers/havas-play.webp",
+    "width": 900,
+    "height": 497,
+    "corner": 1.5067
+  }
+}
