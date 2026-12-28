@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Cursor from "@/components/Cursor";
+import GlassLayer from "@/components/GlassLayer";
 import Nav from "@/components/Nav";
 import ScrollRoot from "@/components/ScrollRoot";
 import PageTransition from "@/components/PageTransition";
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {jsonLdScript(siteJsonLd)}
         <Cursor />
+        <GlassLayer />
         <Nav />
         <ScrollRoot>
           {/* Nav turns solid once this has scrolled out of #scrollRoot */}

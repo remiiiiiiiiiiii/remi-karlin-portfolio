@@ -17,17 +17,8 @@ export default function NotFound() {
         </p>
         <Link
           href="/"
-          style={{
-            display: "inline-block",
-            marginTop: 40,
-            fontWeight: 300,
-            fontSize: 9,
-            letterSpacing: "0.26em",
-            textTransform: "uppercase",
-            color: "var(--text)",
-            borderBottom: "1px solid var(--text-2)",
-            paddingBottom: 4,
-          }}
+          className="glass-btn glass"
+          style={{ marginTop: 32 }}
         >
           Back to home
         </Link>

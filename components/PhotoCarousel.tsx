@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeftIcon, ArrowRightIcon } from "./icons";
 import { useState, useCallback } from "react";
 
 type Props = {
@@ -105,28 +106,9 @@ export default function PhotoCarousel({
             key={side}
             onClick={() => go(side === "left" ? -1 : 1)}
             aria-label={side === "left" ? "Previous" : "Next"}
-            style={{
-              position: "absolute",
-              [side]: 16,
-              top: "50%",
-              transform: "translateY(-50%)",
-              zIndex: 10,
-              width: 36,
-              height: 36,
-              borderRadius: 999,
-              border: "1px solid rgba(255,255,255,0.2)",
-              background: "rgba(0,0,0,0.5)",
-              backdropFilter: "blur(8px)",
-              WebkitBackdropFilter: "blur(8px)",
-              color: "rgba(255,255,255,0.8)",
-              cursor: "none",
-              fontSize: 14,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
+            className={`carousel-btn glass is-${side}`}
           >
-            {side === "left" ? "←" : "→"}
+            {side === "left" ? <ArrowLeftIcon /> : <ArrowRightIcon />}
           </button>
         ))}
       </div>

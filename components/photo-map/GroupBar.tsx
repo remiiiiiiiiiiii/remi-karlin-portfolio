@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef, useRef, type KeyboardEvent } from "react";
-import { ShuffleIcon } from "./icons";
+import { ShuffleIcon } from "../icons";
 
 export type Group = "colour" | "subject" | "place";
 

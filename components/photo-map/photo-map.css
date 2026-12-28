@@ -3,7 +3,7 @@
 
 .pm-root {
   /* dark glass, for the black gallery page */
-  --pm-fill: rgba(34, 34, 37, 0.72);
+  --pm-fill: rgba(28, 28, 31, 0.62);
   --pm-solid: #232326;
   --pm-ink: #fff;
   --pm-muted: rgba(255, 255, 255, 0.86);
@@ -412,20 +412,6 @@
     background: #fff;
     overflow: hidden;
   }
-  /* a pale wash behind the site menu, so its words read when a dark photo passes under them */
-  .pm-root:not(.pm-nogl) .pm-stage::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 104px;
-    background: linear-gradient(rgba(255, 255, 255, 0.95) 0 40%, rgba(255, 255, 255, 0.72) 62%, rgba(255, 255, 255, 0));
-    /* only behind the name and the links, so the glass of the search bar stays clear */
-    -webkit-mask-image: linear-gradient(to right, #000 calc(50% - 330px), transparent calc(50% - 255px), transparent calc(50% + 255px), #000 calc(50% + 330px));
-    mask-image: linear-gradient(to right, #000 calc(50% - 330px), transparent calc(50% - 255px), transparent calc(50% + 255px), #000 calc(50% + 330px));
-    pointer-events: none;
-  }
   .pm-stage .pm-canvas {
     display: block;
     touch-action: none;
@@ -491,6 +477,7 @@
   }
 
   /* On the canvas the engine draws the glass itself, under these elements. */
+  body:has(.pm-root.is-webgl:not(.pm-nogl)) .nav > .glass,
   .pm-root.is-webgl:not(.pm-nogl) .pm-glass {
     background: transparent;
     box-shadow: none;
@@ -500,23 +487,25 @@
   }
 
   /* the site menu over the white map */
-  body:has(.pm-root:not(.pm-nogl)) .nav {
-    background: transparent;
-    border-bottom-color: transparent;
-    pointer-events: none;
+  body:has(.pm-root:not(.pm-nogl)) .nav::before {
+    content: none;
   }
-  body:has(.pm-root:not(.pm-nogl)) .nav a {
-    pointer-events: auto;
-    text-shadow: 0 0 6px #fff, 0 0 14px #fff;
+  body:has(.pm-root:not(.pm-nogl)):not(:has(.pm-root.is-webgl)) .nav > .glass {
+    background: rgba(255, 255, 255, 0.74);
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 1px rgba(0, 0, 0, 0.07), 0 8px 28px rgba(0, 0, 0, 0.14);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
   }
   body:has(.pm-root:not(.pm-nogl)) .nav-logo,
-  body:has(.pm-root:not(.pm-nogl)) .nav-link.active,
-  body:has(.pm-root:not(.pm-nogl)) .nav-link:hover {
+  body:has(.pm-root:not(.pm-nogl)) .nav-links.glass > .nav-link:is(.active, :hover) {
     color: #000;
+  }
+  body:has(.pm-root:not(.pm-nogl)) .nav-links.glass > .nav-link:hover {
+    background: rgba(0, 0, 0, 0.07);
   }
   body:has(.pm-root:not(.pm-nogl)) .nav-link:not(.active):not(:hover),
   body:has(.pm-root:not(.pm-nogl)) .nav-role {
-    color: rgba(0, 0, 0, 0.76);
+    color: rgba(0, 0, 0, 0.84);
   }
   body:has(.pm-root:not(.pm-nogl)) .nav :focus-visible {
     outline-color: #111;
@@ -540,10 +529,10 @@
 }
 @media (min-width: 900px) and (max-width: 1099px) and (hover: hover) and (pointer: fine) {
   body:has(.pm-root:not(.pm-nogl)) .nav {
-    padding: 0 24px;
+    padding: 0 12px;
   }
-  body:has(.pm-root:not(.pm-nogl)) .nav-links {
-    gap: 18px;
+  body:has(.pm-root:not(.pm-nogl)) .nav-link {
+    padding: 0 9px;
   }
 }
 @media (min-width: 900px) and (max-width: 1399px) and (hover: hover) and (pointer: fine) {
@@ -633,6 +622,52 @@
     opacity: 1;
     transform: translate(-50%, 0);
     transition-delay: 350ms;
+  }
+}
+
+/* ---------- arrow-key hint ---------- */
+.pm-keys {
+  display: none;
+}
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .pm-root:not(.pm-nogl) .pm-keys {
+    display: flex;
+    position: fixed;
+    right: 30px;
+    bottom: 38px;
+    z-index: 80;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    font-size: 12px;
+    font-weight: 400;
+    color: rgba(0, 0, 0, 0.72);
+    text-shadow: 0 0 3px #fff, 0 0 8px #fff, 0 0 14px #fff;
+    opacity: 0;
+    transition: opacity 300ms ease;
+    pointer-events: none;
+  }
+  /* it comes in after the photos have */
+  .pm-root:not(.pm-nogl) .pm-keys[data-on="true"] {
+    opacity: 1;
+    transition: opacity 700ms ease 2.2s;
+  }
+  .pm-keys kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.82);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+  .pm-keys kbd + kbd {
+    margin-right: 5px;
+  }
+  .pm-keys svg {
+    width: 13px;
+    height: 13px;
   }
 }
 

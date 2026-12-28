@@ -5,6 +5,7 @@ import raw from "@/data/photo-map.json";
 import { colourScores, combine, SHOWN, textScores, type SearchPhoto } from "@/lib/photo-search";
 import ColourPicker, { hsvToHex, type Hsv } from "./ColourPicker";
 import GroupBar, { type Group } from "./GroupBar";
+import { ArrowLeftIcon, ArrowRightIcon } from "../icons";
 import SearchBar from "./SearchBar";
 import { useGalleryFilter } from "./useGalleryFilter";
 import "./photo-map.css";
@@ -47,6 +48,8 @@ export default function PhotoMap({ line, children }: { line: string; children: R
   const [group, setGroup] = useState<Group>("colour");
   const [status, setStatus] = useState<"wait" | "ready" | "nogl">("wait");
   const [announce, setAnnounce] = useState("");
+  const [keyed, setKeyed] = useState(false); // the arrow keys have been used, so the hint can go
+  const keyAt = useRef(-1e9);
 
   const map = useRef<MapApi | null>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -97,10 +100,17 @@ export default function PhotoMap({ line, children }: { line: string; children: R
         // Pressing on the map must not leave a focus ring, even after the keyboard was last used.
         canvas.addEventListener("pointerdown", () => canvas.setAttribute("data-pointer", ""));
         canvas.addEventListener("blur", () => canvas.removeAttribute("data-pointer"));
+        canvas.addEventListener("keydown", (e) => {
+          if (!e.key.startsWith("Arrow") || e.metaKey || e.ctrlKey || e.altKey) return;
+          keyAt.current = performance.now();
+          // the photo that opens shows where the reader is, no ring needed
+          canvas.setAttribute("data-pointer", "");
+          setKeyed(true);
+        }, true);
         const api = createPhotoMap(canvas, raw, { ...SETTINGS, seed: 1 + Math.floor(Math.random() * 1e6), group: "colour" }, {
           // Opened with the keyboard: say which photo it is. With the mouse there is nothing to announce.
           focus(i: number) {
-            if (i >= 0 && document.activeElement === canvas && !canvas.hasAttribute("data-pointer"))
+            if (i >= 0 && performance.now() - keyAt.current < 300)
               setAnnounce([photos[i].alt, photos[i].at].filter(Boolean).join(" "));
           },
           fail() {
@@ -152,7 +162,8 @@ export default function PhotoMap({ line, children }: { line: string; children: R
   // The engine follows each element's box every frame, so this only runs when the list itself changes.
   useLayoutEffect(() => {
     if (status !== "ready") return;
-    const elements = [pill.current, open ? panel.current : null, bar.current, empty.current];
+    const menu = document.querySelectorAll<HTMLElement>(".nav > .glass");
+    const elements = [pill.current, open ? panel.current : null, bar.current, empty.current, ...Array.from(menu)];
     map.current?.glass(elements.filter((el): el is HTMLDivElement => el !== null));
   }, [status, open, nothing]);
 
@@ -168,6 +179,14 @@ export default function PhotoMap({ line, children }: { line: string; children: R
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
+      // Arrow keys work straight away, without clicking the map first.
+      const canvas = stage.current?.querySelector("canvas");
+      if (canvas && e.key.startsWith("Arrow") && document.activeElement === document.body && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        canvas.focus({ preventScroll: true });
+        canvas.dispatchEvent(new KeyboardEvent("keydown", { key: e.key, cancelable: true }));
+        return;
+      }
       const slash = e.key === "/" && !typing && !e.metaKey && !e.ctrlKey;
       if (!slash && !((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) return;
       e.preventDefault();
@@ -241,9 +260,27 @@ export default function PhotoMap({ line, children }: { line: string; children: R
         <h1 className="pm-sr">Photography</h1>
         <p className="pm-sr">{line}</p>
       </div>
-      <div className="pm-groups-dock">
+      {/* After a mouse click on a button the arrow keys go back to the map. A keyboard click has detail 0. */}
+      <div
+        className="pm-groups-dock"
+        onClick={(e) => {
+          const canvas = e.detail > 0 ? stage.current?.querySelector("canvas") : null;
+          canvas?.setAttribute("data-pointer", "");
+          canvas?.focus({ preventScroll: true });
+        }}
+      >
         <GroupBar ref={bar} group={group} onGroup={setGroup} onShuffle={() => map.current?.shuffle()} />
       </div>
+
+      <p className="pm-keys" data-on={status === "ready" && !keyed} aria-hidden="true">
+        <kbd>
+          <ArrowLeftIcon />
+        </kbd>
+        <kbd>
+          <ArrowRightIcon />
+        </kbd>
+        browse
+      </p>
 
       {nothing && (
         <p className="pm-empty pm-glass" ref={empty} aria-hidden="true">

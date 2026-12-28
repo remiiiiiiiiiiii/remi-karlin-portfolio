@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef, useEffect, useState, type RefObject } from "react";
-import { SearchIcon, XIcon } from "./icons";
+import { SearchIcon, XIcon } from "../icons";
 
 // Each of these finds photos in data/photo-map.json (checked in scripts/photo-search.test.mjs).
 export const EXAMPLES = ["Corfu", "Ilford HP5", "Venice", "yellow", "Peng Chau", "CineStill 400", "portraits", "Colombia"];

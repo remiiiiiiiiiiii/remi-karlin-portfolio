@@ -17,7 +17,7 @@ export default function Nav() {
     return () => clearTimeout(t);
   }, []);
 
-  // Transparent at the top of the page, solid once the top sentinel (first child of
+  // A soft fade sits behind the glass once the top sentinel (first child of
   // #scrollRoot, see layout.tsx) has scrolled out. Scrolling happens inside #scrollRoot.
   useEffect(() => {
     const sentinel = document.getElementById("top-sentinel");
@@ -52,13 +52,13 @@ export default function Nav() {
       aria-label="Primary"
       style={{ position: "fixed", top: 0, left: 0, right: 0, ...visibilityStyle }}
     >
-      <div className="nav-brand">
+      <div className="nav-brand glass">
         <Link className="nav-logo" href="/">
           Remi Karlin
         </Link>
         <span className="nav-role">{ROLE}</span>
       </div>
-      <div className="nav-links">
+      <div className="nav-links glass">
         <Link className="nav-link" href="/#work" onClick={goToWork}>
           Work
         </Link>

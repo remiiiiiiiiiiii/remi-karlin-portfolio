@@ -24,4 +24,6 @@ A photo added only to `data/photography-images.json` shows on phones but not on 
 
 `createPhotoMap(canvas, data, settings, on)` returns `resize(w, h)`, `group("colour" | "subject" | "place")`, `match(scores | null)`, `shuffle()`, `glass(elements)`, `close()` and `destroy()`. It returns `null` when the browser has no WebGL 2, and the page then shows the gallery.
 
+The arrow keys work as soon as the page loads (`PhotoMap.tsx` passes them to the canvas), and a small hint bottom right disappears once they are used. The site menu's two glass pieces are drawn by the engine too, on this page only; everywhere else `components/GlassLayer.tsx` and `.glass` in `app/globals.css` do it.
+
 The refraction in the glass follows [archisvaze/liquid-glass](https://github.com/archisvaze/liquid-glass) (MIT, Copyright (c) 2026 Archis Vaze).

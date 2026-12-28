@@ -1,5 +1,6 @@
 "use client";
 
+import { PlayIcon } from "./icons";
 import { useEffect, useRef, useState } from "react";
 import { posterPath } from "@/lib/posters";
 
@@ -98,10 +99,8 @@ export default function ProjectVideo({
               decoding="async"
               onError={() => setThumb("hqdefault")}
             />
-            <span className="pv-play" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M6 3.5v17l14-8.5z" />
-              </svg>
+            <span className="pv-play glass" aria-hidden="true">
+              <PlayIcon />
             </span>
           </button>
         )}

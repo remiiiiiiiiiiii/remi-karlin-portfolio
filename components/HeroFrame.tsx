@@ -597,7 +597,7 @@ export default function HeroFrame({ items: baseItems }: { items: HeroItem[] }) {
         </nav>
         <div className="hd-side">
           <p className="hd-meta label">{item.label}</p>
-          <div className="hd-ctrl">
+          <div className="hd-ctrl glass">
             <button
               type="button"
               aria-label="Previous work"

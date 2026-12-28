@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { ArrowLeftIcon } from "./icons";
 
 export default function BackButton() {
   const router = useRouter();
@@ -9,9 +10,9 @@ export default function BackButton() {
     <button
       onClick={() => router.back()}
       aria-label="Go back"
-      className="back-btn"
+      className="back-btn glass"
     >
-      ←
+      <ArrowLeftIcon />
     </button>
   );
 }

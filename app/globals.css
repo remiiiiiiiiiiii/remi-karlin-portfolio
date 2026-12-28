@@ -27,10 +27,20 @@
   --pad-x: 48px;
   --nav-h: 64px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* glass controls. The fill keeps white words readable over a white picture. */
+  --glass-fill: rgba(20, 20, 23, 0.3);
+  --glass-solid: #232326;
+  --glass-soft: rgba(255, 255, 255, 0.15);
+  --glass-rim: inset 1px 1px 0 rgba(255, 255, 255, 0.34), inset -1px -1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 0 12px rgba(255, 255, 255, 0.07), 0 6px 24px rgba(0, 0, 0, 0.28);
+  /* the outer edge of the menu: its words, not its glass, line up with the page */
+  --nav-x: calc(var(--pad-x) - 18px);
 }
 @media (max-width: 768px) {
   :root {
-    --nav-h: 56px;
+    --nav-h: 64px;
+    --nav-x: var(--pad-x);
   }
 }
 
@@ -103,39 +113,116 @@ button {
   border-radius: 2px;
 }
 
-/* nav: transparent over the hero, solid black with a hairline once the page scrolls */
+/* ---------- glass ----------
+   One material for every control. components/GlassLayer.tsx adds the bent edge (--glass-bend) in browsers that can
+   draw it; the others get the same glass without the bend. */
+.glass {
+  color: #fff;
+  background: linear-gradient(rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)), var(--glass-fill);
+  box-shadow: var(--glass-rim);
+  -webkit-backdrop-filter: blur(14px) saturate(190%) brightness(0.5);
+  backdrop-filter: var(--glass-bend, ) blur(var(--glass-blur, 14px)) saturate(190%) brightness(0.5);
+  -webkit-tap-highlight-color: transparent;
+}
+.glass:focus-visible,
+.glass :focus-visible,
+:focus-visible > .glass {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.glass-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  font-family: var(--font);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.glass-btn,
+.glass-btn:focus-visible {
+  border-radius: 20px;
+}
+.glass-btn,
+.back-btn,
+.carousel-btn {
+  transition: transform 140ms var(--ease), background-color 180ms ease;
+}
+/* the choices inside a glass bar */
+:is(.nav-links, .seg, .hd-ctrl, .slide-deck-ctrl).glass > :is(a, button) {
+  border-radius: 18px;
+  transition: transform 140ms var(--ease), background-color 180ms ease, color 180ms ease, opacity 180ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.glass-btn, .back-btn, .carousel-btn).glass:hover {
+    background-color: rgba(70, 70, 76, 0.55);
+  }
+  :is(.nav-links, .seg, .hd-ctrl, .slide-deck-ctrl).glass > :is(a, button):not(:disabled):hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.09);
+  }
+}
+.glass-btn:active,
+.back-btn:active,
+:is(.nav-links, .seg, .hd-ctrl, .slide-deck-ctrl).glass > :is(a, button):not(:disabled):active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* nav: two pieces of glass, with a soft fade behind them once the page scrolls */
 .nav {
   position: fixed !important;
   top: 0 !important;
   left: 0;
   right: 0;
   z-index: 100;
-  min-height: var(--nav-h);
-  display: grid;
-  grid-template-columns: 1fr auto;
+  height: var(--nav-h);
+  display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 0 var(--pad-x);
-  background: transparent;
-  border-bottom: 1px solid transparent;
-  transition: background-color 250ms var(--ease), border-color 250ms var(--ease);
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 var(--nav-x);
+  pointer-events: none;
 }
-.nav.is-solid {
-  background: #000;
-  border-bottom-color: var(--line);
+.nav::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -32px;
+  background: linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.4) 55%, transparent);
+  opacity: 0;
+  transition: opacity 250ms var(--ease);
+}
+.nav.is-solid::before {
+  opacity: 1;
+}
+.nav > .glass {
+  position: relative;
+  height: 44px;
+  border-radius: 22px;
+  pointer-events: auto;
 }
 .nav-brand {
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0 18px;
-  min-width: 0;
+  align-items: center;
+  gap: 18px;
+  padding: 0 18px;
 }
 .nav-logo {
   font-weight: 700;
   font-size: 13px;
   letter-spacing: -0.01em;
-  line-height: 1.2;
+  line-height: 44px;
+  white-space: nowrap;
   color: #fff;
 }
 .nav-role {
@@ -143,50 +230,49 @@ button {
   font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.62);
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.92);
 }
 .nav-links {
   display: flex;
-  gap: 28px;
   align-items: center;
+  padding: 0 4px;
 }
 .nav-link {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
   font-weight: 300;
   font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.62);
-  padding: 16px 0;
-  transition: color 240ms var(--ease);
-}
-@media (hover: hover) and (pointer: fine) {
-  .nav-link:hover {
-    color: #fff;
-  }
-}
-.nav-link:active {
-  opacity: 0.7;
+  color: rgba(255, 255, 255, 0.92);
 }
 .nav-link.active {
-  font-weight: 600;
+  font-weight: 500;
   color: #fff;
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 5px;
+  background: var(--glass-soft);
 }
 @media (max-width: 768px) {
   .nav-role {
     display: none;
   }
-  .nav-links {
-    gap: 18px;
+  .nav-brand {
+    padding: 0 13px;
+  }
+  .nav-link {
+    padding: 0 9px;
+    letter-spacing: 0.12em;
   }
 }
-@media (max-width: 380px) {
-  .nav-links {
-    gap: 14px;
+@media (max-width: 370px) {
+  .nav-brand {
+    padding: 0 11px;
+  }
+  .nav-link {
+    padding: 0 6px;
+    letter-spacing: 0.06em;
   }
 }
 
@@ -533,27 +619,27 @@ button {
 .hd-meta {
   color: #fff;
 }
-.hd-ctrl {
+/* the bars around a pair of steps: hero and slide deck */
+.hd-ctrl,
+.slide-deck-ctrl {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-right: -10px;
+  gap: 2px;
+  height: 44px;
+  padding: 0 4px;
+  border-radius: 22px;
 }
-.hd-ctrl button {
+.hd-ctrl {
+  margin-top: 10px;
+}
+.hd-ctrl button,
+.slide-deck-ctrl button {
+  height: 36px;
+  padding: 0 14px;
   font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.7);
-  padding: 14px 10px;
-  transition: color 200ms var(--ease), transform 120ms var(--ease);
-}
-.hd-ctrl button:active {
-  transform: scale(0.97);
-}
-@media (hover: hover) and (pointer: fine) {
-  .hd-ctrl button:hover {
-    color: #fff;
-  }
+  color: rgba(255, 255, 255, 0.84);
 }
 .hd-count {
   font-size: 12px;
@@ -706,37 +792,33 @@ button {
 }
 .seg {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 22px;
+  height: 44px;
+  padding: 4px;
+  border-radius: 22px;
 }
 .seg button {
+  height: 36px;
+  padding: 0 14px;
   font-size: 10px;
   font-weight: 300;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--text-2);
-  padding: 14px 0;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
-  transition: color 200ms var(--ease), text-decoration-color 200ms var(--ease);
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.78);
 }
 .seg button .c {
   margin-left: 6px;
   font-variant-numeric: tabular-nums;
-  color: #555;
+  opacity: 0.6;
 }
-.seg button[aria-pressed="true"] {
+.seg.glass button[aria-pressed="true"] {
   color: #fff;
-  text-decoration-color: var(--accent);
+  background: var(--glass-soft);
 }
-.seg button[aria-pressed="true"] .c {
-  color: var(--text-2);
-}
-@media (hover: hover) and (pointer: fine) {
-  .seg button:hover {
-    color: #fff;
+@media (max-width: 420px) {
+  .seg button {
+    padding: 0 10px;
+    letter-spacing: 0.12em;
   }
 }
 .log {
@@ -857,29 +939,18 @@ button {
 .back-btn {
   position: fixed;
   top: 68px;
-  left: var(--pad-x);
+  left: var(--nav-x);
   z-index: 101;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: transparent;
-  cursor: none;
-  color: rgba(255, 255, 255, 0.7);
-  font-family: var(--font);
-  font-size: 16px;
-  line-height: 1;
-  transition: border-color 200ms var(--ease), color 200ms var(--ease);
+  padding: 0;
 }
-.back-btn:hover {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.6);
-}
-.back-btn:active {
-  transform: scale(0.95);
+.back-btn,
+.back-btn:focus-visible {
+  border-radius: 22px;
 }
 
 /* custom cursor */
@@ -1192,17 +1263,7 @@ body.is-hover .cursor-ring {
 
 .project-link {
   pointer-events: auto;
-  font-weight: 400;
-  font-size: 11px;
-  color: #888;
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 4px;
-  display: inline-block;
-  margin-top: 16px;
-}
-.project-link:hover {
-  color: #fff;
+  margin-top: 18px;
 }
 
 .image-grid {
@@ -1434,22 +1495,20 @@ body.is-hover .cursor-ring {
   width: 72px;
   height: 72px;
   margin: -36px 0 0 -36px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 50%;
+  border-radius: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 200ms var(--ease), border-color 200ms var(--ease);
+  transition: transform 200ms var(--ease);
 }
 .pv-play svg {
-  width: 18px;
-  height: 18px;
-  fill: #fff;
+  width: 22px;
+  height: 22px;
   margin-left: 3px;
 }
 @media (hover: hover) and (pointer: fine) {
   .pv-facade:hover img { opacity: 1; }
-  .pv-facade:hover .pv-play { transform: scale(1.06); border-color: #fff; }
+  .pv-facade:hover .pv-play { transform: scale(1.06); }
 }
 .pv-facade:active .pv-play { transform: scale(0.96); }
 .pv-facade:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -1838,30 +1897,32 @@ body.is-hover .cursor-ring {
   letter-spacing: 0.08em;
   color: var(--text-2);
 }
-.slide-deck-ctrl {
+.slide-deck-ctrl button:disabled {
+  opacity: 0.35;
+}
+.carousel-btn {
+  position: absolute;
+  top: calc(50% - 22px);
+  z-index: 10;
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-right: -10px;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
 }
-.slide-deck-ctrl button {
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.7);
-  padding: 14px 10px;
-  transition: color 200ms var(--ease), transform 120ms var(--ease), opacity 200ms var(--ease);
+.carousel-btn,
+.carousel-btn:focus-visible {
+  border-radius: 22px;
 }
-.slide-deck-ctrl button:active:not(:disabled) {
-  transform: scale(0.97);
+.carousel-btn.is-left {
+  left: 16px;
 }
-.slide-deck-ctrl button:disabled {
-  opacity: 0.25;
+.carousel-btn.is-right {
+  right: 16px;
 }
-@media (hover: hover) and (pointer: fine) {
-  .slide-deck-ctrl button:hover:not(:disabled) {
-    color: #fff;
-  }
+.carousel-btn:active {
+  transform: scale(0.96);
 }
 .slide-deck-thumbs {
   display: flex;
@@ -1956,37 +2017,17 @@ body.is-hover .cursor-ring {
 .mb-caption {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 40px;
+  align-items: center;
+  gap: 8px;
   margin-top: 16px;
-  font-weight: 200;
-  font-size: 9px;
+  font-weight: 300;
+  font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.6);
 }
-.mb-caption button {
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  color: rgba(255, 255, 255, 0.7);
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 4px;
-  transition: color 160ms var(--ease);
-}
-.mb-caption button:hover,
-.mb-caption button:focus-visible {
-  color: #fff;
-}
-.mb-caption a {
-  color: rgba(255, 255, 255, 0.7);
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 4px;
-  transition: color 160ms var(--ease);
-}
-.mb-caption a:hover {
-  color: #fff;
+.mb-caption > span {
+  margin-right: 16px;
 }
 
 /* Photography page: preview slideshow, jump links, sections and film-stock subheadings */

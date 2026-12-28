@@ -117,7 +117,7 @@ export default function SlideDeck({ images, alt, aspect = "16 / 9" }: Props) {
         <span className="slide-deck-count" aria-live="polite">
           {pad(current + 1)} / {pad(total)}
         </span>
-        <div className="slide-deck-ctrl">
+        <div className="slide-deck-ctrl glass">
           <button type="button" onClick={() => goTo(current - 1)} disabled={current === 0} aria-label="Previous slide">
             Prev
           </button>

@@ -220,7 +220,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
             {project.links?.map((l) => (
               <a
                 key={l.url}
-                className="project-link"
+                className="project-link glass-btn glass"
                 href={l.url}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -355,7 +355,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
         <section className="project-section" aria-label={`More from ${agency.name}`}>
           <div className="agency-more-head">
             <div className="project-section-label">More from {agency.name}</div>
-            <Link className="project-link" style={{ marginTop: 0 }} href={`/work/${agency.slug}`}>
+            <Link className="project-link glass-btn glass" style={{ marginTop: 0 }} href={`/work/${agency.slug}`}>
               All {agency.name} work
             </Link>
           </div>

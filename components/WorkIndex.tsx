@@ -72,7 +72,7 @@ export default function WorkIndex({ rows }: { rows: IndexRow[] }) {
     <section className="ix" id="work" aria-label="Work index">
       <div className="ix-head">
         <h2 className="ix-h">Work</h2>
-        <div className="seg" role="group" aria-label="Filter by type">
+        <div className="seg glass" role="group" aria-label="Filter by type">
           {FILTERS.map((f) => (
             <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>
               {f.label}

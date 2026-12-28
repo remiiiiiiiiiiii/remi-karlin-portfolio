@@ -42,12 +42,12 @@ export default function MilanoteEmbed({ src, title, boardUrl, snapshot }: Props)
       <div className="mb-caption">
         <span>Mood board on Milanote</span>
         {canToggle && (
-          <button type="button" onClick={() => setLive((v) => !v)}>
+          <button type="button" className="glass-btn glass" onClick={() => setLive((v) => !v)}>
             {live ? "Back to the overview" : "Explore the live board"}
           </button>
         )}
         {boardUrl && (
-          <a href={boardUrl} target="_blank" rel="noreferrer">
+          <a className="glass-btn glass" href={boardUrl} target="_blank" rel="noreferrer">
             Open the board
           </a>
         )}
