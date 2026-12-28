@@ -4,6 +4,7 @@ import { pageMeta } from "@/lib/seo";
 import BackButton from "@/components/BackButton";
 import Footer from "@/components/Footer";
 import ImageGallery from "@/components/ImageGallery";
+import PhotoMap from "@/components/photo-map/PhotoMap";
 import StillSlideshow from "@/components/StillSlideshow";
 import galleryData from "@/data/photography-images.json";
 
@@ -35,63 +36,68 @@ export default function PhotographyPage() {
 
   return (
     <main className="page project-page" style={{ background: "var(--bg)" }}>
-      <BackButton />
+      {/* The map on computers, this gallery everywhere else; search and colour work on both. */}
+      <PhotoMap line={LINE}>
+        <BackButton />
 
-      <header className="page-header" style={{ paddingTop: 140, paddingBottom: 40 }}>
-        <div className="page-eyebrow" style={{ color: "rgba(255,255,255,0.45)" }}>
-          Photography
-        </div>
-        <h1 className="page-title">Photography</h1>
-        <p className="page-subtitle">{LINE}</p>
-        <nav className="photo-jump" aria-label="Sections">
+        <header className="page-header" style={{ paddingTop: 140, paddingBottom: 40 }}>
+          <div className="page-eyebrow" style={{ color: "rgba(255,255,255,0.45)" }}>
+            Photography
+          </div>
+          <h1 className="page-title">Photography</h1>
+          <p className="page-subtitle">{LINE}</p>
+          <nav className="photo-jump" aria-label="Sections">
+            {gallery.sections.map((s) => (
+              <a key={s.id} href={`#${s.id}`}>
+                {s.title}
+              </a>
+            ))}
+          </nav>
+        </header>
+
+        {stills.length > 0 && (
+          <div className="photo-top">
+            <StillSlideshow images={stills} intervalMs={2000} />
+          </div>
+        )}
+
+        <div className="pm-results">
           {gallery.sections.map((s) => (
-            <a key={s.id} href={`#${s.id}`}>
-              {s.title}
-            </a>
+            <section key={s.id} id={s.id} className="photo-section" aria-labelledby={`${s.id}-h`}>
+              <h2 id={`${s.id}-h`} className="project-section-label">
+                {s.title}
+              </h2>
+              {s.groups.map((g, gi) => (
+                <div key={g.title ?? gi} className="photo-group">
+                  {g.title && <h3 className="photo-stock-label">{g.title}</h3>}
+                  <ImageGallery layout="rows" images={g.images} alt={g.title ? `${g.title}, ${s.title.toLowerCase()}` : `${s.title} photograph`} />
+                </div>
+              ))}
+            </section>
           ))}
+        </div>
+
+        <nav className="project-prev-next" aria-label="Project navigation">
+          <div>
+            {prev && (
+              <Link href={`/work/${prev.slug}`}>
+                <div className="pn-label">← Previous</div>
+                <div className="pn-title">{prev.title}</div>
+              </Link>
+            )}
+          </div>
+          <div className="pn-right">
+            {next && (
+              <Link href={`/work/${next.slug}`}>
+                <div className="pn-label">Next →</div>
+                <div className="pn-title">{next.title}</div>
+              </Link>
+            )}
+          </div>
         </nav>
-      </header>
 
-      {stills.length > 0 && (
-        <div className="photo-top">
-          <StillSlideshow images={stills} intervalMs={2000} />
-        </div>
-      )}
-
-      {gallery.sections.map((s) => (
-        <section key={s.id} id={s.id} className="photo-section" aria-labelledby={`${s.id}-h`}>
-          <h2 id={`${s.id}-h`} className="project-section-label">
-            {s.title}
-          </h2>
-          {s.groups.map((g, gi) => (
-            <div key={g.title ?? gi} className="photo-group">
-              {g.title && <h3 className="photo-stock-label">{g.title}</h3>}
-              <ImageGallery layout="rows" images={g.images} alt={g.title ? `${g.title}, ${s.title.toLowerCase()}` : `${s.title} photograph`} />
-            </div>
-          ))}
-        </section>
-      ))}
-
-      <nav className="project-prev-next" aria-label="Project navigation">
-        <div>
-          {prev && (
-            <Link href={`/work/${prev.slug}`}>
-              <div className="pn-label">← Previous</div>
-              <div className="pn-title">{prev.title}</div>
-            </Link>
-          )}
-        </div>
-        <div className="pn-right">
-          {next && (
-            <Link href={`/work/${next.slug}`}>
-              <div className="pn-label">Next →</div>
-              <div className="pn-title">{next.title}</div>
-            </Link>
-          )}
-        </div>
-      </nav>
-
-      <Footer />
+        <Footer />
+      </PhotoMap>
     </main>
   );
 }

@@ -74,13 +74,14 @@ export default function StillSlideshow({ images, intervalMs = 2000, label = "Sel
           // eslint-disable-next-line @next/next/no-img-element
           <img
             key={src}
+            // loading before src: a lazy image must know it is lazy when it gets its address, or it downloads at once
+            loading={i === 0 ? "eager" : "lazy"}
+            fetchPriority={i === 0 ? "high" : undefined}
             src={src}
             alt=""
             width={1600}
             height={1067}
             className={i === cur ? "is-on" : undefined}
-            loading={i === 0 ? "eager" : "lazy"}
-            fetchPriority={i === 0 ? "high" : undefined}
             decoding="async"
             draggable={false}
           />

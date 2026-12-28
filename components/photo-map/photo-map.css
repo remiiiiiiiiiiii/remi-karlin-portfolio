@@ -1,0 +1,664 @@
+/* Photography page: two faces of one page, chosen by CSS so nothing flashes.
+   Default is the gallery (phones, touch, narrow windows, no WebGL); the map face is the media query further down. */
+
+.pm-root {
+  /* dark glass, for the black gallery page */
+  --pm-fill: rgba(34, 34, 37, 0.72);
+  --pm-solid: #232326;
+  --pm-ink: #fff;
+  --pm-muted: rgba(255, 255, 255, 0.86);
+  --pm-soft: rgba(255, 255, 255, 0.14);
+  --pm-focus: #fff;
+  --pm-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.3), inset -1px -1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 8px 28px rgba(0, 0, 0, 0.35);
+  --pm-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --pm-move: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.pm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pm-glass {
+  color: var(--pm-ink);
+  background: var(--pm-fill);
+  box-shadow: var(--pm-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+.pm-root :is(.pm-dock, .pm-groups-dock) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pm-root :is(.pm-dock, .pm-groups-dock) input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.pm-root :is(.pm-dock, .pm-groups-dock) :focus-visible {
+  outline: 2px solid var(--pm-focus);
+  outline-offset: 2px;
+}
+.pm-root :is(.pm-dock, .pm-groups-dock) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-family: var(--font);
+  transition: transform 140ms var(--pm-out), background-color 160ms ease, opacity 160ms ease;
+}
+.pm-root :is(.pm-dock, .pm-groups-dock) button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* ---------- search bar ---------- */
+.pm-dock {
+  position: sticky;
+  top: 68px;
+  z-index: 90;
+  height: 0;
+}
+.pm-dock-inner {
+  position: absolute;
+  top: 0;
+  left: calc(var(--pad-x) + 52px);
+  right: calc(var(--pad-x) + 52px);
+  max-width: 488px;
+  margin: 0 auto;
+}
+.pm-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 2px 0 14px;
+  border-radius: 22px;
+}
+.pm-lead {
+  display: inline-flex;
+  flex: none;
+  margin-right: 6px;
+  color: var(--pm-muted);
+}
+.pm-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+.pm-input,
+.pm-hint {
+  width: 100%;
+  height: 100%;
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 300;
+  letter-spacing: 0.01em;
+}
+.pm-input {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--pm-ink);
+}
+.pm-root .pm-dock .pm-input:focus-visible {
+  outline: none;
+}
+.pm-pill:has(.pm-input:focus-visible) {
+  outline: 1.5px solid color-mix(in srgb, var(--pm-focus) 52%, transparent);
+  outline-offset: 0;
+}
+.pm-hint {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  line-height: 44px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--pm-muted);
+  pointer-events: none;
+  animation: pm-fade 300ms ease both;
+}
+.pm-count {
+  flex: none;
+  padding: 0 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--pm-muted);
+}
+.pm-root .pm-dock .pm-icon-btn,
+.pm-root .pm-groups-dock .pm-icon-btn {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  color: var(--pm-ink);
+}
+.pm-root .pm-dock .pm-clear {
+  width: 32px;
+}
+.pm-clear::after,
+.pm-ring-btn::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+}
+.pm-clear::after {
+  inset: -2px -6px;
+}
+.pm-root .pm-dock .pm-ring-btn[aria-expanded="true"] {
+  background: var(--pm-soft);
+}
+.pm-ring {
+  position: relative;
+  width: 20px;
+  height: 20px;
+}
+.pm-ring i {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+}
+.pm-root .pm-dock .pm-chip {
+  position: relative;
+  flex: none;
+  gap: 4px;
+  height: 30px;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 15px;
+  background: var(--pm-soft);
+  color: var(--pm-ink);
+}
+.pm-chip::after {
+  content: "";
+  position: absolute;
+  inset: -7px -2px;
+}
+.pm-chip svg {
+  width: 14px;
+  height: 14px;
+}
+.pm-swatch {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.55);
+}
+
+/* ---------- colour picker ---------- */
+.pm-panel {
+  position: absolute;
+  top: 52px;
+  left: calc(50% - var(--pm-panel-w) / 2);
+  width: var(--pm-panel-w);
+  --pm-panel-w: 100%;
+  padding: 8px;
+  border-radius: 22px;
+  transform-origin: top center;
+  touch-action: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.96);
+  transition: opacity 130ms var(--pm-out), transform 130ms var(--pm-out), visibility 0s 130ms;
+}
+.pm-panel[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 190ms var(--pm-out), transform 190ms var(--pm-out);
+}
+.pm-square {
+  position: relative;
+  height: 168px;
+  border-radius: 14px;
+  background-image: linear-gradient(to top, #000, rgba(0, 0, 0, 0)), linear-gradient(to right, #fff, rgba(255, 255, 255, 0));
+  touch-action: none;
+}
+.pm-hue {
+  position: relative;
+  height: 32px;
+  margin-top: 8px;
+  touch-action: none;
+}
+.pm-hue::before {
+  content: "";
+  position: absolute;
+  inset: 9px 0;
+  border-radius: 7px;
+  background: linear-gradient(to right, #f00, #ff0 16.66%, #0f0 33.33%, #0ff 50%, #00f 66.66%, #f0f 83.33%, #f00);
+}
+.pm-thumb {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+.pm-hue .pm-thumb {
+  top: 50%;
+}
+.pm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+.pm-hex {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 22px;
+  background: var(--pm-soft);
+}
+.pm-hex input {
+  width: 9ch;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pm-ink);
+  font-family: var(--font);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.pm-hex:has(input:focus-visible) {
+  outline: 2px solid var(--pm-focus);
+}
+.pm-root .pm-dock .pm-hex input:focus-visible {
+  outline: none;
+}
+.pm-root .pm-dock .pm-text-btn {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  font-size: 13px;
+  color: var(--pm-ink);
+}
+.pm-root .pm-dock .pm-text-btn:disabled {
+  opacity: 0.45;
+}
+
+/* ---------- empty state ---------- */
+.pm-empty {
+  position: fixed;
+  bottom: 96px;
+  left: 50%;
+  z-index: 91;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 10px 18px;
+  overflow-wrap: anywhere;
+  border-radius: 20px;
+  font-size: 14px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: pm-fade 200ms var(--pm-out) both;
+}
+
+/* ---------- gallery face ---------- */
+.pm-stage,
+.pm-groups-dock {
+  display: none;
+}
+/* A phone hides the hero text and merges what matches into one grid, straight under the bar. */
+.pm-gallery .page-header {
+  position: relative;
+}
+.pm-root.is-searching .pm-gallery .page-header {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0 !important;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.pm-root.is-searching .pm-gallery :is(.photo-top, .project-section-label, .photo-stock-label) {
+  display: none;
+}
+.pm-root.is-searching .pm-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  align-items: start;
+  gap: 8px;
+  max-width: 1200px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 126px var(--pad-x) 56px;
+}
+@media (min-width: 901px) {
+  .pm-root.is-searching .pm-results {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.pm-root.is-searching.is-picking .pm-results {
+  padding-top: 402px;
+}
+.pm-root.is-searching .pm-results :is(.photo-section, .photo-group, .img-gallery) {
+  display: contents;
+}
+.pm-root.is-searching .pm-results img {
+  animation: pm-fade 200ms var(--pm-out) both;
+}
+.pm-root.is-searching .pm-results img[data-off] {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .pm-dock-inner {
+    right: var(--pad-x);
+  }
+  /* the panel takes the full width under the bar, past the back button */
+  .pm-panel {
+    left: -52px;
+    --pm-panel-w: calc(100% + 52px);
+  }
+}
+
+@keyframes pm-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pm-root :is(.pm-dock, .pm-groups-dock) :is(.pm-icon-btn, .pm-text-btn, .pm-chip):not(:disabled):hover {
+    background: var(--pm-soft);
+  }
+}
+
+/* ---------- map face ---------- */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .pm-root:not(.pm-nogl) {
+    /* light glass, for the white map */
+    --pm-fill: rgba(255, 255, 255, 0.74);
+    --pm-solid: #f4f4f5;
+    --pm-ink: #111;
+    --pm-muted: rgba(0, 0, 0, 0.84);
+    --pm-soft: rgba(0, 0, 0, 0.07);
+    --pm-focus: #111;
+    --pm-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.95), inset -1px -1px 0 rgba(255, 255, 255, 0.7),
+      0 0 0 1px rgba(0, 0, 0, 0.07), 0 8px 28px rgba(0, 0, 0, 0.14);
+    /* room the site menu takes on each side of the bar */
+    --pm-side: 272px;
+  }
+  .pm-root:not(.pm-nogl) .pm-gallery {
+    display: none;
+  }
+  .pm-root:not(.pm-nogl) .pm-stage {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #fff;
+    overflow: hidden;
+  }
+  /* a pale wash behind the site menu, so its words read when a dark photo passes under them */
+  .pm-root:not(.pm-nogl) .pm-stage::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 104px;
+    background: linear-gradient(rgba(255, 255, 255, 0.95) 0 40%, rgba(255, 255, 255, 0.72) 62%, rgba(255, 255, 255, 0));
+    /* only behind the name and the links, so the glass of the search bar stays clear */
+    -webkit-mask-image: linear-gradient(to right, #000 calc(50% - 330px), transparent calc(50% - 255px), transparent calc(50% + 255px), #000 calc(50% + 330px));
+    mask-image: linear-gradient(to right, #000 calc(50% - 330px), transparent calc(50% - 255px), transparent calc(50% + 255px), #000 calc(50% + 330px));
+    pointer-events: none;
+  }
+  .pm-stage .pm-canvas {
+    display: block;
+    touch-action: none;
+    outline: none;
+  }
+  .pm-stage .pm-canvas:focus-visible:not([data-pointer]) {
+    outline: 2px solid #111;
+    outline-offset: -4px;
+  }
+
+  .pm-root:not(.pm-nogl) .pm-dock {
+    position: fixed;
+    top: 10px;
+    left: 0;
+    right: 0;
+  }
+  .pm-root:not(.pm-nogl) .pm-dock-inner {
+    left: 0;
+    right: 0;
+    width: min(370px, calc(100vw - 2 * var(--pm-side)));
+    max-width: none;
+    transition: width 200ms var(--pm-out);
+  }
+  .pm-root:not(.pm-nogl).is-picking .pm-dock-inner {
+    width: min(488px, calc(100vw - 2 * var(--pm-side)));
+  }
+  .pm-root:not(.pm-nogl) .pm-panel {
+    --pm-panel-w: 488px;
+    left: calc(50% - 244px);
+  }
+  .pm-root:not(.pm-nogl) .pm-square {
+    height: 220px;
+  }
+  .pm-root:not(.pm-nogl) .pm-input {
+    font-size: 14px;
+  }
+  .pm-root:not(.pm-nogl) .pm-hint {
+    font-size: 14px;
+  }
+
+  .pm-root:not(.pm-nogl) .pm-groups-dock {
+    display: flex;
+    position: fixed;
+    bottom: 24px;
+    left: 0;
+    right: 0;
+    z-index: 90;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  /* The engine's glass cannot fade, so on the canvas only the panel's contents do. */
+  .pm-root.is-webgl:not(.pm-nogl) .pm-panel {
+    opacity: 1;
+  }
+  .pm-root.is-webgl:not(.pm-nogl) .pm-panel > * {
+    opacity: 0;
+    transition: opacity 130ms var(--pm-out);
+  }
+  .pm-root.is-webgl:not(.pm-nogl) .pm-panel[data-open="true"] > * {
+    opacity: 1;
+    transition-duration: 190ms;
+  }
+
+  /* On the canvas the engine draws the glass itself, under these elements. */
+  .pm-root.is-webgl:not(.pm-nogl) .pm-glass {
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    text-shadow: 0 0 3px rgba(255, 255, 255, 0.85), 0 0 10px rgba(255, 255, 255, 0.75);
+  }
+
+  /* the site menu over the white map */
+  body:has(.pm-root:not(.pm-nogl)) .nav {
+    background: transparent;
+    border-bottom-color: transparent;
+    pointer-events: none;
+  }
+  body:has(.pm-root:not(.pm-nogl)) .nav a {
+    pointer-events: auto;
+    text-shadow: 0 0 6px #fff, 0 0 14px #fff;
+  }
+  body:has(.pm-root:not(.pm-nogl)) .nav-logo,
+  body:has(.pm-root:not(.pm-nogl)) .nav-link.active,
+  body:has(.pm-root:not(.pm-nogl)) .nav-link:hover {
+    color: #000;
+  }
+  body:has(.pm-root:not(.pm-nogl)) .nav-link:not(.active):not(:hover),
+  body:has(.pm-root:not(.pm-nogl)) .nav-role {
+    color: rgba(0, 0, 0, 0.76);
+  }
+  body:has(.pm-root:not(.pm-nogl)) .nav :focus-visible {
+    outline-color: #111;
+  }
+
+  /* the custom cursor, dark, with a pale edge so it shows on dark photos and on the picker */
+  body:has(.pm-root:not(.pm-nogl)) .cursor-dot {
+    background: #111;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9);
+  }
+  body:has(.pm-root:not(.pm-nogl)) .cursor-ring {
+    border-color: rgba(0, 0, 0, 0.3);
+  }
+  body.is-hover:has(.pm-root:not(.pm-nogl)) .cursor-dot {
+    background: transparent;
+    border-color: #111;
+  }
+  .pm-root:not(.pm-nogl) :is(input, canvas, [role="slider"]) {
+    cursor: none;
+  }
+}
+@media (min-width: 900px) and (max-width: 1099px) and (hover: hover) and (pointer: fine) {
+  body:has(.pm-root:not(.pm-nogl)) .nav {
+    padding: 0 24px;
+  }
+  body:has(.pm-root:not(.pm-nogl)) .nav-links {
+    gap: 18px;
+  }
+}
+@media (min-width: 900px) and (max-width: 1399px) and (hover: hover) and (pointer: fine) {
+  body:has(.pm-root:not(.pm-nogl)) .nav-role {
+    display: none;
+  }
+}
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+  .pm-root:not(.pm-nogl) {
+    --pm-side: 330px;
+  }
+}
+@media (min-width: 1400px) and (hover: hover) and (pointer: fine) {
+  .pm-root:not(.pm-nogl) {
+    --pm-side: 456px;
+  }
+}
+
+/* ---------- group bar ---------- */
+.pm-groups {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 6px 0 4px;
+  border-radius: 26px;
+  pointer-events: auto;
+}
+.pm-segments {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 96px);
+}
+.pm-glider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 96px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: inset 1px 1px 0 #fff, 0 0 0 1px rgba(0, 0, 0, 0.05), 0 2px 10px rgba(0, 0, 0, 0.14);
+  transition: transform 240ms var(--pm-move);
+}
+.pm-root .pm-groups-dock .pm-segments button {
+  position: relative;
+  height: 44px;
+  border-radius: 22px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--pm-muted);
+}
+.pm-root .pm-groups-dock .pm-segments button[aria-checked="true"] {
+  color: #111;
+}
+.pm-rule {
+  width: 1px;
+  height: 22px;
+  margin: 0 6px;
+  background: rgba(0, 0, 0, 0.16);
+}
+.pm-root .pm-groups-dock .pm-shuffle {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+}
+.pm-tip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #111;
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 3px);
+  transition: opacity 140ms var(--pm-out), transform 140ms var(--pm-out);
+  pointer-events: none;
+}
+.pm-shuffle:focus-visible .pm-tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pm-shuffle:hover .pm-tip {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: 350ms;
+  }
+}
+
+/* ---------- preferences ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  .pm-root.pm-root .pm-glass.pm-glass {
+    background: var(--pm-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm-root .pm-dock-inner,
+  .pm-root .pm-panel,
+  .pm-root .pm-panel[data-open="true"],
+  .pm-root .pm-glider,
+  .pm-root .pm-tip {
+    transform-origin: top center;
+    transition-property: opacity, visibility;
+  }
+  .pm-root .pm-panel {
+    transform: none;
+  }
+  .pm-root .pm-hint,
+  .pm-root .pm-empty,
+  .pm-root.is-searching .pm-results img {
+    animation: none;
+  }
+}
