@@ -155,6 +155,7 @@ book = book[:TABS - composed]
 for d in packs:
     h = hashlib.sha1(json.dumps([(q, os.path.getsize(pub(q))) for q in d[1]]).encode()).hexdigest()[:12]
     if not has(f'{L}g/{d[0]}.json') or MADE.setdefault('g/' + d[0], h) != h: pack(d); MADE['g/' + d[0]] = h
+    content[d[0]]['v'] = h[:6]    # in the address of the gallery file, so a changed gallery is not read from a browser's cache
 
 ids = {d['id'] for d in out}; hub = P['havas-play']; C = sorted(hav['clients'].items(), key=lambda c: c[1]['order'])
 late = [d['id'] for d in out if d['id'].startswith('havas-') and d['id'] not in hav['clients']]    # added with the tool, not in havas-copy.json

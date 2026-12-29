@@ -599,7 +599,7 @@ window.Site = function (root, S, on) {
   const url = i => blobs[i] ||= URL.createObjectURL(new Blob([Uint8Array.from(atob(pics[i]), c => c.charCodeAt(0))], { type: 'image/webp' }));
   function hang(p) {
     const shots = [...sheet.querySelectorAll('.shot')]; if (!p || !shots.length) return; const k = gen;
-    fetch(`g/${p.id}.json`).then(r => r.json()).then(a => {
+    fetch(`g/${p.id}.json?v=${CONTENT[p.id].v}`).then(r => r.json()).then(a => {
       if (k !== gen) return; pics = a;
       seen = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.firstChild.src = url(+e.target.dataset.i); seen.unobserve(e.target) } }, { root: sheet, rootMargin: '600px' });
       for (const s of shots) if (!s.firstChild.getAttribute('src')) seen.observe(s);
