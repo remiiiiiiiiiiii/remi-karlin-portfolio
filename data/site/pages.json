@@ -1,0 +1,929 @@
+{
+ "projects": [
+  {
+   "id": "fan-yan",
+   "page": "video",
+   "title": "Fan Yan",
+   "headline": "Ink, water and rice paper",
+   "year": "2025",
+   "loc": "Hong Kong",
+   "client": "",
+   "agency": "",
+   "about": "A mini documentary portrait of Fan Yan, my mum and a Hong Kong ink painter.",
+   "text": "A mini documentary portrait of Fan Yan, Remi's mum: a Hong Kong ink painter who played viola in the Hong Kong Philharmonic Orchestra for over 20 years before returning to her first love, ink and watercolour on rice paper. Her work has been shown in a solo exhibition at Alisan Fine Arts (2023) and at Collect Hong Kong (2025). Remi proposed the film to her and made it alone for her Instagram: directed, shot, edited and graded. The project also includes product photography of her artworks, a short film about her lamps and a short film advertising her products. Remi also designed and runs her website.",
+   "credits": {
+    "Year": "2025",
+    "Location": "Hong Kong",
+    "Roles": "Direction · Cinematography · Editing · Color",
+    "Camera": "Lumix S5II",
+    "Lens": "Lumix 20–60mm f/3.5–5.6",
+    "Post": "DaVinci Resolve",
+    "Website": "Design and upkeep of fanyan-art.com"
+   },
+   "roles": [
+    "Director",
+    "Cinematographer",
+    "Editor",
+    "Colorist"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/fan-yan-2.jpg",
+    "w": 640,
+    "h": 360
+   }
+  },
+  {
+   "id": "havas-kfc",
+   "page": "agency",
+   "title": "KFC",
+   "headline": "One film shot, one built from stills",
+   "year": "2026",
+   "loc": "Paris",
+   "client": "KFC",
+   "agency": "Havas Play",
+   "about": "A product film and a stills film for KFC, made at Havas Play.",
+   "text": "A product film for KFC and a second film built from stills, made at Havas Play. Filmed, edited and art directed in Paris during the internship.",
+   "credits": {
+    "Client": "KFC",
+    "Roles": "Filming · Editing · Art Direction"
+   },
+   "roles": [
+    "Filmmaker",
+    "Editor",
+    "Art Director"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/havas-kfc-1.jpg",
+    "w": 960,
+    "h": 641
+   }
+  },
+  {
+   "id": "modessec",
+   "page": "video",
+   "title": "Modessec",
+   "headline": "A fashion show, from teaser to aftermovie",
+   "year": "2024–25",
+   "loc": "Cergy, France",
+   "client": "",
+   "agency": "",
+   "about": "Fashion show film for the Modessec association at ESSEC.",
+   "text": "Visual work for Modessec, the fashion association at ESSEC, made as a member of its communications team. For the 2025 fashion show, held at the school in front of hundreds of students with several designers, Remi came up with the concept and the plan for the teaser and the aftermovie, then shot, edited and graded both. Also product photography for the association's hoodie release, set up and shot by Remi.",
+   "credits": {
+    "Year": "2024–25",
+    "Location": "Cergy, France",
+    "Roles": "Direction · Cinematography · Editing · Color · Photography",
+    "Camera": "Lumix S5II",
+    "Lens": "Lumix 20–60mm f/3.5–5.6",
+    "Post": "DaVinci Resolve"
+   },
+   "roles": [
+    "Director",
+    "Cinematographer",
+    "Editor",
+    "Colorist",
+    "Photographer"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/essec-modessec-teaser.jpg",
+    "w": 640,
+    "h": 360
+   }
+  },
+  {
+   "id": "hong-kong",
+   "page": "video",
+   "title": "Hong Kong",
+   "headline": "Light, texture and quiet rhythm",
+   "year": "2025",
+   "loc": "Hong Kong",
+   "client": "",
+   "agency": "",
+   "about": "Cinematic portraits of Hong Kong: Lantau, Sham Shui Po, the harbour and the cliffs.",
+   "text": "Cinematic portraits of Hong Kong shot across the city — Lantau Peak, the harbour, the cliffs, the junk, Sham Shui Po and Mong Kok. A study of the city's light, texture and quiet rhythm.",
+   "credits": {
+    "Year": "2025",
+    "Location": "Hong Kong",
+    "Roles": "Cinematography · Editing · Color",
+    "Camera": "Lumix S5II",
+    "Lens": "Lumix 20–60mm f/3.5–5.6",
+    "Post": "DaVinci Resolve"
+   },
+   "roles": [
+    "Cinematographer",
+    "Editor",
+    "Colorist"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/hong-kong-cliff.jpg",
+    "w": 640,
+    "h": 360
+   }
+  },
+  {
+   "id": "solene",
+   "page": "video",
+   "title": "Solène",
+   "headline": "12:51, filmed in Philadelphia",
+   "year": "2025",
+   "loc": "Philadelphia",
+   "client": "",
+   "agency": "",
+   "about": "Music video for Solène, a cover of 12:51 by The Strokes, filmed in Philadelphia.",
+   "text": "Music video for Solène, Remi's sister: a cover of 12:51 by The Strokes. A collaboration Remi offered her; he directed, shot, edited and graded it alone in Philadelphia.",
+   "credits": {
+    "Year": "2025",
+    "Location": "Philadelphia",
+    "Roles": "Direction · Cinematography · Editing · Color",
+    "Camera": "Lumix S5II",
+    "Lens": "Lumix 20–60mm f/3.5–5.6",
+    "Post": "DaVinci Resolve"
+   },
+   "roles": [
+    "Director",
+    "Cinematographer",
+    "Editor",
+    "Colorist"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/solene.jpg",
+    "w": 640,
+    "h": 426
+   }
+  },
+  {
+   "id": "colombia",
+   "page": "video",
+   "title": "Colombia",
+   "headline": "Side quests in Colombia",
+   "year": "2026",
+   "loc": "Colombia",
+   "client": "",
+   "agency": "",
+   "about": "Short travel film from a trip to Colombia.",
+   "text": "Short travel film from a trip to Colombia.",
+   "credits": {
+    "Year": "2026",
+    "Location": "Colombia",
+    "Roles": "Cinematography · Editing · Color",
+    "Camera": "Lumix S5II · Sony a5100",
+    "Lens": "Lumix S 18mm f/1.8",
+    "Post": "DaVinci Resolve"
+   },
+   "roles": [
+    "Cinematographer",
+    "Editor",
+    "Colorist"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/colombia.jpg",
+    "w": 640,
+    "h": 360
+   }
+  },
+  {
+   "id": "havas-renault",
+   "page": "agency",
+   "title": "Renault",
+   "headline": "One minute for Renault",
+   "year": "2026",
+   "loc": "Paris",
+   "client": "Renault",
+   "agency": "Havas Play",
+   "about": "A one-minute film for Renault, made at Havas Play.",
+   "text": "A one-minute film for Renault, made at Havas Play. Filmed, edited and art directed in Paris during the internship.",
+   "credits": {
+    "Client": "Renault",
+    "Roles": "Filming · Editing · Art Direction"
+   },
+   "roles": [
+    "Filmmaker",
+    "Editor",
+    "Art Director"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/havas-renault-1.jpg",
+    "w": 960,
+    "h": 540
+   }
+  },
+  {
+   "id": "rmx",
+   "page": "video",
+   "title": "RMX",
+   "headline": "Films for the DJ association",
+   "year": "2025",
+   "loc": "Cergy, France",
+   "client": "",
+   "agency": "",
+   "about": "Films for the RMX DJ association at ESSEC.",
+   "text": "Promotional and event films for RMX, the DJ association at ESSEC, made as a friend of the association: a short promo and an aftermovie from a school event attended by several hundred students. Directed, shot, edited and graded by Remi.",
+   "credits": {
+    "Year": "2025",
+    "Location": "Cergy, France",
+    "Roles": "Direction · Cinematography · Editing · Color",
+    "Camera": "Lumix S5II",
+    "Lens": "Lumix 20–60mm f/3.5–5.6",
+    "Post": "DaVinci Resolve"
+   },
+   "roles": [
+    "Director",
+    "Cinematographer",
+    "Editor",
+    "Colorist"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/essec-rmx-2.jpg",
+    "w": 640,
+    "h": 360
+   }
+  },
+  {
+   "id": "new-york",
+   "page": "video",
+   "title": "New York",
+   "headline": "Glass, steel and the grid",
+   "year": "2025",
+   "loc": "New York",
+   "client": "",
+   "agency": "",
+   "about": "Short travel film from a trip to New York.",
+   "text": "Short travel film from a trip to New York — the city's pace, energy, and contrasts.",
+   "credits": {
+    "Year": "2025",
+    "Location": "New York",
+    "Roles": "Cinematography · Editing · Color",
+    "Camera": "Lumix S5II",
+    "Lens": "Lumix 20–60mm f/3.5–5.6",
+    "Post": "DaVinci Resolve"
+   },
+   "roles": [
+    "Cinematographer",
+    "Editor",
+    "Colorist"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/newyork.jpg",
+    "w": 640,
+    "h": 362
+   }
+  },
+  {
+   "id": "havas-allianz",
+   "page": "agency",
+   "title": "Allianz",
+   "headline": "A day in the life, winter sports",
+   "year": "2026",
+   "loc": "Paris",
+   "client": "Allianz",
+   "agency": "Havas Play",
+   "about": "Winter-sports content for Allianz: a day-in-the-life film, emoji stickers and cards.",
+   "text": "Winter-sports content for Allianz made at Havas Play: a day-in-the-life film alongside emoji stickers and \"did you know\" cards, edited and art directed for social formats.",
+   "credits": {
+    "Client": "Allianz",
+    "Roles": "Editing · Art Direction"
+   },
+   "roles": [
+    "Editor",
+    "Art Director"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/havas-allianz-3.jpg",
+    "w": 540,
+    "h": 960
+   }
+  },
+  {
+   "id": "spain",
+   "page": "video",
+   "title": "Spain",
+   "headline": "Road trip and surf, northern coast",
+   "year": "2025",
+   "loc": "Spain",
+   "client": "",
+   "agency": "",
+   "about": "Surf trip along the northern coast of Spain.",
+   "text": "Road-trip and surf film along the northern coast of Spain.",
+   "credits": {
+    "Year": "2025",
+    "Location": "Spain",
+    "Roles": "Cinematography · Editing · Color",
+    "Camera": "Lumix S5II",
+    "Lens": "Lumix 20–60mm f/3.5–5.6",
+    "Post": "DaVinci Resolve"
+   },
+   "roles": [
+    "Cinematographer",
+    "Editor",
+    "Colorist"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/spain.jpg",
+    "w": 640,
+    "h": 360
+   }
+  },
+  {
+   "id": "havas-kellogs",
+   "page": "agency",
+   "title": "Kellogg's",
+   "headline": "Close shots and the sound of the snack",
+   "year": "2026",
+   "loc": "Paris",
+   "client": "Kellogg's",
+   "agency": "Havas Play",
+   "about": "A short ASMR-style social film for Kellogg's Tasty Krunchy, made at Havas Play.",
+   "text": "A short social film for Kellogg's Tasty Krunchy, built around close shots and the sound of the snack in the manner of ASMR. Directed, filmed and edited at Havas Play.",
+   "credits": {
+    "Client": "Kellogg's",
+    "Roles": "Director · Filming · Editing"
+   },
+   "roles": [
+    "Director",
+    "Filmmaker",
+    "Editor"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/havas-kellogs-2.jpg",
+    "w": 540,
+    "h": 960
+   }
+  },
+  {
+   "id": "morocco",
+   "page": "video",
+   "title": "Morocco",
+   "headline": "Ochre streets and souks",
+   "year": "2025",
+   "loc": "Morocco",
+   "client": "",
+   "agency": "",
+   "about": "Short-form travel piece from a trip to Morocco.",
+   "text": "Short-form travel film from a trip to Morocco.",
+   "credits": {
+    "Year": "2025",
+    "Location": "Morocco",
+    "Roles": "Cinematography · Editing · Color",
+    "Camera": "Lumix S5II",
+    "Lens": "Lumix 20–60mm f/3.5–5.6",
+    "Post": "DaVinci Resolve"
+   },
+   "roles": [
+    "Cinematographer",
+    "Editor",
+    "Colorist"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/morocco.jpg",
+    "w": 640,
+    "h": 360
+   }
+  },
+  {
+   "id": "havas-paris-fc",
+   "page": "agency",
+   "title": "Paris FC",
+   "headline": "A film about the Kop",
+   "year": "2026",
+   "loc": "Paris",
+   "client": "Paris FC",
+   "agency": "Havas Play",
+   "about": "A film for Paris FC about the Kop, made at Havas Play.",
+   "text": "A film for Paris FC about the Kop, edited and art directed at Havas Play.",
+   "credits": {
+    "Client": "Paris FC",
+    "Roles": "Editing · Art Direction"
+   },
+   "roles": [
+    "Editor",
+    "Art Director"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/havas-paris-fc-1.jpg",
+    "w": 540,
+    "h": 960
+   }
+  },
+  {
+   "id": "venice",
+   "page": "video",
+   "title": "Venice",
+   "headline": "Squares and canals at dusk",
+   "year": "2025",
+   "loc": "Venice",
+   "client": "",
+   "agency": "",
+   "about": "Short travel film from a trip to Venice.",
+   "text": "Short travel film from a trip to Venice — canals, early morning light, and the city's quiet rhythm.",
+   "credits": {
+    "Year": "2025",
+    "Location": "Venice",
+    "Roles": "Cinematography · Editing · Color",
+    "Camera": "Lumix S5II",
+    "Lens": "Lumix 20–60mm f/3.5–5.6",
+    "Post": "DaVinci Resolve"
+   },
+   "roles": [
+    "Cinematographer",
+    "Editor",
+    "Colorist"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/venice.jpg",
+    "w": 640,
+    "h": 360
+   }
+  },
+  {
+   "id": "havas-sanofi",
+   "page": "agency",
+   "title": "Sanofi",
+   "headline": "Two car films and a motion piece",
+   "year": "2026",
+   "loc": "Paris",
+   "client": "Sanofi",
+   "agency": "Havas Play",
+   "about": "Two car films and a motion piece with Mikkel for Sanofi, made at Havas Play.",
+   "text": "Films for Sanofi made at Havas Play: two car films, one shot at the Paul Ricard circuit and a reveal, plus a motion piece with Mikkel. Edited and art directed in Paris.",
+   "credits": {
+    "Client": "Sanofi",
+    "Roles": "Editing · Art Direction"
+   },
+   "roles": [
+    "Editor",
+    "Art Director"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/havas-sanofi-2.jpg",
+    "w": 540,
+    "h": 960
+   }
+  },
+  {
+   "id": "france",
+   "page": "video",
+   "title": "France",
+   "headline": "Three places, three palettes",
+   "year": "2025",
+   "loc": "France",
+   "client": "",
+   "agency": "",
+   "about": "Travel cinematography across Chamonix, the South of France and Avignon.",
+   "text": "Three contrasting palettes across France — alpine cold in the French Alps, Mediterranean warmth on the southern coast, and the warm stone light of Avignon. Filmed across Chamonix, Sanary-sur-Mer and Avignon.",
+   "credits": {
+    "Year": "2025",
+    "Location": "France",
+    "Roles": "Cinematography · Editing · Color",
+    "Camera": "Lumix S5II",
+    "Lens": "Lumix 20–60mm f/3.5–5.6",
+    "Post": "DaVinci Resolve"
+   },
+   "roles": [
+    "Cinematographer",
+    "Editor",
+    "Colorist"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/france-chamonix.jpg",
+    "w": 640,
+    "h": 360
+   }
+  },
+  {
+   "id": "havas-nissan",
+   "page": "agency",
+   "title": "Nissan",
+   "headline": "An ad built from a single photo",
+   "year": "2026",
+   "loc": "Paris",
+   "client": "Nissan",
+   "agency": "Havas Play",
+   "about": "Social content for Nissan: a GT-R film, a film on building an ad from one photo, and calendar-style posts.",
+   "text": "Social content for Nissan made at Havas Play: a Nissan GT-R film, a film showing how an ad is built from a single photo, and calendar-style posts. Edited and art directed in Paris.",
+   "credits": {
+    "Client": "Nissan",
+    "Roles": "Editing · Art Direction"
+   },
+   "roles": [
+    "Editor",
+    "Art Director"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/havas-nissan-1.jpg",
+    "w": 540,
+    "h": 960
+   }
+  },
+  {
+   "id": "havas-louis-burton",
+   "page": "agency",
+   "title": "Louis Burton",
+   "headline": "One vertical film",
+   "year": "2026",
+   "loc": "Paris",
+   "client": "Louis Burton",
+   "agency": "Havas Play",
+   "about": "A vertical film for Louis Burton, made at Havas Play.",
+   "text": "A vertical film for Louis Burton, edited and art directed at Havas Play.",
+   "credits": {
+    "Client": "Louis Burton",
+    "Roles": "Editing · Art Direction"
+   },
+   "roles": [
+    "Editor",
+    "Art Director"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/havas-louis-burton-1.jpg",
+    "w": 540,
+    "h": 960
+   }
+  },
+  {
+   "id": "halatia",
+   "page": "art",
+   "title": "Halatia",
+   "headline": "Light past its boundaries",
+   "year": "2025",
+   "loc": "Paris",
+   "client": "",
+   "agency": "",
+   "about": "Brand identity for Halatia Paris, an eau de parfum started with friends that never reached production.",
+   "text": "Brand identity for Halatia Paris, an eau de parfum started with friends that never reached production. Remi came up with the name and did all the art direction; friends led the product and business side. The name comes from halation, the photographic phenomenon of light spreading beyond its proper boundaries, used as a metaphor for a fragrance that leaves a radiant, invisible impression. The identity was built around an orange signature colour for optimism, confidence, warmth and energy, paired with a vintage film aesthetic drawn from Paris and classic photography.",
+   "credits": {
+    "Year": "2025",
+    "Location": "Paris",
+    "Roles": "Brand Identity · Art Direction"
+   },
+   "roles": [
+    "Art Director",
+    "Brand Designer"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/halatia.jpg",
+    "w": 1100,
+    "h": 619
+   }
+  },
+  {
+   "id": "ruinarktefact",
+   "page": "art",
+   "title": "Ruinarktefact",
+   "headline": "A year-long campaign on film",
+   "year": "2024–25",
+   "loc": "Cergy, France",
+   "client": "",
+   "agency": "",
+   "about": "Lead on film and creative production for the Ruinarktefact campaign at ESSEC.",
+   "text": "RUINARKTEFACT was a year-long BDE campaign at ESSEC in 2024/25: two teams of 35 competing through events and communications. Remi shot and edited the campaign's films: rap videos, event aftermovies, teasers and a 20-minute declaration film. He also took part in ideation, creative recruitment, concept and production prep, and co-built the campaign website with teammates. Teammates also helped with sound design, mascot design, derushing and planning. Five large school events drew thousands of students.",
+   "credits": {
+    "Year": "2024–25",
+    "Location": "Cergy, France",
+    "Roles": "Film · Editing · Creative production · Website (co-built)",
+    "Cameras": "Lumix S5II · Sony FX3",
+    "Lenses": "Lumix 20–60mm f/3.5–5.6 · Sony GM 24–70",
+    "Post": "DaVinci Resolve · Premiere Pro · After Effects"
+   },
+   "roles": [
+    "Filmmaker",
+    "Editor",
+    "Creative Production"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/ruin.jpg",
+    "w": 1100,
+    "h": 474
+   }
+  },
+  {
+   "id": "the-outfiters",
+   "page": "art",
+   "title": "The Outfiters",
+   "headline": "Vietnamese streetwear for European buyers",
+   "year": "2025",
+   "loc": "Paris / Vietnam",
+   "client": "",
+   "agency": "",
+   "about": "Art direction for The Outfiters, a project started with friends to bring Vietnamese streetwear to European buyers. It never took off.",
+   "text": "Art direction for The Outfiters, a project started with friends to bring Vietnamese streetwear to European buyers. It never took off. Remi came up with the name and did all the art direction: the identity, and a mood board of the style and lifestyle the brand was meant to stand for, built to frame the Vietnamese labels it would sell. Friends led the product and business side.",
+   "credits": {
+    "Year": "2025",
+    "Location": "Paris / Vietnam",
+    "Roles": "Art Direction"
+   },
+   "roles": [
+    "Art Director"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/outfiters.jpg",
+    "w": 1100,
+    "h": 619
+   }
+  },
+  {
+   "id": "b1nbags",
+   "page": "art",
+   "title": "B1NBAGS",
+   "headline": "Reworked and printed by hand",
+   "year": "2023–25",
+   "loc": "Hong Kong",
+   "client": "",
+   "agency": "",
+   "about": "A personal clothing brand started in Hong Kong in 2023.",
+   "text": "B1NBAGS is a clothing label I started in Hong Kong in 2023: reworked vintage and second-hand jeans, jackets and hoodies, and t-shirts, all screen-printed by hand. I paused it in 2024 to focus on university, restarted it in 2025, and it is on pause again for now. I do everything myself, from the prints to the films. The video work sells the creative lifestyle rather than the product: reels shot on a cinema-grade camera and graded with film emulation for a consistent vintage, textured feel.",
+   "credits": {
+    "Year": "2023–25",
+    "Location": "Hong Kong",
+    "Roles": "Founder · Art direction · Screen printing · Cinematography · Editing",
+    "Camera": "Lumix S5II",
+    "Lens": "Lumix 20–60mm f/3.5–5.6",
+    "Post": "DaVinci Resolve · Photoshop"
+   },
+   "roles": [
+    "Founder",
+    "Art Director",
+    "Cinematographer",
+    "Editor"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/b1nbags-1.jpg",
+    "w": 640,
+    "h": 360
+   }
+  },
+  {
+   "id": "havas-ffj",
+   "page": "art",
+   "title": "Fédération Française de Judo",
+   "headline": "Posters for French judo",
+   "year": "2026",
+   "loc": "Paris",
+   "client": "Fédération Française de Judo",
+   "agency": "Havas Play",
+   "about": "A poster series for the French judo federation, made at Havas Play.",
+   "text": "A series of posters for the Fédération Française de Judo (FFJ), art directed at Havas Play.",
+   "credits": {
+    "Client": "Fédération Française de Judo",
+    "Roles": "Editing · Art Direction"
+   },
+   "roles": [
+    "Editor",
+    "Art Director"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/ffj.jpg",
+    "w": 825,
+    "h": 1100
+   }
+  },
+  {
+   "id": "havas-internal",
+   "page": "art",
+   "title": "Havas Play, internal",
+   "headline": "Work for the agency itself",
+   "year": "2026",
+   "loc": "Paris",
+   "client": "Havas Play",
+   "agency": "Havas Play",
+   "about": "Work made for Havas Play itself: the Ce Créa 2026 film, posters, portraits and more.",
+   "text": "Work made for the agency itself: the Ce Créa 2026 film and a BKT x M6N piece, plus portraits and awards posters. Remi planned, set up, shot and edited the portraits himself, and designed the awards posters in his own style.",
+   "credits": {
+    "Client": "Havas Play",
+    "Roles": "Editing · Art Direction"
+   },
+   "roles": [
+    "Editor",
+    "Art Director"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/firecatch.jpg",
+    "w": 880,
+    "h": 1100
+   }
+  },
+  {
+   "id": "keep-it-reel",
+   "page": "dev",
+   "title": "Keep It Reel",
+   "headline": "",
+   "year": "2026",
+   "loc": "",
+   "client": "",
+   "agency": "",
+   "about": "An app that turns the reels you save into recipes, places, workouts and steps you can use. Still in development.",
+   "text": "An app that turns the reels you save into recipes, places, workouts and steps you can use. Still in development.",
+   "credits": {},
+   "roles": [
+    "Design",
+    "Build with AI"
+   ],
+   "url": "https://keepitreelapp.com",
+   "pic": {
+    "src": "/site/m/kir-find.jpg",
+    "w": 1440,
+    "h": 960
+   }
+  },
+  {
+   "id": "hago-race",
+   "page": "dev",
+   "title": "Hago Race",
+   "headline": "",
+   "year": "2026",
+   "loc": "",
+   "client": "",
+   "agency": "",
+   "about": "Runners keep their upcoming and past races in one place and share them with friends. Built with a co-founder. Still in development.",
+   "text": "Runners keep their upcoming and past races in one place and share them with friends. Built with a co-founder. Still in development.",
+   "credits": {},
+   "roles": [
+    "Design",
+    "Build with AI"
+   ],
+   "url": "https://hagorace.com",
+   "pic": {
+    "src": "/site/m/hago-wide.jpg",
+    "w": 1440,
+    "h": 900
+   }
+  },
+  {
+   "id": "poker-chips",
+   "page": "dev",
+   "title": "Poker Chips",
+   "headline": "",
+   "year": "2026",
+   "loc": "",
+   "client": "",
+   "agency": "",
+   "about": "Puts the chips on every player's phone for poker nights with real cards.",
+   "text": "Puts the chips on every player's phone for poker nights with real cards.",
+   "credits": {},
+   "roles": [
+    "Design",
+    "Build with AI"
+   ],
+   "url": "https://poker-chips-5l5.pages.dev",
+   "pic": {
+    "src": "/site/m/poker-hand.jpg",
+    "w": 1600,
+    "h": 900
+   }
+  },
+  {
+   "id": "megan-sterling",
+   "page": "dev",
+   "title": "Megan Sterling",
+   "headline": "",
+   "year": "2026",
+   "loc": "",
+   "client": "",
+   "agency": "",
+   "about": "Website for the principal flute of the Hong Kong Philharmonic, with an admin page where she edits it herself.",
+   "text": "Website for the principal flute of the Hong Kong Philharmonic, with an admin page where she edits it herself.",
+   "credits": {},
+   "roles": [
+    "Design",
+    "Build with AI"
+   ],
+   "url": "https://meg-website-three.vercel.app",
+   "pic": {
+    "src": "/site/m/site-meg.jpg",
+    "w": 1280,
+    "h": 800
+   }
+  },
+  {
+   "id": "fanyan-site",
+   "page": "dev",
+   "title": "Fan Yan, website",
+   "headline": "",
+   "year": "",
+   "loc": "",
+   "client": "",
+   "agency": "",
+   "about": "Website and shop for my mum, an ink artist in Hong Kong.",
+   "text": "Website and shop for my mum, an ink artist in Hong Kong.",
+   "credits": {},
+   "roles": [
+    "Design"
+   ],
+   "url": "https://fanyan-art.com",
+   "pic": {
+    "src": "/site/m/site-fanyan.jpg",
+    "w": 1280,
+    "h": 800
+   }
+  },
+  {
+   "id": "photo-map",
+   "page": "dev",
+   "title": "Photo map",
+   "headline": "",
+   "year": "2026",
+   "loc": "",
+   "client": "",
+   "agency": "",
+   "about": "The endless map behind my photography page. 145 photos, a search bar and a colour picker.",
+   "text": "The endless map behind my photography page. 145 photos, a search bar and a colour picker.",
+   "credits": {},
+   "roles": [
+    "Design",
+    "Build with AI"
+   ],
+   "url": "https://remikarlin.com/work/photography",
+   "pic": {
+    "src": "/site/m/map.jpg",
+    "w": 1100,
+    "h": 688
+   }
+  },
+  {
+   "id": "central-pattana",
+   "page": "dev",
+   "title": "Central Pattana pitch",
+   "headline": "",
+   "year": "2026",
+   "loc": "",
+   "client": "",
+   "agency": "",
+   "about": "Pitch deck for a class at USC, made in a team of four: an AI pilot that counts where mall visitors stop.",
+   "text": "Pitch deck for a class at USC, made in a team of four: an AI pilot that counts where mall visitors stop.",
+   "credits": {},
+   "roles": [
+    "Deck design",
+    "Research with AI"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/cpn-map.webp",
+    "w": 1600,
+    "h": 899
+   }
+  }
+ ],
+ "agency": {
+  "title": "Havas Play",
+  "headline": "Six months in sports and entertainment",
+  "text": "Havas Play is the sports and entertainment agency of Havas, based in Paris. Between January and June 2026, Remi worked there as an editor and art director, with some filming for a few clients: KFC, Renault, Sanofi, the Fédération Française de Judo, Kellogg's, Nissan, Allianz, Paris FC and Louis Burton, plus work made for the agency itself.",
+  "credits": {
+   "Year": "January–June 2026",
+   "Location": "Paris",
+   "Roles": "Editing · Art Direction"
+  }
+ },
+ "modules": [
+  "/site/scene/binder-hover.js",
+  "/site/scene/binder-pages.js",
+  "/site/scene/binder.js",
+  "/site/scene/flat.js",
+  "/site/scene/host.js",
+  "/site/scene/kit.js",
+  "/site/scene/kodak.js",
+  "/site/scene/lumix-body.js",
+  "/site/scene/lumix-card.js",
+  "/site/scene/lumix-kit.js",
+  "/site/scene/lumix-lens.js",
+  "/site/scene/lumix.js",
+  "/site/scene/macbook.js",
+  "/site/scene/octopus.js",
+  "/site/scene/olympus-body.js",
+  "/site/scene/olympus-kit.js",
+  "/site/scene/olympus-lens.js",
+  "/site/scene/olympus.js",
+  "/site/scene/pin.js",
+  "/site/scene/shadow.js",
+  "/site/scene/sony-body.js",
+  "/site/scene/sony-kit.js",
+  "/site/scene/sony-lens.js",
+  "/site/scene/sony.js",
+  "/site/scene/squeegee.js",
+  "/site/scene/stage.js",
+  "/site/scene/ticket.js"
+ ]
+}

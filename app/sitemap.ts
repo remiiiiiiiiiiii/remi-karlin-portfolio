@@ -1,23 +1,11 @@
 import type { MetadataRoute } from "next";
-import { projects } from "@/lib/projects";
+import { paths } from "@/lib/site-page";
 import { SITE_URL } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticPages: MetadataRoute.Sitemap = ["", "/new", "/about"].map(
-    (p) => ({
-      url: `${SITE_URL}${p}`,
-      changeFrequency: "monthly",
-      priority: p === "" ? 1 : 0.8,
-    })
-  );
-
-  // projects.json lists every work page, including the custom case-study pages under app/work/
-  const slugs = projects.filter((p) => !p.hidden).map((p) => p.slug);
-  const work: MetadataRoute.Sitemap = slugs.map((slug) => ({
-    url: `${SITE_URL}/work/${slug}`,
-    changeFrequency: "yearly",
-    priority: 0.6,
+  return paths.map((p) => ({
+    url: SITE_URL + p,
+    changeFrequency: p.startsWith("/work/") ? "yearly" : "monthly",
+    priority: p === "/" ? 1 : p.startsWith("/work/") ? 0.6 : 0.8,
   }));
-
-  return [...staticPages, ...work];
 }

@@ -1,0 +1,12 @@
+/* The two plain pages (privacy, page not found), in the look of the portfolio. */
+@font-face{font-family:Nohemi;src:url(/site/nohemi.ttf) format("truetype");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--text:#171414;--text-2:#4d4746;--pad-x:0px}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--text);font:400 17px/1.6 Nohemi,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.top{padding:22px 24px;font-weight:600}
+a{color:inherit;text-underline-offset:3px}.top a{text-decoration:none}
+a:focus-visible{outline:2px solid #620c0a;outline-offset:3px}
+main{max-width:46rem;margin:0 auto;padding:12vh 24px 96px}
+h1{font-weight:600;font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.05;letter-spacing:-.03em;margin:0 0 20px;text-wrap:balance}
+h2{font-weight:600!important;font-size:1.15rem!important}
+main a{display:inline-block;margin-top:12px}

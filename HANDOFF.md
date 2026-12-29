@@ -1,5 +1,16 @@
 # Remi Karlin Portfolio: Session Handoff
 
+> **Redesign, 29 December 2026. Read this first; the sections below describe the site before it.**
+>
+> - The portfolio is one page of plain HTML, CSS and JavaScript with 3D objects (three.js). It is designed in the lab, `~/OS/portfolio-lab`, and copied here with `python3 scripts/from-lab.py`. That writes `public/site` and `data/site`, so never edit those two by hand.
+> - `site-src/settings.json` holds the settings Remi chose in the lab. `site-src/main.js` and `page.css` are the only code the lab does not have.
+> - `lib/site-page.ts` writes the HTML of every address (`/`, `/about`, `/video`, `/photography`, `/art-direction`, `/development`, `/work/<id>`): title, description, share picture, structured data and the text of each project. `app/**/route.ts` only call it. The sitemap comes from the same list.
+> - Old addresses are redirected in `next.config.mjs`. Only `/privacy` and the 404 are Next pages (`app/plain.css`).
+> - New work: the site reads `projects.js` and `content.js` from the lab, not `data/projects.json` alone. After adding a project with `scripts/add-project.mjs`, run the lab's `tools/data.py` and `tools/content.py`, then `scripts/from-lab.py`.
+> - `components/`, `app/globals.css` and most of `data/` belong to the old site. They are unused and can go once the new site has settled.
+> - Four Keep It Reel films go out without sound (`SILENT` in `scripts/from-lab.py`) until their music is cleared.
+> - Going back: `git revert` the redesign commit, or start from the tag `before-redesign`.
+
 Paste or attach this file at the start of a new session. It covers what a new session needs to keep editing the site without re-discovering everything.
 
 Last updated: 2026-10-09 · Last commit when written: `c5c2a53` (+ Havas Play work, not yet committed)

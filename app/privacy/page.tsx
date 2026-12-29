@@ -1,4 +1,3 @@
-import Footer from "@/components/Footer";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 
@@ -22,12 +21,9 @@ const h2 = {
 
 export default function PrivacyPage() {
   return (
-    <main className="page privacy-page">
-      <header className="page-header" style={{ paddingBottom: 32 }}>
-        <div className="page-eyebrow">Privacy</div>
-        <h1 className="page-title">clipping-autopost</h1>
-      </header>
-      <section style={{ maxWidth: 780, margin: "0 auto", padding: "0 var(--pad-x) 96px" }}>
+    <main>
+      <h1>clipping-autopost</h1>
+      <section>
         <div style={{ fontWeight: 300, fontSize: 15, lineHeight: 1.8, color: "var(--text-2)" }}>
           <p>Last updated: 8 November 2026.</p>
           <p style={p}>
@@ -65,7 +61,6 @@ export default function PrivacyPage() {
           <p style={p}>remikarlin@gmail.com</p>
         </div>
       </section>
-      <Footer />
     </main>
   );
 }

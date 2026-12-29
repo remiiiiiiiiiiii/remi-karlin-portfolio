@@ -5,14 +5,22 @@ const assetCache = [
 
 const nextConfig = {
   reactStrictMode: true,
-  // /video-work and /other-work were folded into the homepage work index.
   async redirects() {
+    // Addresses of the site before the redesign of December 2026. The ones that are not permanent can become so once the new site has settled.
+    const to = (source, destination, permanent = false) => ({ source, destination, permanent });
     return [
-      { source: "/video-work", destination: "/#work", permanent: true },
-      { source: "/other-work", destination: "/#work", permanent: true },
-      // process pages were folded into their project pages
-      { source: "/work/b1nbags-process", destination: "/work/b1nbags#process", permanent: true },
-      { source: "/work/ruinarktefact-process", destination: "/work/ruinarktefact#process", permanent: true },
+      to("/video-work", "/video"),
+      to("/other-work", "/art-direction"),
+      to("/new", "/"),
+      to("/work", "/"),
+      to("/work/photography", "/photography"),
+      to("/work/travel", "/video"),
+      to("/work/amsterdam", "/video"),
+      to("/work/vietnam", "/video"),
+      to("/work/brand-identity", "/art-direction"),
+      to("/work/b1nbags-process", "/work/b1nbags", true),
+      to("/work/ruinarktefact-process", "/work/ruinarktefact", true),
+      to("/opengraph-image", "/og.jpg"),
     ];
   },
   async headers() {
@@ -20,6 +28,9 @@ const nextConfig = {
       { source: "/videos/:path*", headers: assetCache },
       { source: "/images/:path*", headers: assetCache },
       { source: "/fonts/:path*", headers: assetCache },
+      // pictures, films and map data of the site. Its code is checked for a new version on every visit.
+      { source: "/site/:dir(b|g|m|map|p|s|v)/:path*.:ext(jpg|webp|svg|mp4|json)", headers: assetCache },
+      { source: "/site/nohemi.ttf", headers: assetCache },
     ];
   },
 };

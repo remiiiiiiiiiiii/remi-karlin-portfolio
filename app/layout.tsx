@@ -1,74 +1,26 @@
-import type { Metadata } from "next";
-import "./globals.css";
-import Cursor from "@/components/Cursor";
-import GlassLayer from "@/components/GlassLayer";
-import Nav from "@/components/Nav";
-import ScrollRoot from "@/components/ScrollRoot";
-import PageTransition from "@/components/PageTransition";
-import {
-  SITE_URL,
-  SITE_NAME,
-  HOME_TITLE,
-  HOME_DESCRIPTION,
-  DEFAULT_OG_IMAGE,
-  siteJsonLd,
-  jsonLdScript,
-} from "@/lib/seo";
+import type { Metadata, Viewport } from "next";
+import "./plain.css";
+import { SITE_NAME, SITE_URL, HOME_TITLE, HOME_DESCRIPTION } from "@/lib/seo";
 
-// Canonical is set per page (pageMeta), never here, so it cannot leak "/" onto other routes.
+// Only the privacy page and "Page not found" are Next pages. The portfolio itself is written by lib/site-page.ts.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: HOME_TITLE,
-    // Each page writes its full title (brand included), so no suffix is added here.
-    template: "%s",
-  },
+  title: { default: HOME_TITLE, template: "%s" },
   description: HOME_DESCRIPTION,
   applicationName: SITE_NAME,
-  authors: [{ name: SITE_NAME, url: SITE_URL }],
-  creator: SITE_NAME,
-  openGraph: {
-    type: "website",
-    siteName: SITE_NAME,
-    locale: "en_GB",
-    title: HOME_TITLE,
-    description:
-      "Art director based in Paris. Brand identities and campaigns, and the films and photographs that carry them.",
-    images: [
-      {
-        url: DEFAULT_OG_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: "Remi Karlin, art director",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: HOME_TITLE,
-    description: "Art director based in Paris.",
-    images: [DEFAULT_OG_IMAGE],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-video-preview": -1 },
-  },
 };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        {jsonLdScript(siteJsonLd)}
-        <Cursor />
-        <GlassLayer />
-        <Nav />
-        <ScrollRoot>
-          {/* Nav turns solid once this has scrolled out of #scrollRoot */}
-          <div id="top-sentinel" aria-hidden="true" />
-          <PageTransition>{children}</PageTransition>
-        </ScrollRoot>
+        <header className="top">
+          {/* a plain link: the portfolio is outside Next's router */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/">Remi Karlin</a>
+        </header>
+        {children}
       </body>
     </html>
   );
