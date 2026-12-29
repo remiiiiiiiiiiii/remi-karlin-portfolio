@@ -651,7 +651,14 @@ window.Site = function (root, S, on) {
   big.addEventListener('click', e => e.target === big && shut());
 
   // ---- the words on the landing page ----
-  function words() { $('#line').textContent = S.line }
+  const MARKS = [['creative', 'ring'], ['Hong Kong', 'line']]; let inks = [], said_ = null;
+  function words() {
+    if (said_ === S.line) return inks.forEach(i => i.fit()); said_ = S.line; let h = esc(S.line); for (const [t, k] of MARKS) h = h.replace(new RegExp(t + '([,.]?)'), `<span class="nb"><span class="ink" data-ink="${k}">${t}</span>$1</span>`);
+    const was = inks.some(i => i.drawn()); $('#line').innerHTML = h; inks = $$('#line .ink').map(e => pen(e, e.dataset.ink)); if (was) inks.forEach(i => i.go(true));
+  }
+  { // the marks on the first page come once everything has landed
+    const h = $('#home'); let t = 0; new MutationObserver(() => { clearTimeout(t); if (!h.classList.contains('wait')) t = setTimeout(() => inks.forEach((i, n) => setTimeout(() => i.go(), n * 620)), calm ? 0 : 1300); else inks.forEach(i => i.wipe()) }).observe(h, { attributes: true, attributeFilter: ['class'] });
+  }
   function desk() { words(); host?.layout() }
 
   // ---- the bent rim of the glass, as on the photography page (after archisvaze/liquid-glass, MIT) ----
@@ -687,15 +694,45 @@ window.Site = function (root, S, on) {
   root.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) go(b.dataset.p) });
   $('#logo').onclick = () => go('home');
   for (const b of $$('.more [data-open]')) b.onclick = () => { opener = b; const id = b.dataset.open; if (id === 'havas-play') enter({ type: 'agency' }); else if (byId(id)) enter({ type: 'project', id }) };
+  // ---- pen: marks around words, drawn with a ballpoint in the blue behind him in the portrait. pen(e, kind) gives { go, fit, wipe, drawn } ----
+  function pen(e, kind) {
+    const BLUE = '#1b5565', c = el('canvas'), g = c.getContext('2d'); c.setAttribute('aria-hidden', 'true'); e.append(c); let pts = null, at = 0, raf = 0, w = 0, h = 0, f = 16, px = 0, py = 0;
+    let seed = [...e.textContent].reduce((a, q) => a * 31 + q.charCodeAt(0) >>> 0, 7); const rnd = () => (seed = seed * 1664525 + 1013904223 >>> 0) / 4294967296, from = seed;
+    const curve = (P, n) => { const o = []; for (let i = 0; i < P.length - 1; i++) { const a = P[i - 1] || P[i], b = P[i], d = P[i + 1], z = P[i + 2] || d; for (let k = 0; k < n; k++) { const t = k / n, m = v => .5 * (2 * b[v] + (d[v] - a[v]) * t + (2 * a[v] - 5 * b[v] + 4 * d[v] - z[v]) * t * t + (3 * b[v] - a[v] - 3 * d[v] + z[v]) * t ** 3); o.push([m(0), m(1)]) } } o.push(P.at(-1)); return o };
+    function shape() { // a hand never closes a circle exactly and never draws a line straight: every phrase has its own small errors, always the same ones
+      seed = from; const j = a => (rnd() - .5) * 2 * a * f, y = h * .5 + f * .43;
+      if (kind === 'ring') { const P = [], N = 15, s = -2.5, rx = w / 2 + f * .24, ry = f * .64, tilt = -.045; for (let i = 0; i <= N; i++) { const q = i / N, a = s + q * 6.98, k = 1 - .05 + .11 * q, x = Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** .86 * rx * k + j(.03), v = Math.sin(a) * ry * k + j(.025); P.push([w / 2 + x, h / 2 + f * .05 + v + x * tilt]) } return curve(P, 9) }
+      if (kind === 'twice') return curve([[-.1 * f, y + j(.03)], [w * .3, y - .03 * f + j(.02)], [w * .68, y - .06 * f + j(.02)], [w + .1 * f, y - .1 * f], [w + .12 * f, y - .07 * f], [w * .72, y + j(.01)], [w * .4, y + .045 * f + j(.01)], [w * .2, y + .085 * f], [w * .22, y + .1 * f], [w * .5, y + .07 * f + j(.01)], [w * .8, y + .035 * f]], 14);
+      if (kind === 'wave') { const P = [], N = Math.max(8, Math.round(w / f * 2.6)); for (let i = 0; i <= N; i++) P.push([-.04 * f + (w + .08 * f) * i / N + j(.02), y + .03 * f + (i % 2 ? -1 : 1) * f * (.045 + rnd() * .02) - i / N * .04 * f]); return curve(P, 9) }
+      return curve([[-.08 * f, y + .02 * f + j(.02)], [w * .22, y + .05 * f + j(.02)], [w * .55, y + .01 * f + j(.02)], [w * .85, y - .03 * f + j(.02)], [w + .16 * f, y - .1 * f]], 22);
+    }
+    function ink(a, b) { // each short piece has its own width: a pen presses more where it goes slowly, and lifts at the end
+      const n = pts.length - 1, base = Math.min(5.5, Math.max(1.7, f * .05)); g.strokeStyle = BLUE; g.lineCap = 'round'; for (let i = a; i < b; i++) { const p = pts[i], q = pts[i + 1], u = i / n, slow = 1 - Math.min(1, Math.hypot(q[0] - p[0], q[1] - p[1]) / (f * .16)); g.lineWidth = base * (.8 + .22 * slow + .09 * Math.sin(i * .37 + from % 7)) * Math.min(1, .55 + u * 9) * Math.min(1, .3 + (1 - u) * 6); g.beginPath(); g.moveTo(p[0] + px, p[1] + py); g.lineTo(q[0] + px, q[1] + py); g.stroke() }
+    }
+    function fit() {
+      const W1 = e.offsetWidth, H1 = e.offsetHeight, F = parseFloat(getComputedStyle(e).fontSize); if (!W1 || (pts && W1 === w && H1 === h && F === f)) return !!W1; w = W1; h = H1; f = F; px = Math.ceil(f * .75); py = Math.ceil(f * .5); const d = Math.min(devicePixelRatio || 1, 2);
+      c.width = Math.ceil((w + px * 2) * d); c.height = Math.ceil((h + py * 2) * d); Object.assign(c.style, { left: -px + 'px', top: -py + 'px', width: w + px * 2 + 'px', height: h + py * 2 + 'px' }); g.scale(d, d); pts = shape(); if (at) { cancelAnimationFrame(raf); at = 1; ink(0, pts.length - 1) } return true;
+    }
+    return {
+      go(now) {
+        if (at || !fit()) return; at = 1e-6; if (now || calm) { at = 1; return ink(0, pts.length - 1) } let t0 = 0, done = 0; const ms = { ring: 720, twice: 760, wave: 700, line: 430 }[kind];
+        const step = t => { t0 ||= t; at = Math.max(1e-6, Math.min(1, (t - t0) / ms)); const k = at < .5 ? 2 * at * at * .55 + at * .45 : 1 - ((1 - at) ** 2 * 2 * .55 + (1 - at) * .45), to = Math.round(k * (pts.length - 1)); ink(done, to); done = to; if (at < 1) raf = requestAnimationFrame(step) }; raf = requestAnimationFrame(step);
+      },
+      wipe() { cancelAnimationFrame(raf); if (at) g.clearRect(0, 0, c.width, c.height); at = 0 }, fit, drawn: () => at > 0
+    };
+  }
   // ---- about: each word goes from pale to dark as its line comes up the page, and the photos turn past as if they sat on a big wheel off to the right ----
   const about = (() => {
     const home = $('#home'), pics = $$('.ab img'), words = []; let raf = 0;
-    for (const e of $$('.more [data-lit]')) { const t = e.textContent; e.setAttribute('aria-label', t); if (e.tagName === 'P') e.setAttribute('role', 'text'); e.innerHTML = t.split(' ').map(w => `<span class="w" aria-hidden="true"></span>`).join(' '); t.split(' ').forEach((w, n) => { e.children[n].textContent = w; words.push({ e: e.children[n], o: -1 }) }) }
-    const measure = () => { if (!W) return; const y = home.scrollTop, b = home.getBoundingClientRect(); for (const w of words) { const r = w.e.getBoundingClientRect(); w.y = r.top - b.top + y; w.x = (r.left - b.left) / W; w.h = r.height } for (const p of pics) { p.mid = p.offsetTop + p.offsetHeight / 2; for (let q = p.offsetParent; q && q !== home; q = q.offsetParent) p.mid += q.offsetTop } draw() };
+    for (const e of $$('.more [data-lit]')) { 
+      const parts = [...e.childNodes], put = (t, into) => t.split(/( )/).forEach(w => { if (w === ' ') into.append(' '); else if (w) { const q = el('span', 'w'); q.setAttribute('aria-hidden', 'true'); q.textContent = w; into.append(q); words.push({ e: q, o: -1, ink: null }) } }); e.setAttribute('aria-label', e.textContent); if (e.tagName === 'P') e.setAttribute('role', 'text'); e.textContent = '';
+      let tail = null; for (const c of parts) { if (c.nodeType === 3) { const m = tail && /^[^ ]+/.exec(c.data)?.[0]; if (m) put(m, tail); put(m ? c.data.slice(m.length) : c.data, e); tail = null } else { const q = el('span', 'ink'); q.dataset.ink = c.dataset.ink; tail = el('span', 'nb'); tail.append(q); e.append(tail); put(c.textContent, q); words.at(-1).ink = pen(q, c.dataset.ink) } } // <em data-ink> is a marked phrase, and a comma after it stays on its line
+    }
+    const measure = () => { if (!W) return; const y = home.scrollTop, b = home.getBoundingClientRect(); for (const w of words) { const r = w.e.getBoundingClientRect(); w.y = r.top - b.top + y; w.x = (r.left - b.left) / W; w.h = r.height; w.ink?.fit() } for (const p of pics) { p.mid = p.offsetTop + p.offsetHeight / 2; for (let q = p.offsetParent; q && q !== home; q = q.offsetParent) p.mid += q.offsetTop } draw() };
     const draw = () => {
-      raf = 0; if (calm || page !== 'home') return; const y = home.scrollTop, end = home.scrollHeight - H - y;
+      raf = 0; if (calm) return words.forEach(w => w.ink?.go()); if (page !== 'home') return; const y = home.scrollTop, end = home.scrollHeight - H - y;
       if (y + H * 1.6 < $('.more').offsetTop) return;
-      for (const w of words) { const v = w.y - y, t = Math.max(clamp((H * .93 - v - w.x * w.h * 1.2) / (H * .2), 0, 1), clamp(1 - end / 120, 0, 1)), o = +(.14 + .86 * t).toFixed(3); if (o !== w.o) w.e.style.opacity = w.o = o }
+      for (const w of words) { const v = w.y - y, t = Math.max(clamp((H * .93 - v - w.x * w.h * 1.2) / (H * .2), 0, 1), clamp(1 - end / 120, 0, 1)), o = +(.14 + .86 * t).toFixed(3); if (o !== w.o) w.e.style.opacity = w.o = o; if (w.ink && o > .9) w.ink.go() }
       for (const p of pics) { const d = clamp((p.mid - y - H / 2) / H, -1.3, 1.3), a = phone ? 5 : 15, r = d * a * Math.min(1, Math.abs(d) * 2.4); p.style.transform = phone ? `rotate(${r.toFixed(2)}deg)` : `translate(${(d * d * 9).toFixed(2)}%,${(-d * H * .2).toFixed(1)}px) rotate(${r.toFixed(2)}deg)` }
     };
     home.addEventListener('scroll', () => { raf ||= requestAnimationFrame(draw) }, { passive: true }); pics.forEach(p => p.addEventListener('load', measure)); document.fonts.ready.then(measure);

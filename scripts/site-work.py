@@ -72,7 +72,8 @@ def galleries(p):
     grid = (p.get('photoGrid') or {})
     if grid.get('images'): g.append((grid.get('title') or 'Stills', grid['images']))
     g += [(x['title'], x['images']) for x in OVER.get(p['slug'], {}).get('galleries', [])]
-    return [(t, [i for i in im if has(pub(i))]) for t, im in g]
+    hide = set(OVER.get(p['slug'], {}).get('hide', [])); g = [(t, [i for i in im if i not in hide and has(pub(i))]) for t, im in g]
+    return [(t, im) for t, im in g if im]
 
 
 def pack(a):
