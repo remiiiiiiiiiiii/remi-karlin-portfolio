@@ -105,7 +105,7 @@ position:relative;overflow:hidden;overflow:clip;background:var(--page);color:var
 .tag i{display:block;font-style:normal;font-size:14px;color:var(--mute);opacity:0;transform:translateY(-4px);transition:opacity .15s,transform .25s var(--out)}
 #site[data-tags=always] .tag :is(i,.own),#site.phone .tag :is(i,.own){opacity:1;transform:none}
 #note.on.has{pointer-events:auto}#site #note .to{color:var(--ink,#111);background:none;padding:6px 0;margin-top:4px;border-radius:0;font-size:14px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.to{display:inline-block;pointer-events:auto;font:500 15px/1 Nohemi,"Helvetica Neue",Arial,sans-serif;color:#fff;background:#111;border:0;border-radius:99px;padding:10px 14px;margin-top:10px;cursor:pointer;transition:background .15s}
-@media(hover:hover){#site .to:hover{background:#3a3a3a}}.tag .to{opacity:0;pointer-events:none}#site[data-tags=always] .tag .to,#site.phone .tag .to{opacity:1;pointer-events:auto}#site[data-tags=hover]:not(.phone) .tag .to{display:none}#site.phone .to{padding:14px 18px}
+@media(hover:hover){#site .to:hover{background:#3a3a3a}}.tag .to{opacity:0;pointer-events:none}#site[data-tags=always] .tag .to,#site.phone .tag .to{opacity:1;pointer-events:auto}#site[data-tags=hover]:not(.phone) .tag .to{display:none}#site.phone .to{padding:14px 18px;margin-top:0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 #site[data-tags=never] .tag{display:none}
 #eject{position:absolute!important;z-index:16;border-radius:10px 0 0 10px}
 #site #eject:active{transform:none}
@@ -169,7 +169,7 @@ position:relative;overflow:hidden;overflow:clip;background:var(--page);color:var
 .pp .back+h1{clear:both}
 .back svg,#big svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #site .shot:active{transform:none}
-.plain{margin:0 0 16px;overflow:hidden;border-radius:var(--round)}.plain :is(img,video){width:100%;display:block;max-height:86vh;object-fit:contain}
+figure.plain{margin:0 0 16px;overflow:hidden;border-radius:var(--round)}figure.plain :is(img,video){width:100%;display:block;max-height:86vh;object-fit:contain}
 .pp .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start}
 .group{margin:0 0 56px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 24px;align-items:end}

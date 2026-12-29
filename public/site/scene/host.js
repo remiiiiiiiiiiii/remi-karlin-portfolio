@@ -12,7 +12,7 @@ export const THINGS = {
   art: ['binder', 'Scrapbook', 'I grew up with an ink artist for a mum. This is where my logos, palettes and prints live.', .68, [.635, .805], -5, 0],
   dev: ['macbook', 'MacBook Pro', 'I edit here, and I build apps with AI. The stickers are three of them.', 1.36, [.835, .545], 4, .3],
   // these only lie there: they open nothing, but can be dragged like the rest
-  card: ['octopus', 'Octopus card', 'I was born and raised in Hong Kong and went to international school there. The sticker is from B1NBAGS, the label I started in the city.', .52, [.28, .165], -7, 0],
+  card: ['octopus', 'Octopus card', 'I was born and raised in Hong Kong and went to international school there.', .52, [.28, .165], -7, 0],
   ticket: ['ticket', 'Paris metro ticket', 'I live in Paris now, and I am currently a student at ESSEC.', .62, [.1, .8], 5, 0],
   squeegee: ['squeegee', 'Squeegee', 'I printed the B1NBAGS shirts by hand, and this pulls the ink through the screen. It is the clothing label I started in Hong Kong in 2023.', .72, [.105, .2], 0, .3],
   film: ['kodak', 'Kodak Gold 200', 'The first roll of film I ever shot.', .42, [.665, .19], 2, 0],

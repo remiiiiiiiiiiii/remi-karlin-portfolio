@@ -5,18 +5,7 @@
    "galleries": [
     {
      "title": "Artwork product photography",
-     "images": [
-      "/images/fan-yan/P1129581.webp",
-      "/images/fan-yan/P1129582.webp",
-      "/images/fan-yan/P1129583.webp",
-      "/images/fan-yan/P1129585.webp",
-      "/images/fan-yan/P1129586.webp",
-      "/images/fan-yan/P1129587.webp",
-      "/images/fan-yan/P1129592.webp",
-      "/images/fan-yan/P1129595.webp",
-      "/images/fan-yan/P1129599.webp",
-      "/images/fan-yan/P1129600.webp"
-     ]
+     "images": ["/images/fan-yan/P1129583.webp", "/images/fan-yan/P1129587.webp", "/images/fan-yan/P1129595.webp", "/images/fan-yan/P1129599.webp"]
     }
    ]
   },
@@ -28,37 +17,7 @@
    "galleries": [
     {
      "title": "Hoodie product photography, 2024",
-     "images": [
-      "/images/modessec/NDLE_2024_RK_-303.webp",
-      "/images/modessec/NDLE_2024_RK_-304.webp",
-      "/images/modessec/NDLE_2024_RK_-305.webp",
-      "/images/modessec/NDLE_2024_RK_-306.webp",
-      "/images/modessec/NDLE_2024_RK_-307.webp",
-      "/images/modessec/NDLE_2024_RK_-308.webp",
-      "/images/modessec/NDLE_2024_RK_-309.webp",
-      "/images/modessec/NDLE_2024_RK_-310.webp",
-      "/images/modessec/NDLE_2024_RK_-311.webp",
-      "/images/modessec/NDLE_2024_RK_-312.webp",
-      "/images/modessec/NDLE_2024_RK_-313.webp",
-      "/images/modessec/NDLE_2024_RK_-314.webp",
-      "/images/modessec/NDLE_2024_RK_-315.webp",
-      "/images/modessec/NDLE_2024_RK_-316.webp",
-      "/images/modessec/NDLE_2024_RK_-317.webp",
-      "/images/modessec/NDLE_2024_RK_-318.webp",
-      "/images/modessec/NDLE_2024_RK_-319.webp",
-      "/images/modessec/NDLE_2024_RK_-320.webp",
-      "/images/modessec/NDLE_2024_RK_-321.webp",
-      "/images/modessec/NDLE_2024_RK_-322.webp",
-      "/images/modessec/NDLE_2024_RK_-323.webp",
-      "/images/modessec/NDLE_2024_RK_-324.webp",
-      "/images/modessec/NDLE_2024_RK_-325.webp",
-      "/images/modessec/NDLE_2024_RK_-326.webp",
-      "/images/modessec/NDLE_2024_RK_-327.webp",
-      "/images/modessec/NDLE_2024_RK_-328.webp",
-      "/images/modessec/NDLE_2024_RK_-329.webp",
-      "/images/modessec/NDLE_2024_RK_-330.webp",
-      "/images/modessec/NDLE_2024_RK_-331.webp"
-     ]
+     "images": ["/images/modessec/NDLE_2024_RK_-317.webp", "/images/modessec/NDLE_2024_RK_-311.webp", "/images/modessec/NDLE_2024_RK_-304.webp", "/images/modessec/NDLE_2024_RK_-303.webp"]
     }
    ]
   },
