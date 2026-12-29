@@ -6,8 +6,9 @@
 > - `site-src/settings.json` holds the settings Remi chose in the lab. `site-src/main.js` and `page.css` are the only code the lab does not have.
 > - `lib/site-page.ts` writes the HTML of every address (`/`, `/about`, `/video`, `/photography`, `/art-direction`, `/development`, `/work/<id>`): title, description, share picture, structured data and the text of each project. `app/**/route.ts` only call it. The sitemap comes from the same list.
 > - Old addresses are redirected in `next.config.mjs`. Only `/privacy` and the 404 are Next pages (`app/plain.css`).
-> - New work: the site reads `projects.js` and `content.js` from the lab, not `data/projects.json` alone. After adding a project with `scripts/add-project.mjs`, run the lab's `tools/data.py` and `tools/content.py`, then `scripts/from-lab.py`.
-> - `components/`, `app/globals.css` and most of `data/` belong to the old site. They are unused and can go once the new site has settled.
+> - New work: `node scripts/add-project.mjs ...` does everything. It saves `data/projects.json`, then runs `scripts/from-lab.py`, which first runs `scripts/site-work.py`: that makes the clips, pictures, galleries, stickers and a plain scrapbook spread, and writes the lab's `projects.js` and `content.js`. See `docs/CONTENT.md`.
+> - `site-src/work.json` holds what the project list does not say (page, short title, chosen pictures, extra galleries, the Development projects). `site-src/made.json` remembers which source each file came from. `PORTFOLIO_LAB=/path` points the scripts at another copy of the lab, for trials.
+> - `components/`, `app/globals.css` belong to the old site, are unused and can go once the new site has settled. Keep `public/videos`, `public/images`, `public/stickers` and `data/`: the new site is made from them.
 > - Four Keep It Reel films go out without sound (`SILENT` in `scripts/from-lab.py`) until their music is cleared.
 > - Going back: `git revert` the redesign commit, or start from the tag `before-redesign`.
 

@@ -1,7 +1,7 @@
 // The black ring binder: a scrapbook that opens into the Art direction page.
 // Book coords (mm): the rings run along y, the back cover lies in the xy plane with its rear face at z = 0, the reader looks down -z.
 import { THREE, rbox, mesh, mat, seg, ease, mix, clamp, canvasTex, rng, roundShape, extrude, FONT } from './kit.js';
-import { PW, PH, PROJECTS, SPREADS, RING_Y, MONO, loadArt, paintPage, paintPiece, paintTab, paperColor } from './binder-pages.js';
+import { PW, PH, PROJECTS, SPREADS, TABY, RING_Y, MONO, loadArt, paintPage, paintPiece, paintTab, paperColor } from './binder-pages.js';
 import { createHover } from './binder-hover.js';
 
 const CW = 205, CH = 290, CT = 3.6, SW = 22, G = 7;           // cover width, height, thickness, spine width, ring axis to page edge
@@ -191,7 +191,7 @@ export async function create({ stage, base = '', reduced = false }) {
   // ---------------- leaves ----------------
   const leaves = Array.from({ length: N + 1 }, (_, i) => ({ i, p: i ? 0 : 1, to: i ? 0 : 1, a: null, bend: 0, twist: 0, show: true }));
   const tabs = PROJECTS.map((p, k) => {
-    const ms = [true, false].map(isFront => { const m = new THREE.Mesh(gridGeo(6, 4), basic(tex(paintTab(k, !isFront)), { transparent: true })); m.frustumCulled = false; m.castShadow = false; m.userData = { X: isFront ? PW + 7 : -7, y: 36 + k * 58, w: 27, h: 34, a: 0, lift: isFront ? .1 : .1 }; return m });
+    const ms = [true, false].map(isFront => { const m = new THREE.Mesh(gridGeo(6, 4), basic(tex(paintTab(k, !isFront)), { transparent: true })); m.frustumCulled = false; m.castShadow = false; m.userData = { X: isFront ? PW + 7 : -7, y: TABY(k), w: 27, h: 34, a: 0, lift: isFront ? .1 : .1 }; return m });
     return { k, leaf: FIRST[k], meshes: ms };
   });
   // shadow thrown by a turning page on the pages under it
@@ -393,7 +393,7 @@ export async function create({ stage, base = '', reduced = false }) {
   }
   function hit(x, y) {
     const sd = toBook(x, y, zTop(1)).x >= AX1 ? 1 : -1, z = zTop(sd), b = toBook(x, y, z), X = sd > 0 ? b.x - AX1 - G : b.x - AX1 + G + PW, Y = PH / 2 - b.y;
-    for (let k = 0; k < 4; k++) { const u = sd > 0 ? X : PW - X, ty = 36 + k * 58; if (u > PW && u < PW + 24 && Math.abs(Y - ty) < 17 && (leaves[FIRST[k]].p < .5) === (sd > 0)) return { tab: k, sd, b, X, Y } }
+    for (let k = 0; k < PROJECTS.length; k++) { const u = sd > 0 ? X : PW - X, ty = TABY(k); if (u > PW && u < PW + 24 && Math.abs(Y - ty) < 17 && (leaves[FIRST[k]].p < .5) === (sd > 0)) return { tab: k, sd, b, X, Y } }
     const l = sd > 0 ? leaves.find(l => l.i && l.p <= 1e-4 && l.show) : [...leaves].reverse().find(l => l.p >= 1 - 1e-4 && l.show);
     const f = l && faces.get(sd > 0 ? 'R' + (l.i - 1) : 'L' + l.i); let piece = null;
     if (f) for (const p of [...f.pieces].sort((a, b) => b.mesh.renderOrder - a.mesh.renderOrder)) {

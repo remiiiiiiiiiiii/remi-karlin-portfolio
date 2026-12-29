@@ -37,11 +37,11 @@ const HELP = `Usage: node scripts/add-project.mjs <command> [options]
   set-youtube <slug> <n|title> <url>   fill the YouTube id of video n (1-based) or the one whose title matches; clears pending,
                               keeps localVideo (--force replaces an id that is already set)
   add-gallery <slug> --title "Stills" --image still.jpg (repeatable)   WebP, long edge 1600, into public/images/<slug>/, appended to galleries[]
-  feature <slug> <n>     put project n-th on the landing (1 = first tile); others shift to stay 1..N
+  feature <slug> <n>     put project n-th on the Video page (1 = the large one, 8 places); others shift to stay 1..N
   unfeature <slug>
   hide <slug> | unhide <slug>
   move <slug> <position>  reorder in projects.json (1 = very first)
-  set-preview <slug> <file>   which existing clip represents the project on the homepage hero/grid
+  set-preview <slug> <file>   which existing clip stands for the project on the site
                               (file name, /videos/x.mp4 or path under public/videos; must be one of the project's own
                               video previews unless --force)
   set-thumbnail <slug> <image> [--y 0..1]  2.39:1 WebP (1280x536) at public/images/thumbs/<slug>.webp, sets "thumbnail"
@@ -50,16 +50,35 @@ const HELP = `Usage: node scripts/add-project.mjs <command> [options]
                   [--subtitle S] [--location L] [--roles "Art Director,Brand Designer"] [--short D]
                   [--credit "Key=Value"] (repeatable) [--agency "Name|slug"] [--client C] [--position N] [--y 0..1] [--force]
                   [--no-new] (do not put it on the New page list)
-                  adds a category "other" entry; the custom page app/work/<slug>/ is still yours to create
+                  adds a category "other" entry: its own page and a plain spread in the scrapbook; add pictures with add-gallery
   new <slug>      put an existing project first on the New page list (data/new.json: newest first, at most "max" slugs)
   unnew <slug>    take it off the New page list
   remove <slug> [--delete-media]   also drops the slug from the New page list
   list            slug, category, featured, hidden, videos, pending (videos waiting for YouTube), preview clip, thumbnail,
                   then a line with the New page list
 
-Global: --root <dir> (default: the repo this script lives in), --dry-run (print the plan, change nothing).`;
+Every command that changes something also rebuilds the site's own files (scripts/from-lab.py), so the work is there at once.
+On the site: film -> All films, travel -> All films under Travel, other -> a page in the scrapbook, slug havas-* -> the Havas Play page.
+"feature" puts a project on the Video page (8 places). The New page is gone, so new/unnew change nothing you can see.
+
+Global: --root <dir> (default: the repo this script lives in), --dry-run (print the plan, change nothing),
+        --no-site (skip the rebuild, for several commands in a row; end with python3 scripts/from-lab.py).`;
 
 const log = (...a) => console.log(...a);
+const onSite = (ctx) => fs.existsSync(path.join(ctx.root, "scripts", "site-work.py"));
+
+/** Things the design leans on: the squeegee opens B1NBAGS, the Havas sticker opens Havas Play, "travel" holds the text above the travel films. */
+const FIXED = { b1nbags: "the squeegee on the front page opens it", "havas-play": "the Havas Play sticker opens it", travel: "it holds the text above the travel films" };
+function guard(ctx, slug, what) {
+  if (onSite(ctx) && FIXED[slug] && !ctx.force) throw new UserError(`"${slug}" cannot be ${what}: ${FIXED[slug]}. Change the design first.`);
+}
+
+/** Writes the site's files from the data, so the change shows straight away. */
+function buildSite(ctx) {
+  log("\nBuilding the site's files (scripts/from-lab.py):");
+  const r = spawnSync("python3", [path.join(ctx.root, "scripts", "from-lab.py")], { stdio: "inherit" });
+  if (r.status !== 0) throw new UserError("The project data is saved, but the site's files were not built. Fix the error above, then run: python3 scripts/from-lab.py");
+}
 
 // ---------- context ----------
 function makeCtx(flags) {
@@ -287,6 +306,8 @@ function cmdAdd(ctx, flags) {
   if (!o.location) warnings.push("no --location");
   if (!o.short) warnings.push("--short not given: used the first sentence of the description");
   if (!o.subtitle) warnings.push("--subtitle not given: used \"<tag> · <location>\"");
+
+  if (o.agency && !o.slug.startsWith("havas-") && onSite(ctx)) throw new UserError(`Agency work needs a slug that starts with "havas-" (e.g. havas-${o.slug}): that is how the site keeps it on the Havas Play page.`);
 
   // plan
   const next = [...projects];
@@ -518,7 +539,7 @@ function cmdSetPreview(ctx, slug, file, flags) {
     if (!fs.existsSync(ctx.pub("videos", "posters", f))) log(`  note: public/videos/posters/${f} is missing: run "npm run media" to create it`);
   }
   if (!own.includes(url)) log("  note: --force used, the clip is not in this project's videos[]");
-  if (project.featured == null) log(`  note: "${slug}" is not featured, so the homepage does not show this clip yet`);
+  if (project.featured == null) log(`  note: "${slug}" is not featured, so this clip shows under All films, not on the Video page`);
   if (ctx.dryRun) { log("DRY RUN: nothing written."); return false; }
   data.projects[idx] = { ...project, previewVideo: url };
   save(ctx.root, data);
@@ -601,7 +622,6 @@ function cmdAddCase(ctx, flags) {
   const index = insertionIndex(projects, "other", o.position);
   const next = [...projects];
   next.splice(index, 0, entry);
-  const pageExists = fs.existsSync(path.join(ctx.root, "app", "work", o.slug, "page.tsx"));
   const newPlan = planNew(ctx, flags, o.slug);
 
   log(ctx.dryRun ? "DRY RUN: nothing will be written.\n" : "");
@@ -611,7 +631,7 @@ function cmdAddCase(ctx, flags) {
   if (!o.location) log("  note: no --location");
   if (!o.short) log("  note: --short not given: used the first sentence of the description");
   newPlan.lines.forEach((l) => log("  " + l));
-  if (ctx.dryRun) { caseReminder(o.slug, pageExists); return false; }
+  if (ctx.dryRun) { caseReminder(o.slug); return false; }
 
   try {
     if (thumbJob) makeThumb(ctx, thumbJob.src, o.slug, y);
@@ -625,21 +645,15 @@ function cmdAddCase(ctx, flags) {
     throw e;
   }
   log(`\nAdded case study "${o.slug}".`);
-  caseReminder(o.slug, pageExists);
+  caseReminder(o.slug);
   return true;
 }
 
-function caseReminder(slug, pageExists) {
-  if (pageExists) { log(`\nThe custom page app/work/${slug}/page.tsx already exists: check its content matches the entry.`); return; }
+function caseReminder(slug) {
   log(`
-REMINDER: the entry only fills the index. The page itself is still to be built: app/work/${slug}/page.tsx.
-Until it exists the card opens the generic project page, which is made for videos. Copy a template:
-  cd "<repo>"
-  mkdir -p app/work/${slug}
-  cp app/work/halatia/page.tsx app/work/${slug}/page.tsx            # brand identity
-  cp app/work/b1nbags-process/page.tsx app/work/${slug}/page.tsx    # process / slides (use one of the two)
-Then put images in public/images/${slug}/ (hyphens, no spaces), list them in data/${slug}-images.json
-(no fs.readdirSync), edit the copy, and run "npm run media" to optimise. See docs/CONTENT.md.`);
+Next: add its pictures with  add-gallery ${slug} --title "..." --image a.jpg --image b.jpg
+The first four also fill its spread in the scrapbook. That spread is a plain one: composed pages like Halatia's are made by hand
+in the lab (scene/binder-pages.js).`);
 }
 
 // ---------- New page list (data/new.json) ----------
@@ -703,6 +717,7 @@ function cmdRemove(ctx, slug, flags) {
   if (!slug) throw new UserError("Usage: remove <slug> [--delete-media]");
   const data = load(ctx.root);
   const idx = findIndex(data.projects, slug);
+  guard(ctx, slug, "removed");
   const [gone] = data.projects.splice(idx, 1);
   const others = new Set(data.projects.flatMap(referencedUrls));
   const orphan = [...new Set(referencedUrls(gone))].filter((u) => !others.has(u));
@@ -716,6 +731,7 @@ function cmdRemove(ctx, slug, flags) {
       files.add(ctx.pub("videos", "posters", `${b}-tiny.webp`));
     }
   }
+  for (const e of ["svg", "webp"]) files.add(ctx.pub("stickers", `${slug}.${e}`));
   const existing = [...files].filter((f) => fs.existsSync(f));
   densify(data.projects);
   const curNew = loadNew(ctx.root);
@@ -748,8 +764,8 @@ function gitSummary(ctx) {
   if (top.status !== 0) return;
   let real; try { real = fs.realpathSync(ctx.root); } catch { real = ctx.root; }
   if (fs.realpathSync(top.stdout.trim()) !== real) return;
-  const stat = git("diff", "--stat", "--", "data/projects.json", "data/new.json", "public");
-  const untracked = git("status", "--short", "--untracked-files=all", "--", "public").stdout.split("\n").filter((l) => l.startsWith("??"));
+  const stat = git("diff", "--stat", "--", "data/projects.json", "data/new.json", "public", ":!public/site");
+  const untracked = git("status", "--short", "--untracked-files=all", "--", "public", ":!public/site").stdout.split("\n").filter((l) => l.startsWith("??"));
   log("\ngit diff --stat (data/ and public/):");
   log(stat.stdout.trim() || "  (no tracked changes)");
   if (untracked.length) log("New files:\n" + untracked.map((l) => "  " + l.slice(3)).join("\n"));
@@ -787,6 +803,7 @@ function main() {
     case "hide":
     case "unhide":
       if (!args[0]) throw new UserError(`Usage: ${cmd} <slug>`);
+      if (cmd === "hide") guard(ctx, args[0], "hidden");
       changed = mutate(ctx, (ps) => setHidden(ps, args[0], cmd === "hide")); break;
     case "move":
       if (!args[0] || !args[1]) throw new UserError("Usage: move <slug> <position>");
@@ -804,6 +821,7 @@ function main() {
       return;
     }
   }
+  if (changed && onSite(ctx) && !flags["no-site"] && cmd !== "new" && cmd !== "unnew") buildSite(ctx);
   if (changed) gitSummary(ctx);
 }
 

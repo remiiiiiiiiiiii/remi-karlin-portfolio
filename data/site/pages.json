@@ -94,37 +94,6 @@
    }
   },
   {
-   "id": "hong-kong",
-   "page": "video",
-   "title": "Hong Kong",
-   "headline": "Light, texture and quiet rhythm",
-   "year": "2025",
-   "loc": "Hong Kong",
-   "client": "",
-   "agency": "",
-   "about": "Cinematic portraits of Hong Kong: Lantau, Sham Shui Po, the harbour and the cliffs.",
-   "text": "Cinematic portraits of Hong Kong shot across the city — Lantau Peak, the harbour, the cliffs, the junk, Sham Shui Po and Mong Kok. A study of the city's light, texture and quiet rhythm.",
-   "credits": {
-    "Year": "2025",
-    "Location": "Hong Kong",
-    "Roles": "Cinematography · Editing · Color",
-    "Camera": "Lumix S5II",
-    "Lens": "Lumix 20–60mm f/3.5–5.6",
-    "Post": "DaVinci Resolve"
-   },
-   "roles": [
-    "Cinematographer",
-    "Editor",
-    "Colorist"
-   ],
-   "url": "",
-   "pic": {
-    "src": "/site/m/hong-kong-cliff.jpg",
-    "w": 640,
-    "h": 360
-   }
-  },
-  {
    "id": "solene",
    "page": "video",
    "title": "Solène",
@@ -154,37 +123,6 @@
     "src": "/site/m/solene.jpg",
     "w": 640,
     "h": 426
-   }
-  },
-  {
-   "id": "colombia",
-   "page": "video",
-   "title": "Colombia",
-   "headline": "Side quests in Colombia",
-   "year": "2026",
-   "loc": "Colombia",
-   "client": "",
-   "agency": "",
-   "about": "Short travel film from a trip to Colombia.",
-   "text": "Short travel film from a trip to Colombia.",
-   "credits": {
-    "Year": "2026",
-    "Location": "Colombia",
-    "Roles": "Cinematography · Editing · Color",
-    "Camera": "Lumix S5II · Sony a5100",
-    "Lens": "Lumix S 18mm f/1.8",
-    "Post": "DaVinci Resolve"
-   },
-   "roles": [
-    "Cinematographer",
-    "Editor",
-    "Colorist"
-   ],
-   "url": "",
-   "pic": {
-    "src": "/site/m/colombia.jpg",
-    "w": 640,
-    "h": 360
    }
   },
   {
@@ -247,37 +185,6 @@
    }
   },
   {
-   "id": "new-york",
-   "page": "video",
-   "title": "New York",
-   "headline": "Glass, steel and the grid",
-   "year": "2025",
-   "loc": "New York",
-   "client": "",
-   "agency": "",
-   "about": "Short travel film from a trip to New York.",
-   "text": "Short travel film from a trip to New York — the city's pace, energy, and contrasts.",
-   "credits": {
-    "Year": "2025",
-    "Location": "New York",
-    "Roles": "Cinematography · Editing · Color",
-    "Camera": "Lumix S5II",
-    "Lens": "Lumix 20–60mm f/3.5–5.6",
-    "Post": "DaVinci Resolve"
-   },
-   "roles": [
-    "Cinematographer",
-    "Editor",
-    "Colorist"
-   ],
-   "url": "",
-   "pic": {
-    "src": "/site/m/newyork.jpg",
-    "w": 640,
-    "h": 362
-   }
-  },
-  {
    "id": "havas-allianz",
    "page": "agency",
    "title": "Allianz",
@@ -301,37 +208,6 @@
     "src": "/site/m/havas-allianz-3.jpg",
     "w": 540,
     "h": 960
-   }
-  },
-  {
-   "id": "spain",
-   "page": "video",
-   "title": "Spain",
-   "headline": "Road trip and surf, northern coast",
-   "year": "2025",
-   "loc": "Spain",
-   "client": "",
-   "agency": "",
-   "about": "Surf trip along the northern coast of Spain.",
-   "text": "Road-trip and surf film along the northern coast of Spain.",
-   "credits": {
-    "Year": "2025",
-    "Location": "Spain",
-    "Roles": "Cinematography · Editing · Color",
-    "Camera": "Lumix S5II",
-    "Lens": "Lumix 20–60mm f/3.5–5.6",
-    "Post": "DaVinci Resolve"
-   },
-   "roles": [
-    "Cinematographer",
-    "Editor",
-    "Colorist"
-   ],
-   "url": "",
-   "pic": {
-    "src": "/site/m/spain.jpg",
-    "w": 640,
-    "h": 360
    }
   },
   {
@@ -362,37 +238,6 @@
    }
   },
   {
-   "id": "morocco",
-   "page": "video",
-   "title": "Morocco",
-   "headline": "Ochre streets and souks",
-   "year": "2025",
-   "loc": "Morocco",
-   "client": "",
-   "agency": "",
-   "about": "Short-form travel piece from a trip to Morocco.",
-   "text": "Short-form travel film from a trip to Morocco.",
-   "credits": {
-    "Year": "2025",
-    "Location": "Morocco",
-    "Roles": "Cinematography · Editing · Color",
-    "Camera": "Lumix S5II",
-    "Lens": "Lumix 20–60mm f/3.5–5.6",
-    "Post": "DaVinci Resolve"
-   },
-   "roles": [
-    "Cinematographer",
-    "Editor",
-    "Colorist"
-   ],
-   "url": "",
-   "pic": {
-    "src": "/site/m/morocco.jpg",
-    "w": 640,
-    "h": 360
-   }
-  },
-  {
    "id": "havas-paris-fc",
    "page": "agency",
    "title": "Paris FC",
@@ -419,37 +264,6 @@
    }
   },
   {
-   "id": "venice",
-   "page": "video",
-   "title": "Venice",
-   "headline": "Squares and canals at dusk",
-   "year": "2025",
-   "loc": "Venice",
-   "client": "",
-   "agency": "",
-   "about": "Short travel film from a trip to Venice.",
-   "text": "Short travel film from a trip to Venice — canals, early morning light, and the city's quiet rhythm.",
-   "credits": {
-    "Year": "2025",
-    "Location": "Venice",
-    "Roles": "Cinematography · Editing · Color",
-    "Camera": "Lumix S5II",
-    "Lens": "Lumix 20–60mm f/3.5–5.6",
-    "Post": "DaVinci Resolve"
-   },
-   "roles": [
-    "Cinematographer",
-    "Editor",
-    "Colorist"
-   ],
-   "url": "",
-   "pic": {
-    "src": "/site/m/venice.jpg",
-    "w": 640,
-    "h": 360
-   }
-  },
-  {
    "id": "havas-sanofi",
    "page": "agency",
    "title": "Sanofi",
@@ -473,37 +287,6 @@
     "src": "/site/m/havas-sanofi-2.jpg",
     "w": 540,
     "h": 960
-   }
-  },
-  {
-   "id": "france",
-   "page": "video",
-   "title": "France",
-   "headline": "Three places, three palettes",
-   "year": "2025",
-   "loc": "France",
-   "client": "",
-   "agency": "",
-   "about": "Travel cinematography across Chamonix, the South of France and Avignon.",
-   "text": "Three contrasting palettes across France — alpine cold in the French Alps, Mediterranean warmth on the southern coast, and the warm stone light of Avignon. Filmed across Chamonix, Sanary-sur-Mer and Avignon.",
-   "credits": {
-    "Year": "2025",
-    "Location": "France",
-    "Roles": "Cinematography · Editing · Color",
-    "Camera": "Lumix S5II",
-    "Lens": "Lumix 20–60mm f/3.5–5.6",
-    "Post": "DaVinci Resolve"
-   },
-   "roles": [
-    "Cinematographer",
-    "Editor",
-    "Colorist"
-   ],
-   "url": "",
-   "pic": {
-    "src": "/site/m/france-chamonix.jpg",
-    "w": 640,
-    "h": 360
    }
   },
   {
@@ -724,6 +507,223 @@
     "src": "/site/m/firecatch.jpg",
     "w": 880,
     "h": 1100
+   }
+  },
+  {
+   "id": "hong-kong",
+   "page": "video",
+   "title": "Hong Kong",
+   "headline": "Light, texture and quiet rhythm",
+   "year": "2025",
+   "loc": "Hong Kong",
+   "client": "",
+   "agency": "",
+   "about": "Cinematic portraits of Hong Kong: Lantau, Sham Shui Po, the harbour and the cliffs.",
+   "text": "Cinematic portraits of Hong Kong shot across the city — Lantau Peak, the harbour, the cliffs, the junk, Sham Shui Po and Mong Kok. A study of the city's light, texture and quiet rhythm.",
+   "credits": {
+    "Year": "2025",
+    "Location": "Hong Kong",
+    "Roles": "Cinematography · Editing · Color",
+    "Camera": "Lumix S5II",
+    "Lens": "Lumix 20–60mm f/3.5–5.6",
+    "Post": "DaVinci Resolve"
+   },
+   "roles": [
+    "Cinematographer",
+    "Editor",
+    "Colorist"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/hong-kong-cliff.jpg",
+    "w": 640,
+    "h": 360
+   }
+  },
+  {
+   "id": "france",
+   "page": "video",
+   "title": "France",
+   "headline": "Three places, three palettes",
+   "year": "2025",
+   "loc": "France",
+   "client": "",
+   "agency": "",
+   "about": "Travel cinematography across Chamonix, the South of France and Avignon.",
+   "text": "Three contrasting palettes across France — alpine cold in the French Alps, Mediterranean warmth on the southern coast, and the warm stone light of Avignon. Filmed across Chamonix, Sanary-sur-Mer and Avignon.",
+   "credits": {
+    "Year": "2025",
+    "Location": "France",
+    "Roles": "Cinematography · Editing · Color",
+    "Camera": "Lumix S5II",
+    "Lens": "Lumix 20–60mm f/3.5–5.6",
+    "Post": "DaVinci Resolve"
+   },
+   "roles": [
+    "Cinematographer",
+    "Editor",
+    "Colorist"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/france-chamonix.jpg",
+    "w": 640,
+    "h": 360
+   }
+  },
+  {
+   "id": "spain",
+   "page": "video",
+   "title": "Spain",
+   "headline": "Road trip and surf, northern coast",
+   "year": "2025",
+   "loc": "Spain",
+   "client": "",
+   "agency": "",
+   "about": "Surf trip along the northern coast of Spain.",
+   "text": "Road-trip and surf film along the northern coast of Spain.",
+   "credits": {
+    "Year": "2025",
+    "Location": "Spain",
+    "Roles": "Cinematography · Editing · Color",
+    "Camera": "Lumix S5II",
+    "Lens": "Lumix 20–60mm f/3.5–5.6",
+    "Post": "DaVinci Resolve"
+   },
+   "roles": [
+    "Cinematographer",
+    "Editor",
+    "Colorist"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/spain.jpg",
+    "w": 640,
+    "h": 360
+   }
+  },
+  {
+   "id": "morocco",
+   "page": "video",
+   "title": "Morocco",
+   "headline": "Ochre streets and souks",
+   "year": "2025",
+   "loc": "Morocco",
+   "client": "",
+   "agency": "",
+   "about": "Short-form travel piece from a trip to Morocco.",
+   "text": "Short-form travel film from a trip to Morocco.",
+   "credits": {
+    "Year": "2025",
+    "Location": "Morocco",
+    "Roles": "Cinematography · Editing · Color",
+    "Camera": "Lumix S5II",
+    "Lens": "Lumix 20–60mm f/3.5–5.6",
+    "Post": "DaVinci Resolve"
+   },
+   "roles": [
+    "Cinematographer",
+    "Editor",
+    "Colorist"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/morocco.jpg",
+    "w": 640,
+    "h": 360
+   }
+  },
+  {
+   "id": "venice",
+   "page": "video",
+   "title": "Venice",
+   "headline": "Squares and canals at dusk",
+   "year": "2025",
+   "loc": "Venice",
+   "client": "",
+   "agency": "",
+   "about": "Short travel film from a trip to Venice.",
+   "text": "Short travel film from a trip to Venice — canals, early morning light, and the city's quiet rhythm.",
+   "credits": {
+    "Year": "2025",
+    "Location": "Venice",
+    "Roles": "Cinematography · Editing · Color",
+    "Camera": "Lumix S5II",
+    "Lens": "Lumix 20–60mm f/3.5–5.6",
+    "Post": "DaVinci Resolve"
+   },
+   "roles": [
+    "Cinematographer",
+    "Editor",
+    "Colorist"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/venice.jpg",
+    "w": 640,
+    "h": 360
+   }
+  },
+  {
+   "id": "new-york",
+   "page": "video",
+   "title": "New York",
+   "headline": "Glass, steel and the grid",
+   "year": "2025",
+   "loc": "New York",
+   "client": "",
+   "agency": "",
+   "about": "Short travel film from a trip to New York.",
+   "text": "Short travel film from a trip to New York — the city's pace, energy, and contrasts.",
+   "credits": {
+    "Year": "2025",
+    "Location": "New York",
+    "Roles": "Cinematography · Editing · Color",
+    "Camera": "Lumix S5II",
+    "Lens": "Lumix 20–60mm f/3.5–5.6",
+    "Post": "DaVinci Resolve"
+   },
+   "roles": [
+    "Cinematographer",
+    "Editor",
+    "Colorist"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/newyork.jpg",
+    "w": 640,
+    "h": 362
+   }
+  },
+  {
+   "id": "colombia",
+   "page": "video",
+   "title": "Colombia",
+   "headline": "Side quests in Colombia",
+   "year": "2026",
+   "loc": "Colombia",
+   "client": "",
+   "agency": "",
+   "about": "Short travel film from a trip to Colombia.",
+   "text": "Short travel film from a trip to Colombia.",
+   "credits": {
+    "Year": "2026",
+    "Location": "Colombia",
+    "Roles": "Cinematography · Editing · Color",
+    "Camera": "Lumix S5II · Sony a5100",
+    "Lens": "Lumix S 18mm f/1.8",
+    "Post": "DaVinci Resolve"
+   },
+   "roles": [
+    "Cinematographer",
+    "Editor",
+    "Colorist"
+   ],
+   "url": "",
+   "pic": {
+    "src": "/site/m/colombia.jpg",
+    "w": 640,
+    "h": 360
    }
   },
   {

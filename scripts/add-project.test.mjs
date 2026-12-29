@@ -321,7 +321,7 @@ test("add-case --dry-run writes nothing and prints the reminder", () => {
   const r = run("add-case", ...caseArgs("case-one"), "--thumbnail", still, "--dry-run");
   assert.equal(r.code, 0, r.all);
   assert.match(r.out, /DRY RUN/);
-  assert.match(r.out, /app\/work\/case-one\/page\.tsx/);
+  assert.match(r.out, /add-gallery case-one/);
   assert.equal(hash(), before);
   assert.ok(!exists("images", "thumbs", "case-one.webp"));
 });
@@ -329,8 +329,7 @@ test("add-case --dry-run writes nothing and prints the reminder", () => {
 test("add-case adds a category other entry at the top of the other group, with thumbnail and reminder", () => {
   const r = run("add-case", ...caseArgs("case-one"), "--thumbnail", still);
   assert.equal(r.code, 0, r.all);
-  assert.match(r.out, /REMINDER/);
-  assert.match(r.out, /cp app\/work\/halatia\/page\.tsx app\/work\/case-one\/page\.tsx/);
+  assert.match(r.out, /add-gallery case-one/);
   const p = get("case-one");
   assert.equal(p.category, "other");
   assert.equal(p.thumbnail, "/images/thumbs/case-one.webp");
@@ -347,19 +346,15 @@ test("add-case adds a category other entry at the top of the other group, with t
   assert.ok(exists("images", "thumbs", "case-one-tiny.webp"));
 });
 
-test("add-case validation: duplicate slug, missing thumbnail, video flags, existing page, existing thumb url", () => {
+test("add-case validation: duplicate slug, missing thumbnail, video flags, existing thumb url", () => {
   assert.notEqual(run("add-case", ...caseArgs("case-one"), "--thumbnail", still).code, 0);
   const noThumb = run("add-case", ...caseArgs("case-two"));
   assert.notEqual(noThumb.code, 0);
   assert.match(noThumb.all, /--thumbnail/);
   assert.notEqual(run("add-case", ...caseArgs("case-two"), "--thumbnail", still, "--youtube", "dQw4w9WgXcQ").code, 0);
   assert.notEqual(run("add-case", ...caseArgs("case-two"), "--thumbnail", still, "--category", "film").code, 0);
-  fs.mkdirSync(path.join(root, "app", "work", "case-two"), { recursive: true });
-  fs.writeFileSync(path.join(root, "app", "work", "case-two", "page.tsx"), "export default function P(){return null}\n");
   const r = run("add-case", ...caseArgs("case-two"), "--thumbnail", "/images/thumbs/case-one.webp");
   assert.equal(r.code, 0, r.all);
-  assert.doesNotMatch(r.out, /REMINDER/);
-  assert.match(r.out, /already exists/);
   assert.equal(get("case-two").thumbnail, "/images/thumbs/case-one.webp");
   assert.ok(!exists("images", "thumbs", "case-two.webp"), "existing thumb url is used as is");
 });

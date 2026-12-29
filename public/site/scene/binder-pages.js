@@ -3,16 +3,19 @@ import { rng, loadImage, FONT } from './kit.js';
 
 export const PW = 190, PH = 274, PX = 5.47;           // page size and canvas px per mm (1500 px long side)
 export const MONO = 'ui-monospace, Menlo, monospace';
-export const PROJECTS = [
+const ALL = [
   { id: 'halatia', name: 'HALATIA', tab: '#f4592f', ink: '#161616' },
   { id: 'the-outfiters', name: 'OUTFITERS', tab: '#224530', ink: '#fff2c5' },
   { id: 'b1nbags', name: 'B1NBAGS', tab: '#a9c3e4', ink: '#111c33' },
   { id: 'ruinarktefact', name: 'RUINARKTEFACT', tab: '#c6281c', ink: '#fff' }
 ];
+// Case studies added with the portfolio's add tool: one plain spread each, from window.BOOK. Work that is hidden leaves the book.
+const MORE = globalThis.BOOK || [], shown = p => !globalThis.PROJECTS || globalThis.PROJECTS.some(x => x.id === p.id);
+export const PROJECTS = [...ALL.filter(shown), ...MORE];
 
 const FILES = 'h-cover h-water h-halo h-film h-mood h-story h-mono h-word h-oval o-oval o-circle o-star o-flag o-cap o-phones o-street o-mood b-jeans b-jacket b-hood b-hoodie b-back b-tee b-look b-print b-guitar b-films b-koi b-word r-mascot r-3d r-vrk r-letters r-mascots r-draw r-fire r-bts r-board r-scene'.split(' ');
 const IMG = {};
-export const loadArt = base => Promise.all(FILES.map(async n => { IMG[n] = await loadImage(base ? `${base}b/${n}.webp` : new URL(`../b/${n}.webp`, import.meta.url).href).catch(() => null) }));
+export const loadArt = base => Promise.all(FILES.map(async n => { IMG[n] = await loadImage(base ? `${base}b/${n}.webp` : new URL(`../b/${n}.webp`, import.meta.url).href).catch(() => null) }).concat(MORE.flatMap(p => p.pics).map(async q => { IMG[q.src] = await loadImage(base ? base + q.src : new URL('../' + q.src, import.meta.url).href).catch(() => null) })));
 
 // ---- pieces. (x, y) = centre on the page, w = width, r = degrees clockwise, z = layer ----
 const photo = (img, x, y, w, r = 0, o = {}) => ({ k: 'photo', img, x, y, w, r, z: 2, m: 3, ...o });
@@ -27,9 +30,9 @@ export const clip = (x, y = 0, r = 0) => ({ k: 'clip', x, y, r });
 export const paperclip = (x, y, r = 0) => ({ k: 'paperclip', x, y, r });
 
 const big = (t, size = 9, o = {}) => ({ t, size, weight: 700, ...o }), body = (t, o = {}) => ({ t, size: 4.1, mono: true, ...o }), gap = h => ({ t: '', size: h });
-const H = PROJECTS[0], O = PROJECTS[1], B = PROJECTS[2], R = PROJECTS[3];
+const H = ALL[0], O = ALL[1], B = ALL[2], R = ALL[3];
 
-export const SPREADS = [
+const MADE = [
   { p: H, left: { paper: 'grid', items: [
     photo('h-cover', 98, 68, 168, -1.6, { m: 4 }), tape(20, 24, 34, -38), tape(175, 112, 34, -34),
     note([big('Halatia Paris', 11), body('eau de parfum'), gap(3), body('I came up with the name and did all the art direction. Friends led product and business.'), gap(3), body('It never reached production.')], 64, 194, 96, 1.2, { c: '#fffdf8', staple: true, z: 3 }),
@@ -125,6 +128,17 @@ export const SPREADS = [
     sticker('r-mascot', 38, 240, 48, -9)
   ] } }
 ];
+/** A plain spread for a case study whose pages nobody has composed yet: the cover and a note, then up to three more pictures. */
+function plain(p, k) {
+  const fit = (q, x, y, w, h, r, o) => photo(q.src, x, y, Math.min(w, h * q.ar), r, o), [a, b, c, d] = p.pics, papers = [['grid', 'kraft'], ['blue', 'grid']][k % 2];
+  const words = [note([big(p.title, 11), body(p.about)], 74, 214, 112, -1.6, { c: '#fff', staple: true, z: 6 }), clip(150, 0, 3)];
+  const label = ticket(p.name, p.foot.toUpperCase(), 160, 214, 5), roles = note(p.roles ? [big(p.roles, 8), body(p.foot)] : [big(p.foot, 8)], 70, b ? 236 : 120, 104, 1.8, { c: '#fffdf8', holes: true, z: 6 });
+  return { p, left: { paper: papers[0], items: [fit(a, 95, 92, 162, 138, -1.6, { m: 4 }), tape(95, 18, 46, 3), ...words] },
+    right: { paper: papers[1], items: [...b ? [fit(b, 96, 78, 160, 112, 1.8, { m: 4 }), tape(96, 20, 44, -3)] : [], ...c ? [fit(c, 62, 174, 88, 76, -4, { z: 3 }), tape(62, 136, 28, -6)] : [], ...d ? [fit(d, 140, 172, 70, 70, 4)] : [], ...d ? [] : [label], roles, ...c ? [paperclip(118, 208, 8)] : []] } };
+}
+export const SPREADS = [...MADE.filter(s => shown(s.p)), ...MORE.map(plain)];
+/** Tabs down the side of the book: four sit 58 mm apart, more of them move closer. */
+export const TABY = k => 36 + k * Math.min(58, 202 / Math.max(1, PROJECTS.length - 1));
 
 // ---- painting ----
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return [c, c.getContext('2d')] };

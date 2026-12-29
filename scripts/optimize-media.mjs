@@ -258,7 +258,7 @@ function makeThumb(srcArg, slug) {
   const out = join(THUMBS, `${slug}.webp`);
   const tiny = join(THUMBS, `${slug}-tiny.webp`);
   const q = ['-c:v', 'libwebp', '-quality', '80', '-compression_level', '6'];
-  const vf = `scale=1280:-2:flags=lanczos,crop=1280:536:0:'(ih-536)*${yAnchor}'`;
+  const vf = `scale=1280:536:force_original_aspect_ratio=increase:flags=lanczos,crop=1280:536:'(iw-1280)/2':'(ih-536)*${yAnchor}'`; // wider or taller than 2.39:1
   if (dry) return `would write ${relative(ROOT, out)}`;
   ff(['-i', src, '-frames:v', '1', '-vf', vf, ...q, out]);
   ff(['-i', out, '-frames:v', '1', '-vf', 'scale=24:-2:flags=lanczos', ...q, tiny]);

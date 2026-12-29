@@ -4,6 +4,8 @@
     python3 scripts/make-stickers.py            all of them
     python3 scripts/make-stickers.py solene     only that one
 
+A project that is not in LETTERS or ART gets a plain one: its title, in colours taken from its own picture.
+
 Needs: pip install fonttools uharfbuzz pillow
 Lettering is outlined from public/fonts/Nohemi-VF.ttf, so the SVGs need no font. A project with its own artwork is cut
 from that picture instead (ART below). To use your own sticker: put public/stickers/<slug>.webp or .svg in place, set
@@ -183,6 +185,33 @@ def havas_play():
 
 ART = {"the-outfiters": outfiters, "halatia": halatia, "ruinarktefact": ruinarktefact, "havas-play": havas_play}
 
+def auto(slug):
+    """Lines, shape and colours for a project nobody has drawn a sticker for. None when the font lacks a letter."""
+    import colorsys
+    p = next((p for p in json.loads((ROOT / "data/projects.json").read_text())["projects"] if p["slug"] == slug), None)
+    if not p or not all(font.get_nominal_glyph(ord(c)) for c in p["title"] if c != " "):
+        return None
+    lines = [""]
+    for w in p["title"].split():
+        if lines[-1] and len(lines[-1]) + len(w) > 9 and len(lines) < 3:
+            lines.append(w)
+        else:
+            lines[-1] = (lines[-1] + " " + w).strip()
+    name = Path(p.get("previewVideo") or "").stem
+    pics = [i["path"] if isinstance(i, dict) else i for g in p.get("galleries", []) for i in g["images"]]
+    src = next((ROOT / "public" / u.lstrip("/") for u in [f"videos/posters/{name}.webp", p.get("thumbnail"), p.get("coverImage"), *pics] if u and (ROOT / "public" / u.lstrip("/")).is_file()), None)
+    body = (40, 40, 40)
+    if src:
+        im = Image.open(src).convert("RGB")
+        im.thumbnail((200, 200))
+        body = max(im.quantize(8).convert("RGB").getcolors(1 << 20), key=lambda q: (max(q[1]) - min(q[1]) + 12) * q[0] ** 0.4)[1]
+    h, l, s = colorsys.rgb_to_hls(*(v / 255 for v in body))
+    dark = l < 0.6
+    hexa = lambda l, s: "#%02x%02x%02x" % tuple(round(v * 255) for v in colorsys.hls_to_rgb(h, l, s))
+    shape = ["contour", "pill", "label"][sum(map(ord, slug)) % 3] if len(lines) == 1 else "contour"
+    return lines, shape, hexa(0.94, min(s, 0.6)) if dark else hexa(0.12, min(s, 0.5)), hexa(min(max(l, 0.22), 0.42) if dark else l, s), WHITE, [0, -6, -8][sum(map(ord, slug)) % 3]
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     only = set(sys.argv[1:])
@@ -193,5 +222,10 @@ if __name__ == "__main__":
     for slug, make in ART.items():
         if not only or slug in only:
             index[slug] = save_art(slug, make())
+    for slug in only - set(LETTERS) - set(ART):
+        spec = auto(slug)
+        if spec:
+            index[slug] = letters(slug, *spec)
+            print("  sticker", slug)
     INDEX.write_text(json.dumps(index, indent=2) + "\n")
     print(len(index), "stickers")

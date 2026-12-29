@@ -1,0 +1,360 @@
+{
+ "_about": "What data/projects.json does not say about a project: its page (art = scrapbook), a shorter title, which pictures stand for it, extra galleries. dev = the Development projects, whose pages are written in the lab's dev.js. Read by scripts/site-work.py.",
+ "projects": {
+  "fan-yan": {
+   "galleries": [
+    {
+     "title": "Artwork product photography",
+     "images": [
+      "/images/fan-yan/P1129581.webp",
+      "/images/fan-yan/P1129582.webp",
+      "/images/fan-yan/P1129583.webp",
+      "/images/fan-yan/P1129585.webp",
+      "/images/fan-yan/P1129586.webp",
+      "/images/fan-yan/P1129587.webp",
+      "/images/fan-yan/P1129592.webp",
+      "/images/fan-yan/P1129595.webp",
+      "/images/fan-yan/P1129599.webp",
+      "/images/fan-yan/P1129600.webp"
+     ]
+    }
+   ]
+  },
+  "modessec": {
+   "media": [
+    "essec-modessec-teaser",
+    "essec-modessec-aftermovie"
+   ],
+   "galleries": [
+    {
+     "title": "Hoodie product photography, 2024",
+     "images": [
+      "/images/modessec/NDLE_2024_RK_-303.webp",
+      "/images/modessec/NDLE_2024_RK_-304.webp",
+      "/images/modessec/NDLE_2024_RK_-305.webp",
+      "/images/modessec/NDLE_2024_RK_-306.webp",
+      "/images/modessec/NDLE_2024_RK_-307.webp",
+      "/images/modessec/NDLE_2024_RK_-308.webp",
+      "/images/modessec/NDLE_2024_RK_-309.webp",
+      "/images/modessec/NDLE_2024_RK_-310.webp",
+      "/images/modessec/NDLE_2024_RK_-311.webp",
+      "/images/modessec/NDLE_2024_RK_-312.webp",
+      "/images/modessec/NDLE_2024_RK_-313.webp",
+      "/images/modessec/NDLE_2024_RK_-314.webp",
+      "/images/modessec/NDLE_2024_RK_-315.webp",
+      "/images/modessec/NDLE_2024_RK_-316.webp",
+      "/images/modessec/NDLE_2024_RK_-317.webp",
+      "/images/modessec/NDLE_2024_RK_-318.webp",
+      "/images/modessec/NDLE_2024_RK_-319.webp",
+      "/images/modessec/NDLE_2024_RK_-320.webp",
+      "/images/modessec/NDLE_2024_RK_-321.webp",
+      "/images/modessec/NDLE_2024_RK_-322.webp",
+      "/images/modessec/NDLE_2024_RK_-323.webp",
+      "/images/modessec/NDLE_2024_RK_-324.webp",
+      "/images/modessec/NDLE_2024_RK_-325.webp",
+      "/images/modessec/NDLE_2024_RK_-326.webp",
+      "/images/modessec/NDLE_2024_RK_-327.webp",
+      "/images/modessec/NDLE_2024_RK_-328.webp",
+      "/images/modessec/NDLE_2024_RK_-329.webp",
+      "/images/modessec/NDLE_2024_RK_-330.webp",
+      "/images/modessec/NDLE_2024_RK_-331.webp"
+     ]
+    }
+   ]
+  },
+  "hong-kong": {
+   "media": [
+    "hong-kong-cliff",
+    "hong-kong-ssp",
+    "hong-kong-junk",
+    "hong-kong-lantau"
+   ]
+  },
+  "rmx": {
+   "media": [
+    "essec-rmx-2",
+    "essec-rmx-1"
+   ]
+  },
+  "havas-sanofi": {
+   "media": [
+    "havas-sanofi-2",
+    "havas-sanofi-1",
+    "havas-sanofi-4"
+   ]
+  },
+  "halatia": {
+   "media": [
+    "halatia",
+    "halatia2",
+    "halatia3"
+   ],
+   "page": "art",
+   "galleries": [
+    {
+     "title": "Brand board",
+     "images": [
+      "/images/halatia/10.webp",
+      "/images/halatia/11.webp",
+      "/images/halatia/12.webp",
+      "/images/halatia/13.webp",
+      "/images/halatia/14.webp",
+      "/images/halatia/15.webp",
+      "/images/halatia/16.webp",
+      "/images/halatia/17.webp",
+      "/images/halatia/18.webp",
+      "/images/halatia/19.webp"
+     ]
+    }
+   ]
+  },
+  "ruinarktefact": {
+   "media": [
+    "ruin",
+    "essec-wei07",
+    "ruin2"
+   ],
+   "page": "art",
+   "process": "The creative process behind VOLCAN'ARCHIK, the BDE ESSEC 2024/25 campaign. The design work began with mascot concepting in Procreate, refined through Photoshop and Illustrator for vectorisation, then extended into 3D name designs built in Blender, Photoshop, and Adobe Firefly with Midjourney-generated backgrounds. The centrepiece was a 20-minute declaration short film, scripted, moodboarded shot-by-shot, filmed on a Sony FX3 with a 24-70 GM lens, graded in DaVinci Resolve with phantom LUTs, and finished in Premiere Pro and After Effects for 3D special effects. The campaign reached over 40,000 views across platforms. Teammates helped with sound design, mascot design, derushing and planning.",
+   "galleries": [
+    {
+     "title": "Creative process",
+     "images": [
+      "/images/ruinarktefact-process/1.webp",
+      "/images/ruinarktefact-process/2.webp",
+      "/images/ruinarktefact-process/3.webp"
+     ]
+    },
+    {
+     "title": "Campaign assets",
+     "images": [
+      "/images/ruinarktefact/mascot.webp",
+      "/images/ruinarktefact/campaign-3d-no-bg.webp",
+      "/images/ruinarktefact/campaign-3d.webp",
+      "/images/ruinarktefact/campaign-vrk-no-bg.webp",
+      "/images/ruinarktefact/campaign-vrk.webp",
+      "/images/ruinarktefact/instagram-grid.webp"
+     ]
+    }
+   ]
+  },
+  "the-outfiters": {
+   "media": [
+    "outfiters",
+    "outfiters2",
+    "outfiters3"
+   ],
+   "page": "art",
+   "board": "https://app.milanote.com/1XfiCd1keSSa5d?p=iuDdY4z8Qcs",
+   "galleries": [
+    {
+     "title": "Brand board",
+     "images": [
+      "/images/the-outfiters-brand/1.webp",
+      "/images/the-outfiters-brand/2.webp",
+      "/images/the-outfiters-brand/3.webp",
+      "/images/the-outfiters-brand/4.webp",
+      "/images/the-outfiters-brand/5.webp",
+      "/images/the-outfiters-brand/6.webp",
+      "/images/the-outfiters-brand/7.webp",
+      "/images/the-outfiters-brand/8.webp",
+      "/images/the-outfiters-brand/9.webp"
+     ]
+    },
+    {
+     "title": "Mood board",
+     "images": [
+      "/images/the-outfiters/moodboard.webp"
+     ]
+    }
+   ]
+  },
+  "b1nbags": {
+   "media": [
+    "b1nbags-1",
+    "bin2",
+    "bin3"
+   ],
+   "page": "art",
+   "process": "The creative and production process behind B1NBAGS, a Hong Kong clothing brand started in 2023 with patterns drawn from scans of old Hong Kong dollar bills. Physically, designs are brought into Photoshop as bitmap exports and converted to .tif files, and screen-printed by hand with water-based paint onto reworked vintage jeans, jackets, hoodies and t-shirts. On the visual side, photography is shot on a Lumix S5II with film-emulating colour profiles in Lightroom C. Video colour grading was developed over two years of research in DaVinci Resolve, mixing film emulation plug-ins to build a consistent vintage, textured look. In 2025 the brand restarted with a sharper focus on communicating the creative lifestyle over the product itself. It is on pause for now.",
+   "galleries": [
+    {
+     "title": "Creative process",
+     "images": [
+      "/images/b1nbags-process/1.webp",
+      "/images/b1nbags-process/2.webp",
+      "/images/b1nbags-process/3.webp"
+     ]
+    },
+    {
+     "title": "Brand assets",
+     "images": [
+      "/images/b1nbags/banner.webp",
+      "/images/b1nbags/instagram-grid.webp"
+     ]
+    }
+   ]
+  },
+  "havas-ffj": {
+   "title": "FFJ judo posters",
+   "full": "Fédération Française de Judo",
+   "media": [
+    "ffj",
+    "ffj2"
+   ],
+   "page": "art"
+  },
+  "havas-internal": {
+   "media": [
+    "firecatch",
+    "havas-internal-3"
+   ],
+   "page": "art"
+  }
+ },
+ "dev": [
+  {
+   "id": "keep-it-reel",
+   "page": "dev",
+   "title": "Keep It Reel",
+   "year": "2026",
+   "about": "An app that turns the reels you save into recipes, places, workouts and steps you can use. Still in development.",
+   "roles": [
+    "Design",
+    "Build with AI"
+   ],
+   "media": [
+    {
+     "img": "m/kir-find.jpg",
+     "ar": 1.5
+    }
+   ],
+   "sticker": null,
+   "url": "https://keepitreelapp.com",
+   "link": "keepitreelapp.com"
+  },
+  {
+   "id": "hago-race",
+   "page": "dev",
+   "title": "Hago Race",
+   "year": "2026",
+   "about": "Runners keep their upcoming and past races in one place and share them with friends. Built with a co-founder. Still in development.",
+   "roles": [
+    "Design",
+    "Build with AI"
+   ],
+   "media": [
+    {
+     "img": "m/hago-wide.jpg",
+     "ar": 1.6
+    },
+    {
+     "img": "m/hago-season.jpg",
+     "ar": 0.462
+    }
+   ],
+   "sticker": null,
+   "url": "https://hagorace.com",
+   "link": "hagorace.com"
+  },
+  {
+   "id": "poker-chips",
+   "page": "dev",
+   "title": "Poker Chips",
+   "year": "2026",
+   "about": "Puts the chips on every player's phone for poker nights with real cards.",
+   "roles": [
+    "Design",
+    "Build with AI"
+   ],
+   "media": [
+    {
+     "img": "m/poker-hand.jpg",
+     "ar": 1.778
+    }
+   ],
+   "sticker": null,
+   "url": "https://poker-chips-5l5.pages.dev",
+   "link": "poker-chips-5l5.pages.dev"
+  },
+  {
+   "id": "megan-sterling",
+   "page": "dev",
+   "title": "Megan Sterling",
+   "year": "2026",
+   "about": "Website for the principal flute of the Hong Kong Philharmonic, with an admin page where she edits it herself.",
+   "roles": [
+    "Design",
+    "Build with AI"
+   ],
+   "media": [
+    {
+     "img": "m/site-meg.jpg",
+     "ar": 1.6
+    }
+   ],
+   "sticker": null,
+   "url": "https://meg-website-three.vercel.app",
+   "link": "meg-website-three.vercel.app"
+  },
+  {
+   "id": "fanyan-site",
+   "page": "dev",
+   "title": "Fan Yan, website",
+   "year": "",
+   "about": "Website and shop for my mum, an ink artist in Hong Kong.",
+   "roles": [
+    "Design"
+   ],
+   "media": [
+    {
+     "img": "m/site-fanyan.jpg",
+     "ar": 1.6
+    }
+   ],
+   "sticker": null,
+   "url": "https://fanyan-art.com",
+   "link": "fanyan-art.com"
+  },
+  {
+   "id": "photo-map",
+   "page": "dev",
+   "title": "Photo map",
+   "year": "2026",
+   "about": "The endless map behind my photography page. 145 photos, a search bar and a colour picker.",
+   "roles": [
+    "Design",
+    "Build with AI"
+   ],
+   "media": [
+    {
+     "img": "m/map.jpg",
+     "ar": 1.599
+    }
+   ],
+   "sticker": null,
+   "url": "https://remikarlin.com/work/photography",
+   "link": "remikarlin.com/work/photography"
+  },
+  {
+   "id": "central-pattana",
+   "page": "dev",
+   "title": "Central Pattana pitch",
+   "year": "2026",
+   "about": "Pitch deck for a class at USC, made in a team of four: an AI pilot that counts where mall visitors stop.",
+   "roles": [
+    "Deck design",
+    "Research with AI"
+   ],
+   "media": [
+    {
+     "img": "m/cpn-map.webp",
+     "ar": 1.78
+    }
+   ],
+   "sticker": null,
+   "url": null,
+   "link": null
+  }
+ ]
+}

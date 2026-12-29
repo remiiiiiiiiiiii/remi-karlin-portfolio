@@ -388,6 +388,8 @@ window.Site = function (root, S, on) {
     const up = e => { if (!down) return; down = false; o.up(...xy(e)); host.wake() }; pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
     o.onPick(id => { opener = $('#pad'); project(byId(id)) }); o.onChange(bookBar);
     $('#book .pv').onclick = () => { o.turn(-1); host.wake() }; $('#book .nt').onclick = () => { o.turn(1); host.wake() };
+    // the names under the scrapbook follow what is in it: hidden work leaves, new case studies join
+    $$('#book .names button').forEach(b => byId(b.dataset.b) || b.remove()); for (const n of window.BOOK || []) if (!$(`#book .names [data-b="${n.id}"]`)) { const b = el('button', '', esc(n.title)); b.dataset.b = n.id; $('#book .names').append(b) }
     $('#book .names').onclick = e => { const b = e.target.closest('button'); if (b) { b.getAttribute('aria-current') ? (opener = b, project(byId(b.dataset.b))) : o.goTo(b.dataset.b); host.wake() } };
   }
   function bookBar() { const s = host.T.art.o.state(); $$('#book .names button').forEach(b => { b.dataset.b === s.id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current') }); const c = $('#book .names [aria-current]'), n = c?.parentNode; if (c && phone) n.scrollTo({ left: c.offsetLeft - (n.clientWidth - c.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); $('#book .pv').disabled = !phone && s.spread <= 0; $('#book .nt').disabled = !phone && s.spread >= s.spreads - 1; host.wake() }
@@ -408,7 +410,7 @@ window.Site = function (root, S, on) {
   const sheet = $('#sheet'), BACK = 'm12 19-7-7 7-7M19 12H5', ORDERED = ['Client', 'Year', 'Location', 'Roles', 'Website', 'Camera', 'Cameras', 'Lens', 'Lenses', 'Post'];
   let view = null, trail = [], gen = 0, pics = null, blobs = [], seen = null, clips = null;
   const havas = () => [...AGENCY.main, ...AGENCY.also].filter(id => !S.off[id]).map(byId);
-  const TRAVELS = ['hong-kong', 'france', 'spain', 'morocco', 'venice', 'new-york', 'colombia'];
+  const TRAVELS = TRAVEL.ids;
   const films_ = () => PROJECTS.filter(p => !p.id.startsWith('havas-') && !S.off[p.id] && CONTENT[p.id]?.films.length);
   const travels = () => TRAVELS.map(id => films_().find(p => p.id === id)).filter(Boolean), others = () => films_().filter(p => !TRAVELS.includes(p.id));
   const time = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;

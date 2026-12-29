@@ -1,14 +1,16 @@
 """Copies the site from the lab (~/OS/portfolio-lab) into this repo. Run: python3 scripts/from-lab.py
 The lab is where the design is tuned. This writes public/site (what the browser loads) and data/site (what the server puts in each page).
+The projects come from data/projects.json: scripts/site-work.py runs first and turns them into what the site reads.
 site-src/ holds the three files that only the real site has: page.css, main.js, and settings.json (his settings from the lab)."""
-import json, os, re, shutil, subprocess
+import json, os, re, shutil, subprocess, sys
 from PIL import Image
-L = os.path.expanduser('~/OS/portfolio-lab/'); R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'; O = R + 'public/site/'; D = R + 'data/site/'
+L = os.path.join(os.path.expanduser(os.environ.get('PORTFOLIO_LAB', '~/OS/portfolio-lab')), ''); R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'; O = R + 'public/site/'; D = R + 'data/site/'
 # Films whose music is not cleared for a website: they go out without their sound track. Take a name off once the licence is there.
 SILENT = ['kir-assistant', 'kir-find', 'kir-folders', 'kir-stamps']
 rd = lambda p: open(p, encoding='utf-8').read()
 def one(s, a, b):
     assert s.count(a) == 1, f'{s.count(a)} times: {a[:70]}'; return s.replace(a, b)
+subprocess.run([sys.executable, R + 'scripts/site-work.py'], check=True)
 shutil.rmtree(O, ignore_errors=True); os.makedirs(O); os.makedirs(D, exist_ok=True)
 skip = shutil.ignore_patterns('.DS_Store', 'harness.html', '*.md', '__pycache__')
 for d in 'b g m map p s scene v'.split(): shutil.copytree(L + d, O + d, ignore=skip)
@@ -19,6 +21,18 @@ for n in SILENT:
     dev, k = re.subn(rf"(src: '{n}',[^}}]*?) sound: 1,", r'\1', dev); assert k == 1, n
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{L}v/{n}.mp4', '-an', '-c:v', 'copy', '-movflags', '+faststart', f'{O}v/{n}.mp4'], check=True)
 open(O + 'dev.js', 'w').write(dev)
+# clips of hidden or removed work stay in the lab
+code = '\n'.join(rd(os.path.join(a, f)) for a, _, fs in os.walk(O) for f in fs if f.endswith('.js') and f != 'three.module.js')
+for f in os.listdir(O + 'v'):
+    n = re.sub(r'-[sl]\.mp4$', '', f)
+    if n != f and not re.search(rf'(?<![\w-]){re.escape(n)}(?![\w])', code):
+        os.remove(O + 'v/' + f)
+        if os.path.exists(f'{O}m/{n}.jpg'): os.remove(f'{O}m/{n}.jpg')
+for f in os.listdir(O + 'g'):
+    if not re.search(rf'^"?(window\.CONTENT=\{{)?"?{re.escape(f[:-5])}"', rd(O + 'content.js'), re.M): os.remove(O + 'g/' + f)
+# pictures and stickers made for work that has left the site
+for f in json.load(open(R + 'site-src/made.json')):
+    if f[0] in 'mbs' and os.path.exists(O + f) and f not in code: os.remove(O + f)
 # settings: the lab's defaults with his changes on top
 node = lambda code: json.loads(subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True).stdout)
 deflt = re.search(r'const DEF = (\{.*?\n  \});', rd(L + 'panel.js'), re.S).group(1)
