@@ -338,7 +338,9 @@ window.Site = function (root, S, on) {
 
   // ---- moving between pages ----
   // Every page but the landing one is opened by an object (scene/host.js). The object says how much of the page may be seen.
-  let host = null; const hostReady = new Promise(ok => { const start = () => window.Host(root, S, { mark: on.mark, save: on.save, open: (p, by) => p === 'squeegee' ? pull() : go(p, false, by), about: () => toAbout(), link: (id, b) => { opener = b; if (id.startsWith('film:')) go('photo', false, 'photo', id.slice(5)); else if (id === WEAR.ticket) pull('ticket'); else project(byId(id)) } }).then(h => { host = h; host.size(W, H); wireBook(); ok() }); window.Host ? start() : addEventListener('host', start, { once: true }) });
+  // where the cursor is, known from the first moment: the 3D scene loads later, and the photo should lean before it lands, not after
+  const cursor = {}; addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && !host) { cursor.x = e.clientX; cursor.y = e.clientY } }, { passive: true });
+  let host = null; const hostReady = new Promise(ok => { const start = () => window.Host(root, S, { cursor, mark: on.mark, save: on.save, open: (p, by) => p === 'squeegee' ? pull() : go(p, false, by), about: () => toAbout(), link: (id, b) => { opener = b; if (id.startsWith('film:')) go('photo', false, 'photo', id.slice(5)); else if (id === WEAR.ticket) pull('ticket'); else project(byId(id)) } }).then(h => { host = h; host.size(W, H); wireBook(); ok() }); window.Host ? start() : addEventListener('host', start, { once: true }) });
   let homeY = 0, via = 'photo'; const thing = p => p === 'photo' ? via : p; // Photography opens with the Olympus or with the Sony. Back plays the one that opened it
   // the search (search.js): on the map the photos that match grow and the rest shrink, on a phone only the ones that match are shown
   let scores = null; const cell = (src, ar, alt = '') => `<img src="${src}" alt="${esc(alt)}" loading="lazy" style="aspect-ratio:${ar}">`;

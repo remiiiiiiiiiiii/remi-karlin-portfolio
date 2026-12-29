@@ -215,7 +215,9 @@ export async function Host(root, S, cb) {
     const end = () => { if (s && far > 6) { held = false; layout(); cb.save(); if (b.matches(':hover')) tell(o) } s = null }; b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
     b.addEventListener('click', () => { if (far > 6) { far = 0; return } PLAIN.includes(o.p) ? cb.link(LINK[o.p][1], b) : cb.open(pageOf(o.p), o.p) });
   }
-  root.addEventListener('pointermove', e => { if (e.pointerType === 'touch' || calm || phone) return; const b = root.getBoundingClientRect(); tx = clamp((e.clientX - b.left) / W * 2 - 1, -1, 1); ty = clamp(-((e.clientY - b.top) / H * 2 - 1), -1, 1); if (canvas.dataset.on) wake() });
+  // a browser also reports a cursor that lies still, whenever the page changes under it. That is no reason to lean: only a real move counts
+  const at = cb.cursor, aim = () => { const b = root.getBoundingClientRect(); tx = clamp((at.x - b.left) / W * 2 - 1, -1, 1); ty = clamp(-((at.y - b.top) / H * 2 - 1), -1, 1) };
+  root.addEventListener('pointermove', e => { if (e.pointerType === 'touch' || calm || phone) return; const { x, y } = at; at.x = e.clientX; at.y = e.clientY; if (x == null || (x === at.x && y === at.y)) return; aim(); if (canvas.dataset.on) wake() });
   let rolled = 0; desk.addEventListener('scroll', () => { rolled = performance.now(); if (phone) { if (alive()) wake(); return } tell(null); wake() }, { passive: true });
 
   // how much of the landing text shows, 0 to 1
@@ -245,6 +247,7 @@ export async function Host(root, S, cb) {
     }
   }
 
+  if (at.x != null && !calm && !phone) aim();
   return {
     goal(g) { goal = g && { x: g.x - W / 2, y: H / 2 - g.y, w: g.w, h: g.h } },
     /** Puts an object back on the desk at once. */
