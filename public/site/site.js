@@ -262,8 +262,9 @@ window.Site = function (root, S, on) {
   // Timing and easing follow the opening of remygodet.fr. The name and its brackets rise 20px in .5s (slowdown), wait, and open to both sides in .8s (natural).
   // While they open, the pictures come on one by one between them, always the same time apart, each with a short fade, further to the right and on top of the last, as if somebody put them down by hand.
   // One fade takes away the name, the brackets and all pictures but the last: the portrait, which moves to its place and becomes the polaroid.
+  const unframe = () => { const s = $('.pola').style; s.opacity = s.translate = s.rotate = s.scale = '' }; // what the intro did to the polaroid is taken off again
   async function play() {
-    const k = ++token; tweens.clear(); closeProject(true); rest = false; S.arrange = false; flick.textContent = pile.textContent = ''; intro.classList.remove('live'); see([L, R, bl, br, flick, pile], 0);
+    const k = ++token; tweens.clear(); closeProject(true); rest = false; S.arrange = false; flick.textContent = pile.textContent = ''; intro.classList.remove('live', 'under'); unframe(); see([L, R, bl, br, flick, pile], 0);
     leavePage(page); page = 'home'; tabs(); on.page(page); const home = $('#home'), po = $('.pola'); home.scrollTop = 0; words(); host?.gone(); home.classList.add('wait');
     if (!S.intro || calm) { chrome(false); await hostReady; if (k !== token) return; home.classList.remove('wait'); host.enter(calm); return }
     chrome(true); intro.classList.add('live'); const sp = S.ispeed, z = isize(), sec = n => n * 1000 / sp;[L.textContent, R.textContent] = S.words === 'initials' || phone ? ['R.', 'K'] : ['Remi', 'Karlin'];
@@ -289,17 +290,23 @@ window.Site = function (root, S, on) {
     await Promise.all([hostReady, pause(sec(.32))]); if (k !== token) return; host.layout();
     // everything but the portrait fades while it sets off
     tween(sec(.26), lin, t => { see(all, 1 - t); row.forEach(r => r !== me && r.at(0, 1 - t)) });
-    // the portrait lands as the polaroid, while the menu comes in and the objects fall onto the page
-    const wait = 0, pw = po.offsetWidth, ph = po.offsetHeight, q = { x: po.offsetLeft + pw * .07, y: po.offsetTop + ph * .06, w: pw * .86, h: ph * .76 };
-    const tilt = S.tilt * Math.PI / 180, ox = po.offsetLeft + pw / 2, oy = po.offsetTop + ph * host.PIN, dx = q.x + q.w / 2 - ox, dy = q.y + q.h / 2 - oy, ex = ox + dx * Math.cos(tilt) - dy * Math.sin(tilt), ey = oy + dx * Math.sin(tilt) + dy * Math.cos(tilt);
-    po.style.opacity = 0; const soon = (ms, f) => pause(ms).then(() => k === token && f());
-    soon(wait + sec(.55), () => { intro.classList.remove('live'); chrome(false); home.classList.remove('wait'); host.enter(false, sec(.5)) }); tween(sec(.3), lin, t => po.style.opacity = t, wait + sec(.75));
-    await tween(sec(1), natural, t => { const w = mix(me.w, q.w, t), h = mix(me.h, q.h, t); flick.style.width = w + 'px'; flick.style.height = h + 'px'; flick.style.transform = `translate(${mix(me.x, ex, t) - w / 2}px,${mix(H / 2 + me.y, ey, t) - h / 2}px) rotate(${S.tilt * t}deg)` }, wait); if (k !== token) return;
-    flick.style.opacity = 0; po.style.opacity = ''; pile.textContent = '';
+    // the portrait lands as the polaroid and the pin comes down with it, while the menu comes in and the objects fall onto the page.
+    // On the way it takes on all that the polaroid has: the reflection, the lean, the paper. So nothing changes once it is there
+    const pw = po.offsetWidth, ph = po.offsetHeight, q = { x: po.offsetLeft + pw * .07, y: po.offsetTop + ph * .06, w: pw * .86, h: ph * .76 };
+    const ox = po.offsetLeft + pw / 2 - q.x, oy = po.offsetTop + ph * host.PIN - q.y, lean = host.lean; // the pin, seen from the corner of the picture: the photo turns around it
+    po.style.opacity = 0; intro.classList.add('under'); host.pin(sec(1), natural); const soon = (ms, f) => pause(ms).then(() => k === token && f());
+    soon(sec(.55), () => { intro.classList.remove('live'); chrome(false); home.classList.remove('wait'); host.enter(false) }); tween(sec(.3), lin, t => po.style.opacity = t, sec(.36)); // the paper
+    await tween(sec(1), natural, t => {
+      const w = mix(me.w, q.w, t), h = mix(me.h, q.h, t), f = flick.style; f.width = w + 'px'; f.height = h + 'px'; f.transformOrigin = `${ox * w / q.w}px ${oy * h / q.h}px`; f.setProperty('--k', clamp(t / .8, 0, 1).toFixed(3)); f.setProperty('--gl', lean.y.toFixed(2));
+      f.transform = `translate(${mix(me.x - me.w / 2, q.x, t)}px,${mix(H / 2 + me.y - me.h / 2, q.y, t)}px) perspective(900px) rotateZ(${S.tilt * t + lean.z}deg) rotateX(${lean.x}deg) rotateY(${lean.y}deg)`;
+      // the paper is under the photo all the way, at the same angle and size
+      const u = w / q.w, v = h / q.h, p = po.style; p.scale = `${u} ${v}`; p.rotate = `${S.tilt * (t - 1)}deg`; p.translate = `${mix(me.x - me.w / 2, q.x, t) + ox * u - q.x - ox}px ${mix(H / 2 + me.y - me.h / 2, q.y, t) + oy * v - q.y - oy}px`;
+    }); if (k !== token) return;
+    flick.style.opacity = 0; unframe(); pile.textContent = '';
   }
   function skip() {
     if (!intro.classList.contains('live')) return false;
-    const k = ++token; tweens.clear(); intro.classList.remove('live'); see([L, R, bl, br, flick, pile], 0); chrome(false); $('.pola').style.opacity = ''; hostReady.then(() => { if (k === token) { $('#home').classList.remove('wait'); host.enter() } }); return true;
+    const k = ++token; tweens.clear(); intro.classList.remove('live'); see([L, R, bl, br, flick, pile], 0); chrome(false); unframe(); hostReady.then(() => { if (k === token) { $('#home').classList.remove('wait'); host.enter() } }); return true;
   }
 
   // ---- addresses ----
@@ -383,7 +390,7 @@ window.Site = function (root, S, on) {
   }
   async function go(to, past, by, words) {
     if (to === 'about') to = 'home'; if (S.paths && !past && (to === page || (open && worn && to === 'home'))) note({ p: to }); if (to === 'squeegee') return page === 'home' ? pull() : undefined; if (worn && to === 'home') { token++; return open ? closeProject() : wipe() } if (open) closeProject(false, true); if (to === page) { if (to === 'home') $('#home').scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return }
-    const k = ++token, from = page; tweens.clear(); see([L, R, bl, br, flick, pile], 0); intro.classList.remove('live'); chrome(false); $('.pola').style.opacity = ''; $('#home').classList.remove('wait'); hover(null); S.arrange = false; rest = false; films();
+    const k = ++token, from = page; tweens.clear(); see([L, R, bl, br, flick, pile], 0); intro.classList.remove('live'); chrome(false); unframe(); $('#home').classList.remove('wait'); hover(null); S.arrange = false; rest = false; films();
     await hostReady; if (k !== token) return; tidy(); page = to; tabs(); on.page(to); $('#eject').hidden = true; $('#book').classList.remove('on'); if (!past) note({ p: to });
     if (from === 'home') homeY = $('#home').scrollTop;
     if (to === 'home') { parting.add(from); $('#home').scrollTop = phone && past === true ? homeY : 0; if (from === 'dev' && !calm) { devOn = false; dev.refresh(); const c = await dev.paint(devBox, W, H, ready); if (k !== token) return; host.paint(c) } for (const p of ORDER) if (p !== from) leaveQuiet(p, from); await host.close(thing(from), rv => k === token && uncover(from, rv)); if (k === token) { parting.delete(from); leavePage(from); items = []; tabs() } return }

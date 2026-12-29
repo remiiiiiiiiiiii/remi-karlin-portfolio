@@ -26,6 +26,13 @@ export async function Host(root, S, cb) {
   const stage = Stage(canvas); await document.fonts.load('700 20px Nohemi').catch(() => { });
   let W = 1, H = 1, phone = false, D = 1, px = 0, py = 0, tx = 0, ty = 0, raf = 0, last = 0, ticking = false, dirty = true, busy = null, screen = null, seen = -1;
   const T = {}, anims = new Set();
+  // the card, the ticket and the film roll are for larger screens. A phone never builds them, and a narrow window puts them away
+  if (matchMedia('(pointer:coarse)').matches && Math.min(window.screen.width, window.screen.height) < 600) for (const p of PLAIN) ALL.splice(ALL.indexOf(p), 1);
+  const crew = () => PLAIN.forEach(p => {
+    const o = T[p], has = ALL.includes(p), want = !phone || busy === p; if (!o?.o || has === want) return;
+    if (want) ALL.splice(ALL.indexOf('pin'), 0, p); else { ALL.splice(ALL.indexOf(p), 1); o.g.visible = false }
+    melt(o); o.t = 0; o.drop = want && !busy && canvas.dataset.on && T.video.drop < 1 ? 0 : 1; o.b.style.display = want ? '' : 'none';
+  });
 
   await Promise.all([...ALL].map(async p => {
     const [mod, name, line, k, at, roll, mid] = THINGS[p], plain = !ORDER.includes(p), b = document.createElement(plain ? 'div' : 'button'); b.className = plain ? 'hit plain' : 'hit'; b.dataset.o = p;
@@ -49,7 +56,7 @@ export async function Host(root, S, cb) {
     for (let n = 0; n < 4; n++) { const q = dt / 4000; swing.vz += ((to - swing.z) * (h != null ? 260 : 95) - swing.vz * (h != null ? 26 : 5.2)) * q; swing.z += swing.vz * q }
     swing.x += (x - swing.x) * f; swing.y += (y - swing.y) * f; const go = Math.abs(swing.vz) + Math.abs(to - swing.z) + Math.abs(x - swing.x) + Math.abs(y - swing.y) > .02; if (!go) { swing.z = to; swing.vz = 0; swing.x = x; swing.y = y }
     pola.style.transform = `perspective(900px) rotateZ(${(S.tilt + swing.z).toFixed(3)}deg) rotateX(${swing.x.toFixed(3)}deg) rotateY(${swing.y.toFixed(3)}deg)`;
-    pola.style.setProperty('--rx', swing.x.toFixed(2)); pola.style.setProperty('--ry', (swing.y + swing.z).toFixed(2)); return go;
+    pola.style.setProperty('--rx', swing.x.toFixed(2)); pola.style.setProperty('--ry', (swing.y + swing.z).toFixed(2)); pola.style.setProperty('--gl', swing.y.toFixed(2)); return go; // gl: the reflection moves when the photo leans, not when it swings
   }
   pola.addEventListener('dragstart', e => e.preventDefault());
   pola.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') { swing.hov = 1; wake() } }); pola.addEventListener('pointerleave', () => { swing.hov = 0; wake() });
@@ -97,7 +104,7 @@ export async function Host(root, S, cb) {
     if (canvas.dataset.on) { const v = !phone || alive() ? 'visible' : 'hidden'; canvas.style.visibility = v; if (v === 'hidden') return }
     for (const p of ALL) {
       const o = T[p]; if (!o.o) continue; if (o.snap) { o.g.visible = false; continue } const v = o.drop < 1 || o.t > 0; o.g.visible = v && !(o.t >= 1 && FLAT.includes(p)); if (!v) continue;
-      o.o.pose(o.t, ctx(o)); o.g.position.z = o.t > 0 ? 0 : o.drop * stage.cam.position.z * 1.05 + (o.lift || 0); // away = past the camera, so it falls onto the page from above
+      o.o.pose(o.t, ctx(o)); o.g.position.z = o.t > 0 ? 0 : o.drop * stage.cam.position.z * (o.high || 1.05) + (o.lift || 0); // away = past the camera, so it falls onto the page from above
       // an object still up in the air would throw its shadow on the ones that have landed (this shadow type also draws objects that only receive, so both go off)
       const cast = o.t > 0 || o.drop < (busy ? .04 : .07); if (cast !== o.cast) { o.cast = cast; o.g.traverse(m => { if (m.isMesh) { m.userData.cast ??= [m.castShadow, m.receiveShadow]; [m.castShadow, m.receiveShadow] = cast ? m.userData.cast : [false, false] } }) }
     }
@@ -132,13 +139,13 @@ export async function Host(root, S, cb) {
   };
   let held = false, order = null; // the order on a phone, once shuffled
   function layout() {
-    ALL.forEach(p => { if (T[p]?.snap) { melt(T[p]); if (busy && p !== busy) T[p].drop = 1 } }); phone = W < 700; // while a page is open its neighbours stay away, they land again on the way back
+    ALL.forEach(p => { if (T[p]?.snap) { melt(T[p]); if (busy && p !== busy) T[p].drop = 1 } }); phone = W < 700; crew(); // while a page is open its neighbours stay away, they land again on the way back
     D = Math.max(H, 660); const u = clamp(Math.min(W / 1440, D / 860), .6, 1.3), pw = S.pola * (phone ? .92 : u), po = pola, who = $('.who'), box = $('#desk');
     po.style.width = pw + 'px'; po.style.height = pw * 1.22 + 'px'; po.style.left = W / 2 - pw / 2 + 'px'; po.style.top = (phone ? 84 : 88 * Math.max(.92, u)) + 'px'; po.style.transform = `perspective(900px) rotateZ(${S.tilt + swing.z}deg)`;
     const top = po.offsetTop + pw * 1.22 + (phone ? 34 : 34 * u), tw = phone ? W - 40 : Math.min(470, W * .36); who.style.width = tw + 'px'; who.style.left = W / 2 - tw / 2 + 'px'; who.style.top = top + 'px'; const below = top + who.offsetHeight;
     if (T.pin) { const o = T.pin; o.w = pw * .108; o.x = W / 2; o.y = po.offsetTop + pw * 1.22 * PIN } tell(null);
     for (const p of ALL) { const o = T[p]; o.lift = o.spin = 0; for (const a of [...anims]) if (a.o === o && a.k === 'mx') { anims.delete(a); a.done(false) } }
-    const lie = (order || ALL).filter(p => p !== 'pin' && T[p]), pad = 8, put = o => Object.assign(o.b.style, { width: o.w + pad * 2 + 'px', height: Math.max(o.h, 44) + pad * 2 + 'px', transform: `translate(${o.x - o.w / 2 - pad}px,${o.y - o.h / 2 - pad}px)` });
+    const lie = (phone && order || ALL).filter(p => p !== 'pin' && T[p]), pad = 8, put = o => Object.assign(o.b.style, { width: o.w + pad * 2 + 'px', height: Math.max(o.h, 44) + pad * 2 + 'px', transform: `translate(${o.x - o.w / 2 - pad}px,${o.y - o.h / 2 - pad}px)` });
     if (phone) { // two and two, each with its text under it
       const c = W / 2 - 16; let y = below + 44;
       for (let n = 0; n < lie.length; n += 2) {
@@ -220,6 +227,11 @@ export async function Host(root, S, cb) {
   const beat = () => { const o = T.ticket; if (o?.snap) { const y = o.y - desk.scrollTop; if (canvas.dataset.on && !busy && !document.hidden && !anims.size && y > -o.h && y < H + o.h && performance.now() - rolled > 400 && o.o.tick()) { lay(o); draw() } } else if (canvas.dataset.on && !busy && !document.hidden && o?.drop < 1 && o.o?.tick()) wake(); setTimeout(beat, 1010 - Date.now() % 1000) }; beat();
   const land = (skip, ms, wait = 0) => ALL.filter(p => p !== skip && !T[p].snap).forEach((p, n) => { T[p].t = 0; if (p !== 'pin') anim(T[p], 'drop', 0, ms, ease.out, wait + n * 90) });
   // the pin comes last: it goes in with a tap, and the photo swings from it
+  /** In the intro the pin sets off with the portrait, from just above the screen, and both arrive together. The photo already leans with the cursor on the way, so nothing about it changes once it is there. */
+  const pin = (ms, e) => {
+    clear(); show(true); text(1); for (const p of ALL) { melt(T[p]); T[p].t = 0; T[p].drop = 1 } swing.on = 0; anim(swing, 'on', 1, ms * .6, ease.out); const o = T.pin; if (!o?.o) return;
+    const up = Math.max(1, H / 2 - o.y), s = Math.max(1.05, (H / 2 + o.w * .7) / up); o.high = 1 - 1 / s; anim(o, 'drop', 0, ms, e).then(ok => { o.high = 0; if (ok) { swing.vz = 40; wake() } });
+  };
   const stick = wait => T.pin?.snap ? void (swing.on = 1) : T.pin?.o && anim(T.pin, 'drop', 0, 340 / S.tspeed, ease.in, wait).then(ok => { if (ok) { swing.vz = 62; anim(swing, 'on', 1, 700, ease.out); wake() } });
   const clear = p => ALL.forEach(q => { if (q !== p) { const o = T[q]; for (const a of [...anims]) if (a.o === o && a.k === 't') { anims.delete(a); a.done(false) } o.far = false; if (o.t > 0) { o.t = 0; o.drop = 1 } } });
   const up = () => ALL.forEach(q => { if (!T[q].snap) T[q].drop = 1 }), seenNow = o => { const y = o.y - desk.scrollTop; return !phone || (y > 60 && y < H - 40) };
@@ -240,7 +252,7 @@ export async function Host(root, S, cb) {
     PIN, T, stage, shuffle, layout, wake, text, strip, size,
     paint(c) { screen?.dispose(); screen = new stage.THREE.CanvasTexture(c); screen.colorSpace = stage.THREE.SRGBColorSpace; screen.generateMipmaps = true; screen.minFilter = stage.THREE.LinearMipmapLinearFilter; screen.anisotropy = 8; wake() }, get busy() { return busy },
     /** Objects fall onto the page. now = no movement. */
-    enter(now, pin = 0) { busy = null; clear(); show(true); text(1); for (const p of ALL) T[p].t = 0; if (now || calm) { ALL.forEach(p => T[p].drop = 0); swing.on = 1; return wake() } ALL.forEach(p => melt(T[p])); ALL.forEach(p => T[p].drop = 1); land(null, 950 / S.tspeed); stick(pin) },
+    enter(now) { busy = null; clear(); show(true); text(1); for (const p of ALL) T[p].t = 0; if (now || calm) { ALL.forEach(p => T[p].drop = 0); swing.on = 1; return wake() } const down = [...anims].some(a => a.o === T.pin && a.k === 'drop'); for (const p of ALL) if (p !== 'pin' || !down) { melt(T[p]); T[p].drop = 1 } land(null, 950 / S.tspeed); if (!down) stick(0) }, pin, lean: swing,
     gone() { busy = null; shine(null); anims.clear(); ALL.forEach(p => { melt(T[p]); T[p].t = 0; T[p].drop = 1 }); text(0); show(false); swing.on = 0 },
     /** Plays an object's movement into its page. reveal gets {l, r} in px, or null. Resolves true when it ran to the end. */
     async open(p, reveal, { from = 'home' } = {}) {
