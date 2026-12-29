@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Photo map</title><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#fff}canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}p{font:16px/1.5 sans-serif;padding:120px 32px}</style></head>
-<body><canvas id="map" tabindex="0" role="img" aria-label="Endless map of 145 photos. Move the cursor to travel, arrow keys to step from photo to photo."></canvas>
-<script src="data.js"></script><script src="map.js"></script><script>{
+<body><canvas id="map" tabindex="0" role="img" aria-label="Endless map of 131 photos. Move the cursor to travel, arrow keys to step from photo to photo."></canvas>
+<script src="data.js"></script><script src="off.js"></script><script src="map.js"></script><script>{
 // The settings Remi locked on 28 December 2026.
 const S={group:'colour',seed:1+Math.floor(Math.random()*1e6),size:118,variety:70,gap:44,groupGap:70,mess:60,open:56,lens:1.7,reach:380,pull:100,glide:.9,delay:.03,hold:70,zone:64,follow:18,wake:50,fade:45,tint:0,glass:80,glassSize:56,glow:30,soft:25,edgeFade:16,round:3,lines:true,lineCount:6,drift:1500,edge:44,menu:false,depth:55,card:true,mix:true,shuffling:.8};
-const A={pos:{subject:{},colour:{},place:{}},size:{},still:{},hide:{}},c=document.getElementById('map');
+const A={pos:{subject:{},colour:{},place:{}},size:{},still:{},hide:Object.fromEntries(OFF.map(i=>[i,1]))},c=document.getElementById('map');
 const m=PhotoMap(c,DATA,S,A,{fail(){document.body.innerHTML='<p>The photo map needs WebGL 2, which this browser has turned off.</p>'},select(){},change(){},arranged(){}});
 if(m){const fit=()=>{if(innerWidth&&innerHeight)m.resize(innerWidth,innerHeight)};addEventListener('resize',fit);fit();
 addEventListener('message',e=>{if(e.data&&['subject','colour','place'].includes(e.data.group)){S.group=e.data.group;S.shuffling=.8;m.close();m.layout()}if(e.data&&'scores'in Object(e.data))m.match(e.data.scores);if(e.data==='shuffle'){S.seed++;S.shuffling=.8;m.close();m.layout()}})}

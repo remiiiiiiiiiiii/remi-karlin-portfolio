@@ -114,7 +114,7 @@ window.PhotoMap = function (canvas, DATA, S, A, on) {
     for (let i = 0; i < N; i++) {
       const s = scaleOf(i), r = P[i].ar;
       bw[i] = unit * s * Math.sqrt(r / 1.5); bh[i] = bw[i] / r; gapOf[i] = Math.max(Math.min(S.gap, 14), S.gap * lerp(1, .35 + jit[i] * 1.5, mess)); hw[i] = bw[i] / 2; hh[i] = bh[i] / 2;
-      if (A.hide[i] && !arrange) hw[i] = hh[i] = -1e5; area += (bw[i] + S.gap) * (bh[i] + S.gap);
+      if (A.hide[i] && !arrange) { hw[i] = hh[i] = -1e5; continue } area += (bw[i] + S.gap) * (bh[i] + S.gap);
     }
     const wide = 1.5, byColour = S.group === 'colour', groups = byColour ? [] : DATA[S.group].map(([gx, gy, m]) => ({ gx, gy, m, r: Math.sqrt(m.reduce((a, i) => a + (bw[i] + S.gap) * (bh[i] + S.gap), 0) * 1.12 / Math.PI) }));
     let size = Math.max(area * 1.55, groups.reduce((a, g) => a + Math.PI * (g.r + S.groupGap / 2) ** 2, 0) * .86);

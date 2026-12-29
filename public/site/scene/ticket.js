@@ -1,5 +1,5 @@
 // A Paris metro ticket (66 x 30 mm, the white t+). It says where he lives and prints the time there, second by second.
-import { THREE, extrude, mesh, canvasTex, rng } from './kit.js';
+import { THREE, extrude, mesh, canvasTex, rng, seg, ease } from './kit.js';
 import { lying, face } from './flat.js';
 const W = 66, H = 30, D = .5, PX = 24, INK = '#17181b', BLUE = '#3f9fe0', SANS = '"Helvetica Neue",Arial,sans-serif';
 const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -32,5 +32,11 @@ export async function create({ stage }) {
   const tick = () => print(clock.format(new Date())); tick();
   body.add(mesh(extrude(shape, D, .06, 1, 4), new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: .85 })));
   const front = face(shape, W, H, new THREE.MeshStandardMaterial({ map: tex, roughness: .72, envMapIntensity: .8 })); front.position.z = D / 2 + .02; body.add(front);
-  const o = lying(body, W, H, D, { pitch: 14, yaw: 13 }); o.tick = tick; stage.solid(o.root); return o;
+  const o = lying(body, W, H, D, { pitch: 14, yaw: 13 }), lie = o.pose, up = new THREE.Quaternion(), to = new THREE.Vector3(); o.tick = tick;
+  // It opens Modessec: it lifts off the page, turns to the front and grows until it covers the film there, which starts in the metro. Then it fades and the film is in its place.
+  o.ms = 1500; o.pose = (t, ctx) => {
+    lie(0, t > 0 ? { ...ctx, hover: ctx.hover * (1 - seg(t, 0, .2)) } : ctx); const g = ctx.goal; if (!(t > 0) || !g) return; const k = seg(t, 0, .7, ease.inOut), s = Math.max(g.w / W, g.h / H);
+    body.quaternion.slerp(up, k); o.root.position.lerp(to.set(g.x, g.y, 0), k); o.root.position.z += Math.sin(k * Math.PI) * ctx.H * .12; const a = o.root.scale.x; o.root.scale.setScalar(a * Math.pow(s / a, k)); o.root.userData.scale = Math.min(3, o.root.scale.x);
+  };
+  o.reveal = t => ({ o: seg(t, .3, .66), c: 1 - seg(t, .72, 1) }); stage.solid(o.root); return o;
 }

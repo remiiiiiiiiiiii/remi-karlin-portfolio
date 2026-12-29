@@ -23,10 +23,12 @@ const SECTIONS: Record<string, Head> = {
   "/": { title: HOME_TITLE, description: HOME_DESCRIPTION },
   "/about": { title: "About Remi Karlin", description: "Raised in Hong Kong, living in Paris. Remi Karlin studies at ESSEC and spent six months at Havas Play as an editor and art director.", type: "profile" },
   "/video": { title: "Films by Remi Karlin", description: "Documentary, music video, fashion and travel films, directed, shot, edited and graded by Remi Karlin." },
-  "/photography": { title: "Photography by Remi Karlin", description: "An endless map of 145 photographs by Remi Karlin, sorted by subject, colour or place." },
+  "/photography": { title: "Photography by Remi Karlin", description: "An endless map of 131 photographs by Remi Karlin, sorted by subject, colour or place." },
   "/art-direction": { title: "Art direction by Remi Karlin", description: "Brand identity and art direction by Remi Karlin: Halatia, The Outfiters, B1NBAGS and the Ruinarktefact campaign." },
-  "/development": { title: "Apps and websites by Remi Karlin", description: "Apps and websites Remi Karlin builds with AI: Keep It Reel, Hago Race, Poker Chips and sites for clients and family." },
+  "/development": { title: "Apps and websites by Remi Karlin", description: "Apps and websites Remi Karlin builds with AI: Keep It Reel, an app that finds what you saved." },
 };
+/** The only details a project page gives. */
+const FACTS = ["Client", "Year", "Roles"];
 const EXTRA_TITLES: Record<string, string> = { "keep-it-reel": "Keep It Reel, app", "hago-race": "Hago Race, web app", "poker-chips": "Poker Chips, web app", "megan-sterling": "Megan Sterling, website", "fanyan-site": "Fan Yan, website and shop", "photo-map": "Photo map, web project", "central-pattana": "Central Pattana, pitch deck" };
 
 function videoLd(slug: string, description: string): Record<string, unknown>[] {
@@ -65,17 +67,21 @@ function projectHead(p: Entry): Head {
   const title = seo ? clean(seo.title).replace(" | ", ", ") : `${EXTRA_TITLES[p.id] ?? p.title} by ${SITE_NAME}`, description = clean(seo?.description ?? p.about), url = `${SITE_URL}/work/${p.id}`;
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` }, { "@type": "ListItem", position: 2, name: clean(p.title), item: url }] };
   const videos = videoLd(p.id, description);
-  return { title, description, image: p.pic, type: videos.length ? "video.other" : "website", ld: [crumbs, ...videos], content: article(p.title, p.headline || p.about, p.text, [["Agency", p.agency], ["Client", p.client], ["Year", p.year], ["Location", p.loc], ...Object.entries(p.credits as Record<string, string>).filter(([k]) => !["Client", "Year", "Location"].includes(k)), ["Role", Object.keys(p.credits).length ? "" : p.roles.join(", ")]], p.art ?? undefined, p.art ? undefined : p.pic) };
+  return { title, description, image: p.pic, type: videos.length ? "video.other" : "website", ld: [crumbs, ...videos], content: article(p.title, p.headline || p.about, p.text, [["Client", p.client], ["Year", p.year], ["Roles", (p.credits as Record<string, string>).Roles || p.roles.join(", ")]], p.art ?? undefined, p.art ? undefined : p.pic) };
 }
 
-export const projectIds = [...pages.projects.map((p) => p.id), "havas-play"];
+export const projectIds = [...pages.projects.map((p) => p.id), "havas-play", "travel"];
 
 function headFor(path: string): Head | undefined {
   if (SECTIONS[path]) return SECTIONS[path];
   const id = path.replace("/work/", "");
   if (id === "havas-play") {
     const a = pages.agency;
-    return { title: "Havas Play, editor and art director, Paris, by Remi Karlin", description: "Six months at Havas Play, the sports and entertainment agency of Havas in Paris, January to June 2026: editing, art direction and some filming for sports and entertainment brands.", content: article(a.title, a.headline, a.text, Object.entries(a.credits), a.art ?? undefined) };
+    return { title: "Havas Play, editor and art director, Paris, by Remi Karlin", description: "Six months at Havas Play, the sports and entertainment agency of Havas in Paris, January to June 2026: editing, art direction and some filming for sports and entertainment brands.", content: article(a.title, a.headline, a.text, Object.entries(a.credits).filter(([k]) => FACTS.includes(k)), a.art ?? undefined) };
+  }
+  if (id === "travel") {
+    const a = pages.travel;
+    return { title: "Travel films by Remi Karlin", description: "Short travel films by Remi Karlin from Hong Kong, France, Spain, Morocco, Venice, New York and Colombia.", image: a.pic, content: article("Travel", a.headline, a.text, [["Year", a.year], ["Roles", a.roles.join(" · ")]], a.art ?? undefined) };
   }
   const p = pages.projects.find((x) => x.id === id);
   return p && projectHead(p);

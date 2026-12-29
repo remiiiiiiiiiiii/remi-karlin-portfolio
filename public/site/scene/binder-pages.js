@@ -94,7 +94,7 @@ const MADE = [
     photo('b-guitar', 94, 82, 168, -1.4, { m: 4 }), tape(94, 22, 48, -3), clip(160, 2, 5),
     photo('b-look', 62, 198, 82, 3.6, { polaroid: 'the lifestyle' }), tape(64, 140, 30, 8),
     note([big('Sell the creative life, not the product.', 8.5)], 144, 190, 74, -3, { c: '#fff2c5' }),
-    ticket('B1NBAGS', 'HONG KONG 23–25', 154, 244, 82)
+    ticket('B1NBAGS', 'HONG KONG 23–25', 139, 234, 82)
   ] } },
   { p: B, left: { paper: 'pink', items: [
     photo('b-films', 76, 104, 128, -2, { m: 4 }), tape(76, 36, 46, 2),

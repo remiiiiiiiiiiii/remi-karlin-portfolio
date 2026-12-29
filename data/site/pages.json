@@ -999,149 +999,6 @@
     "h": 960
    },
    "art": null
-  },
-  {
-   "id": "hago-race",
-   "page": "dev",
-   "title": "Hago Race",
-   "headline": "",
-   "year": "2026",
-   "loc": "",
-   "client": "",
-   "agency": "",
-   "about": "Runners keep their upcoming and past races in one place and share them with friends. Built with a co-founder. Still in development.",
-   "text": "Runners keep their upcoming and past races in one place and share them with friends. Built with a co-founder. Still in development.",
-   "credits": {},
-   "roles": [
-    "Design",
-    "Build with AI"
-   ],
-   "url": "https://hagorace.com",
-   "pic": {
-    "src": "/site/m/hago-wide.jpg",
-    "w": 1440,
-    "h": 900
-   },
-   "art": null
-  },
-  {
-   "id": "poker-chips",
-   "page": "dev",
-   "title": "Poker Chips",
-   "headline": "",
-   "year": "2026",
-   "loc": "",
-   "client": "",
-   "agency": "",
-   "about": "Puts the chips on every player's phone for poker nights with real cards.",
-   "text": "Puts the chips on every player's phone for poker nights with real cards.",
-   "credits": {},
-   "roles": [
-    "Design",
-    "Build with AI"
-   ],
-   "url": "https://poker-chips-5l5.pages.dev",
-   "pic": {
-    "src": "/site/m/poker-hand.jpg",
-    "w": 1600,
-    "h": 900
-   },
-   "art": null
-  },
-  {
-   "id": "megan-sterling",
-   "page": "dev",
-   "title": "Megan Sterling",
-   "headline": "",
-   "year": "2026",
-   "loc": "",
-   "client": "",
-   "agency": "",
-   "about": "Website for the principal flute of the Hong Kong Philharmonic, with an admin page where she edits it herself.",
-   "text": "Website for the principal flute of the Hong Kong Philharmonic, with an admin page where she edits it herself.",
-   "credits": {},
-   "roles": [
-    "Design",
-    "Build with AI"
-   ],
-   "url": "https://meg-website-three.vercel.app",
-   "pic": {
-    "src": "/site/m/site-meg.jpg",
-    "w": 1280,
-    "h": 800
-   },
-   "art": null
-  },
-  {
-   "id": "fanyan-site",
-   "page": "dev",
-   "title": "Fan Yan, website",
-   "headline": "",
-   "year": "",
-   "loc": "",
-   "client": "",
-   "agency": "",
-   "about": "Website and shop for my mum, an ink artist in Hong Kong.",
-   "text": "Website and shop for my mum, an ink artist in Hong Kong.",
-   "credits": {},
-   "roles": [
-    "Design"
-   ],
-   "url": "https://fanyan-art.com",
-   "pic": {
-    "src": "/site/m/site-fanyan.jpg",
-    "w": 1280,
-    "h": 800
-   },
-   "art": null
-  },
-  {
-   "id": "photo-map",
-   "page": "dev",
-   "title": "Photo map",
-   "headline": "",
-   "year": "2026",
-   "loc": "",
-   "client": "",
-   "agency": "",
-   "about": "The endless map behind my photography page. 145 photos, a search bar and a colour picker.",
-   "text": "The endless map behind my photography page. 145 photos, a search bar and a colour picker.",
-   "credits": {},
-   "roles": [
-    "Design",
-    "Build with AI"
-   ],
-   "url": "https://remikarlin.com/work/photography",
-   "pic": {
-    "src": "/site/m/map.jpg",
-    "w": 1100,
-    "h": 688
-   },
-   "art": null
-  },
-  {
-   "id": "central-pattana",
-   "page": "dev",
-   "title": "Central Pattana pitch",
-   "headline": "",
-   "year": "2026",
-   "loc": "",
-   "client": "",
-   "agency": "",
-   "about": "Pitch deck for a class at USC, made in a team of four: an AI pilot that counts where mall visitors stop.",
-   "text": "Pitch deck for a class at USC, made in a team of four: an AI pilot that counts where mall visitors stop.",
-   "credits": {},
-   "roles": [
-    "Deck design",
-    "Research with AI"
-   ],
-   "url": "",
-   "pic": {
-    "src": "/site/m/cpn-map.webp",
-    "w": 1600,
-    "h": 899
-   },
-   "art": null
   }
  ],
  "agency": {
@@ -1159,6 +1016,31 @@
     900,
     497,
     1.5067
+   ],
+   "pic": "",
+   "ar": 1.778
+  }
+ },
+ "travel": {
+  "headline": "Seven places, two cameras",
+  "text": "Personal films shot while travelling, from Hong Kong to Colombia, on a Lumix S5II and a Sony a5100. Each one is graded fresh in DaVinci Resolve: the grade evolves from film to film, with a film-emulation look running through all of them.",
+  "year": "2024–26",
+  "roles": [
+   "Cinematographer",
+   "Editor",
+   "Colorist"
+  ],
+  "pic": {
+   "src": "/site/m/colombia.jpg",
+   "w": 640,
+   "h": 360
+  },
+  "art": {
+   "sticker": "/site/s/travel.svg",
+   "sk": [
+    1560,
+    548,
+    1.2484
    ],
    "pic": "",
    "ar": 1.778

@@ -72,9 +72,7 @@ function used(seed, W = 2048) {
 // ---------- stickers ----------
 // [file, centre x, centre y, width (all mm on the lid, y down from the hinge side), degrees, own border mm]
 const STICKERS = [ // what he built with AI: that is what this page holds
-  ['hago-race.svg', 62, 50, 132, -8, 1.6],
-  ['keep-it-reel.svg', -70, -26, 116, -6, 5.5],
-  ['poker-chips.svg', 82, -48, 104, 9, 2.4],
+  ['keep-it-reel.svg', -52, 30, 150, -7, 7],
 ];
 async function stickerTex(base) {
   const imgs = await Promise.all(STICKERS.map(s => loadImage(base + 's/' + s[0])));

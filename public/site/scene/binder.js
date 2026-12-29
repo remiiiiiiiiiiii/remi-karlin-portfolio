@@ -255,8 +255,8 @@ export async function create({ stage, base = '', reduced = false }) {
   }
 
   // ---------------- state ----------------
-  let spread = 0, side = 0, focus = 0, ctx = null, T = 0, dirty = true, lastPick = 0;
-  const change = [], picks = [], state = () => ({ id: SPREADS[spread].p.id, spread, spreads: N });
+  let spread = 0, side = 0, focus = 0, nudge = 0, ctx = null, T = 0, dirty = true, lastPick = 0;
+  const change = [], picks = [], state = () => ({ id: SPREADS[spread].p.id, spread, spreads: N, side }), flip = v => { side = v; dirty = true; change.forEach(f => f(state())); return state() }; // flip: a phone shows one page at a time, this goes to the other one
   const curves = Array.from({ length: N + 1 }, curve);
 
   function layPages() {
@@ -337,7 +337,7 @@ export async function create({ stage, base = '', reduced = false }) {
     soft.material.opacity = .55 * seg(t, .55, 1, ease.out); soft.visible = soft.material.opacity > .005;
     // placing
     const S0 = c.slot.s, S1 = viewS(c), S = mix(S0, S1, grow) * (1 + .03 * hov);
-    const fx = single(c) ? AX1 + (focus ? 1 : -1) * (G + PW / 2 + 2) : AX1;
+    const fx = single(c) ? AX1 + (focus * 2 - 1 + nudge * (side ? -1 : 1)) * (G + PW / 2 + 2) : AX1;
     const cx = mix(CW / 2 + 5, fx, seg(t, .08, .85, ease.inOut)), cy = mix(-3, -2, go), cz = mix(14, 14, go);
     book.position.set(-cx, -cy, -cz);
     const sway = reduced ? 0 : 1;
@@ -355,8 +355,36 @@ export async function create({ stage, base = '', reduced = false }) {
       soft.scale.setScalar(1 + deep / 700); soft.material.opacity *= 1 - deep / 300;
     }
     root.updateMatrixWorld(); stage.cam.updateMatrixWorld(); book.worldToLocal(camAt.setFromMatrixPosition(stage.cam.matrixWorld));
-    layPages();
+    layPages(); curl();
   }
+
+  // ---------------- the corner ----------------
+  // The lower right corner of the right-hand page stands up a little, and now and then it lifts further, so it is clear that the page turns. Pointed at, it lifts more; a click turns the page.
+  // What is seen: the next page under it, this page bending up along a fold, and the back of this page.
+  const REST = 15, WAVE = 25, OPEN = 28, peel = { at: 0, hov: false, t: 0, on: false }, PN = 18, R2 = Math.SQRT1_2;
+  const sheetG = () => gridGeo(2, PN), flap = [['under', {}], ['shade', { color: 0x000000, opacity: .15, side: THREE.DoubleSide }], ['front', {}], ['back', { side: THREE.BackSide }]].map(([n, x], i) => {
+    const m = new THREE.Mesh(sheetG(), basic(null, { depthTest: false, depthWrite: false, transparent: true, ...x })); m.renderOrder = 380 + i; m.frustumCulled = false; m.castShadow = m.receiveShadow = false; m.visible = false; right.add(m); return [n, m];
+  });
+  const canPeel = () => T >= 1 && spread < N - 1 && !leaves.some(l => l.a || (l.p > 1e-4 && l.p < 1 - 1e-4)) && (!single(ctx) || focus > .9);
+  function curl() {
+    const maps = { under: faces.get('R' + (spread + 1)), front: faces.get('R' + spread), back: faces.get('L' + (spread + 1)) }, L = peel.at, on = L > 1.5 && canPeel() && maps.under && maps.front && maps.back; peel.on = !!on;
+    for (const [, m] of flap) m.visible = !!on; if (!on) return;
+    const C = curves[spread + 1], r = Math.max(2.4, L * .2), TM = 2.55, aM = r * Math.sin(TM), hM = r * (1 - Math.cos(TM));
+    for (const [n, m] of flap) {
+      if (maps[n]) { const t = maps[n].page.material.map; if (m.material.map !== t) { m.material.map = t; m.material.needsUpdate = true } }
+      const pos = m.geometry.attributes.position, col = m.geometry.attributes.color, uv = m.geometry.attributes.uv, bent = n !== 'under';
+      for (let i = 0; i <= PN; i++) for (let j = 0; j <= 2; j++) {
+        const v = i * 3 + j, e = L * i / PN, k = L - e, th = Math.min(e / r, TM), over_ = Math.max(0, e - TM * r), a = !bent ? e : e < TM * r ? r * Math.sin(th) : aM + over_ * Math.cos(TM), h = !bent ? 0 : e < TM * r ? r * (1 - Math.cos(th)) : hM + over_ * Math.sin(TM);
+        const w = (j - 1) * k, d = a - L, fx = PW + (-k) * R2 + w * R2, fy = PH + (-k) * R2 - w * R2, x = PW + d * R2 + w * R2 + (n === 'shade' ? h * .3 : 0), y = PH + d * R2 - w * R2 + (n === 'shade' ? h * .4 : 0), lift = n === 'shade' ? .3 : h + .5;
+        const q = sample(C, G + Math.min(x, PW + 20), clamp(y / PH, 0, 1)); pos.setXYZ(v, q[0] - Math.sin(q[2]) * lift, PH / 2 - y, q[1] + Math.cos(q[2]) * lift);
+        uv.setXY(v, n === 'back' ? 1 - fx / PW : fx / PW, 1 - fy / PH);
+        const s = (n === 'under' ? .62 + .38 * clamp(e / L * 1.25) : n === 'front' ? 1 - .22 * clamp(th / 1.57) : n === 'back' ? .74 + .26 * clamp((th - 1.4) / (TM - 1.4)) : 1) * lit; col.setXYZ(v, s, s, s);
+      }
+      pos.needsUpdate = col.needsUpdate = uv.needsUpdate = true;
+    }
+  }
+  const onCorner = h => peel.on && h.sd > 0 && h.X < PW + 6 && h.Y < PH + 6 && (PW - h.X + PH - h.Y) * R2 < Math.max(30, peel.at + 4);
+  function wave() { if (!ctx || T < 1 || drag || reduced || peel.t || peel.hov) return false; if (single(ctx) && !side) { peel.t = -1; return true } if (!canPeel()) return false; peel.t = 1; return true }
 
   // ---------------- turning ----------------
   const DUR = reduced ? 1 : 780;
@@ -372,13 +400,13 @@ export async function create({ stage, base = '', reduced = false }) {
   function snap() { for (const l of leaves) { if (l.a) { l.p = l.a.to; l.a = null } l.bend = 0; l.show = true } }
   function turn(d) {
     if (ctx && single(ctx)) {
-      if (d > 0 && side === 0) { side = 1; dirty = true; return state() } if (d < 0 && side === 1) { side = 0; dirty = true; return state() }
+      if (d > 0 && side === 0) return flip(1); if (d < 0 && side === 1) return flip(0);
       if (spread + d < 0 || spread + d >= N) return state(); side = d > 0 ? 0 : 1;
     }
     const to = spread + d; if (to < 0 || to >= N) return state();
     const l = leaves[d > 0 ? to : spread]; l.show = true; l.twist = .35; send(l, d > 0 ? 1 : 0, DUR); setSpread(to); return state();
   }
-  function goTo(id) { const k = PROJECTS.findIndex(p => p.id === id); if (k < 0) return state(); side = 0; fan(FIRST[k]); return state() }
+  function goTo(id) { const k = PROJECTS.findIndex(p => p.id === id); if (k < 0) return state(); flip(0); fan(FIRST[k]); return state() }
   function rewind() { side = 0; return fan(0, true) }
 
   // ---------------- pointer ----------------
@@ -412,6 +440,7 @@ export async function create({ stage, base = '', reduced = false }) {
     if (!ctx || T < 1) return; const h = hit(x, y);
     drag = { x0: x, y0: y, x, t: performance.now(), v: 0, h, mode: null };
     if (around(h)) { drag.mode = 'tilt'; dirty = true; return }
+    if (onCorner(h)) { drag.corner = true; return }
     if (h.piece?.it.k === 'sticker') { drag.mode = 'sticker'; drag.off = { x: h.piece.at.x - h.X, y: h.piece.at.y - h.Y }; h.piece.at.top = ++lastPick % 40 + 10; h.piece.at = { ...h.piece.at }; h.piece.target = 1; dirty = true }
   }
   function move(x, y) {
@@ -453,6 +482,7 @@ export async function create({ stage, base = '', reduced = false }) {
       send(l, to, reduced ? 1 : Math.max(220, DUR * Math.sqrt(left_) * clamp(1 - Math.abs(d.v) * .25, .55, 1))); l.a.coast = true;
       if (done) setSpread(spread + (d.fwd ? 1 : -1)); return;
     }
+    if (tap && d.corner) { const l = leaves[spread + 1]; turn(1); if (l?.a) { l.a.from = l.p = .06; l.twist = .9; l.bend = .8 } return } // the page leaves from the lifted corner, not from flat
     if (tap) {
       if (h.tab !== undefined) { goTo(PROJECTS[h.tab].id); return }
       if (h.piece) picks.forEach(f => f(SPREADS[h.f.i].p.id));
@@ -461,12 +491,12 @@ export async function create({ stage, base = '', reduced = false }) {
   function cursor(x, y) {
     if (!ctx || T < 1) return 'default'; if (drag?.mode === 'turn' || drag?.mode === 'sticker') return 'grabbing';
     if (drag?.mode === 'tilt') return 'grabbing';
-    const h = hit(x, y); if (around(h)) return 'grab'; if (h.tab !== undefined) return 'pointer'; if (h.piece?.it.k === 'sticker') return 'grab'; if (h.piece) return 'pointer';
+    const h = hit(x, y); if ((peel.hov = onCorner(h))) return 'pointer'; if (around(h)) return 'grab'; if (h.tab !== undefined) return 'pointer'; if (h.piece?.it.k === 'sticker') return 'grab'; if (h.piece) return 'pointer';
     return h.inPage && h.reach > PW * .38 && canTurn(h.sd) ? (h.sd > 0 ? 'w-resize' : 'e-resize') : 'default';
   }
   function frame(dt, c) {
     ctx = c; dt = clamp(dt > 1 ? dt : dt * 1000, 0, 50);       // accepts seconds or ms
-    let busy = false;
+    let busy = false, lively = false;
     for (const l of leaves) {
       if (l.a) {
         const a = l.a; a.t += dt; busy = true;
@@ -487,10 +517,14 @@ export async function create({ stage, base = '', reduced = false }) {
       tilt.v[i] = (tilt.v[i] - w * q) * e; tilt.at[i] = tilt.to[i] + (d + q) * e;
       if (reduced || Math.abs(tilt.at[i] - tilt.to[i]) < 2e-4 && Math.abs(tilt.v[i]) < 2e-5) { tilt.at[i] = tilt.to[i]; tilt.v[i] = 0 }
     }
+    { // the corner: a slow lift and back, or up while it is pointed at
+      const ok = canPeel() && !drag; let to = ok ? (peel.hov ? OPEN : REST) : 0; if (peel.t) { const s = peel.t < 0; peel.w = (peel.w || 0) + dt; const k = clamp(peel.w / (s ? 1100 : 1500)), a = Math.sin(k * PI) ** 2; if (s) { nudge = side ? 0 : a * .16; dirty = true } else if (ok && !peel.hov) to = mix(REST, WAVE, a); if (k >= 1 || (!s && !ok)) { peel.t = peel.w = nudge = 0; dirty = true } busy = true }
+      if (!ok && !canPeel()) { if (peel.at) { peel.at = 0; dirty = true } } else if (Math.abs(to - peel.at) > .05) { peel.at += (to - peel.at) * (1 - Math.exp(-dt / 90)); curl(); lively = true } else if (ok && !peel.on && peel.at) curl();
+    }
     const want = side; if (Math.abs(want - focus) > .002) { focus += (want - focus) * Math.min(1, dt / 130); busy = true } else if (focus !== want) { focus = want; busy = true }
     const out = busy || dirty; dirty = false;
     if (out) apply(1, c); else prebuild();
-    return out;
+    return out || lively;
   }
   let pre = 0;
   function prebuild() {                                        // one neighbouring page per quiet moment
@@ -503,7 +537,7 @@ export async function create({ stage, base = '', reduced = false }) {
     root, size, ms: reduced ? 500 : 2100, live: true,
     pose(t, c) { if (t < 1 && leaves.some(l => l.a)) snap(); if (t < 1) { drag = null; tilt.to = [0, 0]; if (t < .75) level() } if (t <= 0) { side = 0; focus = 0 } apply(t, c) },
     reveal: t => t < .75 ? null : { l: 0, r: 0 },
-    frame, down, move, up, cursor, turn, goTo, rewind, state,
+    frame, down, move, up, cursor, wave, out() { peel.hov = false }, turn, goTo, rewind, state,
     onChange: f => change.push(f), onPick: f => picks.push(f),
     dispose() { clearTimeout(pre); loose.dispose(); for (const f of [...faces.values()]) drop(f); root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose() } }); root.removeFromParent() }
   };

@@ -10,15 +10,15 @@ export const THINGS = {
   photo: ['olympus', 'Olympus OM-1', 'My grandma\u2019s camera. She passed it down to me, and all my film photos come from it.', .8, [.335, .8], 3, .42],
   sony: ['sony', 'Sony a5100, 16mm', 'My small camera, the one I take travelling.', .58, [.84, .2], 3, .4],
   art: ['binder', 'Scrapbook', 'I grew up with an ink artist for a mum. This is where my logos, palettes and prints live.', .68, [.635, .805], -5, 0],
-  dev: ['macbook', 'MacBook Pro', 'I edit here, and I build apps with AI. The stickers are three of them.', 1.36, [.835, .545], 4, .3],
-  // these only lie there: they open nothing, but can be dragged like the rest
+  dev: ['macbook', 'MacBook Pro', 'I edit here, and I build apps with AI. The sticker is one of them.', 1.36, [.835, .545], 4, .3],
+  // these are no page of their own, but each leads somewhere: see LINK
   card: ['octopus', 'Octopus card', 'I was born and raised in Hong Kong and went to international school there.', .52, [.28, .165], -7, 0],
   ticket: ['ticket', 'Paris metro ticket', 'I live in Paris now, and I am currently a student at ESSEC.', .62, [.1, .8], 5, 0],
   squeegee: ['squeegee', 'Squeegee', 'I printed the B1NBAGS shirts by hand, and this pulls the ink through the screen. It is the clothing label I started in Hong Kong in 2023.', .72, [.105, .2], 0, .3],
   film: ['kodak', 'Kodak Gold 200', 'The first roll of film I ever shot.', .42, [.665, .19], 2, 0],
   pin: ['pin', '', '', 0, [0, 0], 0, 0] // holds the polaroid
 };
-const NAME = { video: 'Video', photo: 'Photography', art: 'Art direction', dev: 'Development', squeegee: 'B1NBAGS' }, ORDER = ['video', 'photo', 'sony', 'art', 'dev', 'squeegee'], PLAIN = ['card', 'ticket', 'film'], ALL = [...ORDER, ...PLAIN, 'pin'], PAGE = { sony: 'photo' }, pageOf = id => PAGE[id] || id, FLAT = ['photo', 'sony', 'dev', 'squeegee'], LINK = { card: ['See Hong Kong', 'hong-kong'] }; // LINK: a button under the text of an object. // FLAT: nothing of the object is left once the page is open
+const NAME = { video: 'Video', photo: 'Photography', art: 'Art direction', dev: 'Development', squeegee: 'B1NBAGS' }, ORDER = ['video', 'photo', 'sony', 'art', 'dev', 'squeegee'], PLAIN = ['card', 'ticket', 'film'], ALL = [...ORDER, ...PLAIN, 'pin'], PAGE = { sony: 'photo' }, pageOf = id => PAGE[id] || id, FLAT = ['photo', 'sony', 'dev', 'squeegee', 'ticket'], LINK = { card: ['See Hong Kong', 'hong-kong'], ticket: ['See Modessec', 'modessec'], film: ['See the Kodak Gold photos', 'film:Kodak Gold'] }, MOVES = [...ORDER, 'ticket']; // LINK: where a click on the object leads, and the button under its text. FLAT: nothing of the object is left once the page is open. MOVES: these have a movement into their page
 
 export const PIN = .042; // where the pin goes in, as a share of the height of the polaroid
 export async function Host(root, S, cb) {
@@ -29,8 +29,8 @@ export async function Host(root, S, cb) {
 
   await Promise.all([...ALL].map(async p => {
     const [mod, name, line, k, at, roll, mid] = THINGS[p], plain = !ORDER.includes(p), b = document.createElement(plain ? 'div' : 'button'); b.className = plain ? 'hit plain' : 'hit'; b.dataset.o = p;
-    if (p !== 'pin') { if (plain) b.setAttribute('role', LINK[p] ? 'group' : 'img'); b.setAttribute('aria-label', `${name}. ${line}${plain ? '' : ` Opens ${NAME[pageOf(p)]}`}`); b.innerHTML = plain ? `<span class="tag"><b class="own">${name}</b><i>${line}</i>${LINK[p] ? `<button class="to">${LINK[p][0]}</button>` : ''}</span>` : `<span class="tag"><b>${NAME[pageOf(p)]}</b><i>${name}. ${line}</i></span>`; hits.append(b); const to = b.querySelector('.to'); if (to) { to.onpointerdown = e => e.stopPropagation(); to.onclick = e => { e.stopPropagation(); cb.project(LINK[p][1], to) } } }
-    const o = T[p] = { p, b, k, at, roll: roll * Math.PI / 180, mid, cast: true, x: 0, y: 0, w: 0, h: 0, hov: 0, hovT: 0, drop: 1, t: 0, o: null };
+    if (p !== 'pin') { if (plain) b.setAttribute('role', LINK[p] ? 'group' : 'img'); b.setAttribute('aria-label', `${name}. ${line}${plain ? '' : ` Opens ${NAME[pageOf(p)]}`}`); b.innerHTML = plain ? `<span class="tag"><b class="own">${name}</b><i>${line}</i>${LINK[p] ? `<button class="to">${LINK[p][0]}</button>` : ''}</span>` : `<span class="tag"><b>${NAME[pageOf(p)]}</b><i>${name}. ${line}</i></span>`; hits.append(b); const to = b.querySelector('.to'); if (to) { to.onpointerdown = e => e.stopPropagation(); to.onclick = e => { e.stopPropagation(); cb.link(LINK[p][1], b) } } if (plain) { b.tabIndex = 0; b.addEventListener('keydown', e => { if (e.target === b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); cb.link(LINK[p][1], b) } }) } }
+    const o = T[p] = { p, b, k, at, roll: roll * Math.PI / 180, mid, cast: true, x: 0, y: 0, w: 0, h: 0, hov: 0, hovT: 0, drop: 1, t: 0, o: null, snap: null, far: false, in: 0 };
     try { o.o = await (await import(`./${mod}.js`)).create({ stage, reduced: calm }); o.g = new stage.THREE.Group(); o.g.visible = false; o.g.add(o.o.root); stage.add(o.g) } catch (e) { console.error(mod, e); if (PAGE[p] || plain) { b.remove(); ALL.splice(ALL.indexOf(p), 1); return } b.classList.add('flat') } // without its model the second camera is left out: its page has another way in
     hand(o);
   }));
@@ -55,7 +55,7 @@ export async function Host(root, S, cb) {
   pola.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') { swing.hov = 1; wake() } }); pola.addEventListener('pointerleave', () => { swing.hov = 0; wake() });
   { // pulled from any point: the angle between where it was taken and where the pointer is, seen from the pin, with less and less give
     const angle = e => { const b = root.getBoundingClientRect(); return Math.atan2(e.clientX - b.left - W / 2, Math.max(30, e.clientY - b.top + desk.scrollTop - pola.offsetTop)) }; let a0 = 0, far = 0, at = [0, 0];
-    pola.addEventListener('pointerdown', e => { far = 0; if (e.button || calm) return; e.preventDefault(); a0 = angle(e); at = [e.clientX, e.clientY]; swing.hold = swing.z; pola.setPointerCapture(e.pointerId); wake() });
+    pola.addEventListener('pointerdown', e => { far = 0; if (e.button || calm) return; e.preventDefault(); melt(T.pin); a0 = angle(e); at = [e.clientX, e.clientY]; swing.hold = swing.z; pola.setPointerCapture(e.pointerId); wake() });
     pola.addEventListener('pointermove', e => { if (swing.hold == null) return; far = Math.max(far, Math.hypot(e.clientX - at[0], e.clientY - at[1])); swing.hold = -16 * Math.tanh((angle(e) - a0) * 180 / Math.PI / 24); wake() });
     const end = () => { swing.hold = null; wake() }; for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) pola.addEventListener(n, end);
     pola.addEventListener('click', () => { if (far > 6) { far = 0; return } cb.about() }); pola.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cb.about() } }); // pulled, it swings; clicked, it goes down to About
@@ -63,7 +63,9 @@ export async function Host(root, S, cb) {
 
   // ---- drawing, only while something moves ----
   const strip = () => phone ? 30 : 56;
-  const ctx = o => ({ W, H, slot: { x: o.x - W / 2, y: H / 2 - (o.y - desk.scrollTop), s: o.w / o.o.size.w, r: o.roll * S.otilt / 50 + (o.spin || 0) }, px: px * S.float / 16, py: py * S.float / 16, hover: o.hov, screen, strip: strip(), base: '', lean: swing });
+  // far: its place on the desk is not on the screen (a phone shows two or three objects at a time), so it starts from the middle of the screen instead of flying in from below it
+  let goal = null; const slot = o => o.far ? { x: 0, y: H * .03, s: Math.min(W * .62 / o.o.size.w, H * .36 / o.o.size.h), r: 0 } : { x: o.x - W / 2, y: H / 2 - (o.y - desk.scrollTop), s: o.w / o.o.size.w, r: o.roll * S.otilt / 50 + (o.spin || 0) };
+  const ctx = o => ({ W, H, slot: slot(o), goal, px: px * S.float / 16, py: py * S.float / 16, hover: o.hov, screen, strip: strip(), base: '', lean: swing });
   // the light of a flash. The room goes dark, a warm dot charges, then the burst: rays first, then white over everything, which thins out over the page
   const star = document.createElement('canvas'); star.width = star.height = 900; glare.append(star);
   { const g = star.getContext('2d'); g.translate(450, 450); g.globalCompositeOperation = 'lighter'; for (let n = 0; n < 14; n++) { const l = n % 2 ? 250 : 445, w = n % 2 ? 5 : 8; g.save(); g.rotate(n * Math.PI / 7 + .2); const q = g.createLinearGradient(0, 0, l, 0); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.35, 'rgba(255,253,246,.6)'); q.addColorStop(1, 'rgba(255,250,238,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(0, -w); g.lineTo(l, 0); g.lineTo(0, w); g.fill(); g.restore() }
@@ -77,9 +79,24 @@ export async function Host(root, S, cb) {
     const z = Math.max(W, H) * (.35 + 1.5 * f.star) / 900; st.opacity = f.star > 0 ? 1 : 0; st.transform = `translate(${X}px,${Y}px) translate(-50%,-50%) scale(${z.toFixed(3)}) rotate(${(f.star * 6).toFixed(1)}deg)`;
   };
   const show_ = (o, t, reveal) => { shine(o.o.flash?.(t, ctx(o))); reveal(o.o.reveal(t, ctx(o))) };
+  // ---- phones: an object that lies still is a picture ----
+  // A phone scrolls the page by itself, ahead of any script, so objects that are drawn again for every step of the scroll trail behind it. Once an object lies still it is drawn a last time,
+  // into a picture that is part of the page. Then nothing has to be drawn while the page scrolls. It comes alive again when it moves.
+  const laid = document.createElement('div'); laid.id = 'laid'; hits.before(laid);
+  const melt = o => { if (o?.snap) { o.snap.remove(); o.snap = null } }, alive = () => ALL.some(p => T[p].o && !T[p].snap && (T[p].drop < 1 || T[p].t > 0));
+  let fine = 2; const sharp = q => { if (phone && fine !== q) { fine = q; stage.size(W, H, Math.min(devicePixelRatio || 1, q)) } }; // half the points while a page opens, all of them at rest
+  function lay(o) {
+    sharp(2); const live = o.y - desk.scrollTop, y = live > H * .05 && live < H * .95 ? live : H / 2, c = ctx(o), air = o.p === 'pin' ? 90 : 30; c.slot.y = H / 2 - y; c.px = c.py = 0; // seen from where it is on the screen now, or from straight ahead
+    for (const p of ALL) if (T[p].g) T[p].g.visible = T[p] === o; o.o.pose(0, c); o.g.position.z = 0; stage.page.amount.value = S.oshadow / 40;
+    stage.cam.setViewOffset(W, H, 0, y - H / 2, W, H); stage.render(); stage.cam.clearViewOffset(); // the picture is taken with the object in the middle, without turning the camera
+    const m = Math.ceil(o.w * .3 + air), l = Math.max(0, Math.floor(o.x - o.w / 2 - m)), r = Math.min(W, Math.ceil(o.x + o.w / 2 + m)), h = Math.min(H, Math.ceil(o.h + m * 2)), q = canvas.width / W, e = o.snap || document.createElement('canvas');
+    e.width = Math.round((r - l) * q); e.height = Math.round(h * q); e.getContext('2d').drawImage(canvas, l * q, (H - h) / 2 * q, (r - l) * q, h * q, 0, 0, e.width, e.height);
+    if (!o.snap) { Object.assign(e.style, { left: l + 'px', top: o.y - h / 2 + 'px', width: r - l + 'px', height: h + 'px' }); laid.append(e); o.snap = e }
+  }
   function draw() {
+    if (canvas.dataset.on) { const v = !phone || alive() ? 'visible' : 'hidden'; canvas.style.visibility = v; if (v === 'hidden') return }
     for (const p of ALL) {
-      const o = T[p]; if (!o.o) continue; const v = o.drop < 1 || o.t > 0; o.g.visible = v && !(o.t >= 1 && FLAT.includes(p)); if (!v) continue;
+      const o = T[p]; if (!o.o) continue; if (o.snap) { o.g.visible = false; continue } const v = o.drop < 1 || o.t > 0; o.g.visible = v && !(o.t >= 1 && FLAT.includes(p)); if (!v) continue;
       o.o.pose(o.t, ctx(o)); o.g.position.z = o.t > 0 ? 0 : o.drop * stage.cam.position.z * 1.05 + (o.lift || 0); // away = past the camera, so it falls onto the page from above
       // an object still up in the air would throw its shadow on the ones that have landed (this shadow type also draws objects that only receive, so both go off)
       const cast = o.t > 0 || o.drop < (busy ? .04 : .07); if (cast !== o.cast) { o.cast = cast; o.g.traverse(m => { if (m.isMesh) { m.userData.cast ??= [m.castShadow, m.receiveShadow]; [m.castShadow, m.receiveShadow] = cast ? m.userData.cast : [false, false] } }) }
@@ -94,9 +111,11 @@ export async function Host(root, S, cb) {
     for (const a of anims) { a.t += dt; go = true; if (a.t < 0) continue; const q = Math.min(1, a.t / a.ms); a.o[a.k] = mix(a.a, a.to, a.e(q)); a.fn?.(a.o[a.k]); if (q >= 1) { anims.delete(a); a.done(true) } }
     const f = 1 - Math.exp(-dt / 90); if (Math.abs(tx - px) + Math.abs(ty - py) > .002) { px += (tx - px) * f; py += (ty - py) * f; go = true }
     for (const p of ALL) { const o = T[p]; if (Math.abs(o.hovT - o.hov) > .003) { o.hov += (o.hovT - o.hov) * (1 - Math.exp(-dt / 110)); go = true } else o.hov = o.hovT }
-    if (!calm && hang(dt)) go = true;
+    const swings = !calm && hang(dt), quiet = !anims.size; if (swings) go = true;
     const l = busy && T[busy]; if (l && l.t >= 1 && l.o?.frame && l.o.frame(dt / 1000, ctx(l))) go = true;
-    if (go || dirty) { dirty = false; draw() } if (go) wake(); ticking = false;
+    if (go || dirty) { dirty = false; draw() }
+    if (phone && quiet && !busy && canvas.dataset.on && desk.classList.contains('on')) { const o = ALL.map(p => T[p]).find(o => o.o && !o.snap && !o.t && !o.drop && !(o.p === 'pin' && (swings || !swing.on))); if (o) { lay(o); draw(); go = true } }
+    if (go) wake(); ticking = false;
   }
 
   // ---- the landing page ----
@@ -113,7 +132,8 @@ export async function Host(root, S, cb) {
   };
   let held = false, order = null; // the order on a phone, once shuffled
   function layout() {
-    phone = W < 700; D = Math.max(H, 660); const u = clamp(Math.min(W / 1440, D / 860), .6, 1.3), pw = S.pola * (phone ? .92 : u), po = pola, who = $('.who'), box = $('#desk');
+    ALL.forEach(p => { if (T[p]?.snap) { melt(T[p]); if (busy && p !== busy) T[p].drop = 1 } }); phone = W < 700; // while a page is open its neighbours stay away, they land again on the way back
+    D = Math.max(H, 660); const u = clamp(Math.min(W / 1440, D / 860), .6, 1.3), pw = S.pola * (phone ? .92 : u), po = pola, who = $('.who'), box = $('#desk');
     po.style.width = pw + 'px'; po.style.height = pw * 1.22 + 'px'; po.style.left = W / 2 - pw / 2 + 'px'; po.style.top = (phone ? 84 : 88 * Math.max(.92, u)) + 'px'; po.style.transform = `perspective(900px) rotateZ(${S.tilt + swing.z}deg)`;
     const top = po.offsetTop + pw * 1.22 + (phone ? 34 : 34 * u), tw = phone ? W - 40 : Math.min(470, W * .36); who.style.width = tw + 'px'; who.style.left = W / 2 - tw / 2 + 'px'; who.style.top = top + 'px'; const below = top + who.offsetHeight;
     if (T.pin) { const o = T.pin; o.w = pw * .108; o.x = W / 2; o.y = po.offsetTop + pw * 1.22 * PIN } tell(null);
@@ -149,7 +169,7 @@ export async function Host(root, S, cb) {
     return best;
   }
   function shuffle() {
-    if (busy) return; still(); const lie = ALL.filter(p => p !== 'pin').map(p => T[p]), from = new Map(lie.map(o => [o, [o.x, o.y, o.lift || 0]])); lie.forEach(o => { o.drop = 0 }); tell(null);
+    if (busy) return; still(); ALL.forEach(p => melt(T[p])); const lie = ALL.filter(p => p !== 'pin').map(p => T[p]), from = new Map(lie.map(o => [o, [o.x, o.y, o.lift || 0]])); lie.forEach(o => { o.drop = 0 }); tell(null);
     if (phone) { const a = lie.map(o => o.p), was = (order || a).join(); do { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } } while (a.join() === was); order = a }
     else { cb.mark(); for (const [o, [x, y]] of places()) S.put[o.p] = [+(x / W).toFixed(4), +(y / D).toFixed(4)]; cb.save() }
     layout(); if (calm) return; hits.classList.add('mixing'); let left = lie.length;
@@ -164,7 +184,7 @@ export async function Host(root, S, cb) {
   function tell(o, soon) {
     clearTimeout(leave); if (!o && soon) { leave = setTimeout(() => over || tell(null), 240); return }
     if (!o || phone || S.tags !== 'hover' || busy) { note.classList.remove('on'); note.inert = true; over = false; return }
-    const [, name, line] = THINGS[o.p], to = LINK[o.p]; note.innerHTML = `<b></b><span></span>${to ? '<br><button class="to"></button>' : ''}`; note.children[0].textContent = name; note.children[1].textContent = line; if (to) { const b = note.lastChild; b.textContent = to[0]; b.onclick = () => cb.project(to[1], o.b) } note.classList.toggle('has', !!to); note.inert = !to;
+    const [, name, line] = THINGS[o.p], to = LINK[o.p]; note.innerHTML = `<b></b><span></span>${to ? '<br><button class="to"></button>' : ''}`; note.children[0].textContent = name; note.children[1].textContent = line; if (to) { const b = note.lastChild; b.textContent = to[0]; b.onclick = () => cb.link(to[1], o.b) } note.classList.toggle('has', !!to); note.inert = !to;
     const up = desk.scrollTop, y0 = o.y - up, tag = q => ORDER.includes(q.p) ? 32 : 0, who = $('.who'), full = [[pola.offsetLeft - 8, pola.offsetTop - up, pola.offsetLeft + pola.offsetWidth + 8, pola.offsetTop + pola.offsetHeight - up + 8, 1], [who.offsetLeft + 20, who.offsetTop - up, who.offsetLeft + who.offsetWidth - 20, who.offsetTop + who.offsetHeight - up, 1]];
     for (const p of ALL) { const q = T[p]; if (p !== 'pin') { const x = q.x, y = q.y - up; if (q !== o) full.push([x - q.w * .48, y - q.h * .48, x + q.w * .48, y + q.h * .48, 1]); if (tag(q)) full.push([x - 48, y + q.h / 2 + 8, x + 48, y + q.h / 2 + 34, q === o ? 2 : 1]) } }
     let best = null, least = 1e9;
@@ -186,24 +206,25 @@ export async function Host(root, S, cb) {
     b.addEventListener('pointerdown', e => { far = 0; if (phone || e.button) return; s = [e.clientX - o.x, e.clientY - o.y, e.clientX, e.clientY]; b.setPointerCapture(e.pointerId) });
     b.addEventListener('pointermove', e => { if (!s) return; const d = Math.hypot(e.clientX - s[2], e.clientY - s[3]); if (far <= 6 && d > 6) cb.mark(); far = Math.max(far, d); if (far > 6) { S.put[o.p] = [+((e.clientX - s[0]) / W).toFixed(4), +((e.clientY - s[1]) / D).toFixed(4)]; held = true; layout() } });
     const end = () => { if (s && far > 6) { held = false; layout(); cb.save(); if (b.matches(':hover')) tell(o) } s = null }; b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
-    b.addEventListener('click', () => { if (far > 6) { far = 0; return } if (!PLAIN.includes(o.p)) cb.open(pageOf(o.p), o.p) });
+    b.addEventListener('click', () => { if (far > 6) { far = 0; return } PLAIN.includes(o.p) ? cb.link(LINK[o.p][1], b) : cb.open(pageOf(o.p), o.p) });
   }
   root.addEventListener('pointermove', e => { if (e.pointerType === 'touch' || calm || phone) return; const b = root.getBoundingClientRect(); tx = clamp((e.clientX - b.left) / W * 2 - 1, -1, 1); ty = clamp(-((e.clientY - b.top) / H * 2 - 1), -1, 1); if (canvas.dataset.on) wake() });
-  desk.addEventListener('scroll', () => { tell(null); wake() }, { passive: true });
+  let rolled = 0; desk.addEventListener('scroll', () => { rolled = performance.now(); if (phone) { if (alive()) wake(); return } tell(null); wake() }, { passive: true });
 
   // how much of the landing text shows, 0 to 1
-  const text = v => { if (v === seen) return; seen = v; $('#desk').style.opacity = v; $('.more').style.opacity = v; pola.style.translate = `0 ${(1 - v) * -40}px`; const on = v > .5; desk.inert = !on; desk.classList.toggle('on', v > 0) };
+  const text = v => { if (v === seen) return; seen = v; $('#desk').style.opacity = v; $('.more').style.opacity = v; pola.style.translate = `0 ${(1 - v) * -40}px`; if (T.pin?.snap) T.pin.snap.style.translate = pola.style.translate; const on = v > .5; desk.inert = !on; desk.classList.toggle('on', v > 0) };
   const show = on => { canvas.dataset.on = on ? '1' : ''; canvas.style.visibility = on ? 'visible' : 'hidden' };
   const still = () => { for (const a of [...anims]) if (a.k === 'drop') { anims.delete(a); a.done(false) } }; // objects still on their way down stop where they are
-  const away = (skip, ms) => ALL.filter(p => p !== skip).forEach((p, n) => T[p].drop < 1 && anim(T[p], 'drop', 1, ms, ease.in, n * 40));
+  const away = (skip, ms) => ALL.filter(p => p !== skip && !T[p].snap).forEach((p, n) => T[p].drop < 1 && anim(T[p], 'drop', 1, ms, ease.in, n * 40));
   // the ticket shows the time in Paris: a new print every second while the landing page is up
-  const beat = () => { if (canvas.dataset.on && !busy && !document.hidden && T.ticket?.drop < 1 && T.ticket.o?.tick()) wake(); setTimeout(beat, 1010 - Date.now() % 1000) }; beat();
-  const land = (skip, ms, wait = 0) => ALL.filter(p => p !== skip).forEach((p, n) => { T[p].t = 0; if (p !== 'pin') anim(T[p], 'drop', 0, ms, ease.out, wait + n * 90) });
+  const beat = () => { const o = T.ticket; if (o?.snap) { const y = o.y - desk.scrollTop; if (canvas.dataset.on && !busy && !document.hidden && !anims.size && y > -o.h && y < H + o.h && performance.now() - rolled > 400 && o.o.tick()) { lay(o); draw() } } else if (canvas.dataset.on && !busy && !document.hidden && o?.drop < 1 && o.o?.tick()) wake(); setTimeout(beat, 1010 - Date.now() % 1000) }; beat();
+  const land = (skip, ms, wait = 0) => ALL.filter(p => p !== skip && !T[p].snap).forEach((p, n) => { T[p].t = 0; if (p !== 'pin') anim(T[p], 'drop', 0, ms, ease.out, wait + n * 90) });
   // the pin comes last: it goes in with a tap, and the photo swings from it
-  const stick = wait => T.pin?.o && anim(T.pin, 'drop', 0, 340 / S.tspeed, ease.in, wait).then(ok => { if (ok) { swing.vz = 62; anim(swing, 'on', 1, 700, ease.out); wake() } });
-  const clear = p => ALL.forEach(q => { if (q !== p) { const o = T[q]; for (const a of [...anims]) if (a.o === o && a.k === 't') { anims.delete(a); a.done(false) } if (o.t > 0) { o.t = 0; o.drop = 1 } } });
+  const stick = wait => T.pin?.snap ? void (swing.on = 1) : T.pin?.o && anim(T.pin, 'drop', 0, 340 / S.tspeed, ease.in, wait).then(ok => { if (ok) { swing.vz = 62; anim(swing, 'on', 1, 700, ease.out); wake() } });
+  const clear = p => ALL.forEach(q => { if (q !== p) { const o = T[q]; for (const a of [...anims]) if (a.o === o && a.k === 't') { anims.delete(a); a.done(false) } o.far = false; if (o.t > 0) { o.t = 0; o.drop = 1 } } });
+  const up = () => ALL.forEach(q => { if (!T[q].snap) T[q].drop = 1 }), seenNow = o => { const y = o.y - desk.scrollTop; return !phone || (y > 60 && y < H - 40) };
 
-  const size = (w, h) => { W = w; H = h; stage.size(w, h, Math.min(devicePixelRatio || 1, w < 700 ? 2 : S.sharp || 2)); layout() };
+  const size = (w, h) => { W = w; H = h; fine = 2; stage.size(w, h, Math.min(devicePixelRatio || 1, w < 700 ? 2 : S.sharp || 2)); layout() };
   // the parts of every movement are drawn once behind the intro, so neither the landing nor the first click waits for the graphics card
   if (!calm) {
     size(root.clientWidth || innerWidth, root.clientHeight || innerHeight);
@@ -213,28 +234,37 @@ export async function Host(root, S, cb) {
   }
 
   return {
+    goal(g) { goal = g && { x: g.x - W / 2, y: H / 2 - g.y, w: g.w, h: g.h } },
+    /** Puts an object back on the desk at once. */
+    back(p) { const o = T[p]; for (const a of [...anims]) if (a.o === o && a.k === 't') { anims.delete(a); a.done(false) } canvas.style.opacity = ''; shine(null); clear(p); still(); o.t = 0; o.drop = 0; busy = null; show(true); text(1); land(p, 800 / S.tspeed); stick(300 / S.tspeed); wake() },
     PIN, T, stage, shuffle, layout, wake, text, strip, size,
     paint(c) { screen?.dispose(); screen = new stage.THREE.CanvasTexture(c); screen.colorSpace = stage.THREE.SRGBColorSpace; screen.generateMipmaps = true; screen.minFilter = stage.THREE.LinearMipmapLinearFilter; screen.anisotropy = 8; wake() }, get busy() { return busy },
     /** Objects fall onto the page. now = no movement. */
-    enter(now, pin = 0) { busy = null; clear(); show(true); text(1); for (const p of ALL) T[p].t = 0; if (now || calm) { ALL.forEach(p => T[p].drop = 0); swing.on = 1; return wake() } ALL.forEach(p => T[p].drop = 1); land(null, 950 / S.tspeed); stick(pin) },
-    gone() { busy = null; shine(null); anims.clear(); ALL.forEach(p => { T[p].t = 0; T[p].drop = 1 }); text(0); show(false); swing.on = 0 },
+    enter(now, pin = 0) { busy = null; clear(); show(true); text(1); for (const p of ALL) T[p].t = 0; if (now || calm) { ALL.forEach(p => T[p].drop = 0); swing.on = 1; return wake() } ALL.forEach(p => melt(T[p])); ALL.forEach(p => T[p].drop = 1); land(null, 950 / S.tspeed); stick(pin) },
+    gone() { busy = null; shine(null); anims.clear(); ALL.forEach(p => { melt(T[p]); T[p].t = 0; T[p].drop = 1 }); text(0); show(false); swing.on = 0 },
     /** Plays an object's movement into its page. reveal gets {l, r} in px, or null. Resolves true when it ran to the end. */
     async open(p, reveal, { from = 'home' } = {}) {
-      if (!ORDER.includes(p) || !T[p]) p = pageOf(p); const o = T[p], was = busy; still(); clear(p); shine(null); busy = p; tell(null); show(true); o.b.blur(); o.hovT = 0; if (!o.o) { text(0); away(null, 200); reveal({ l: 0, r: 0 }); return true }
-      if (calm) { ALL.forEach(q => T[q].drop = 1); o.t = 1; text(0); reveal({ l: 0, r: 0 }); wake(); return true }
-      const home = from === 'home' && !was; if (home) away(p, 420 / S.tspeed); else { ALL.forEach(q => T[q].drop = 1); if (o.t === 0) o.t = o.mid; text(0); canvas.animate([{ opacity: 0 }, { opacity: 1 }], 160) }
-      o.drop = 0; const done = await anim(o, 't', 1, o.o.ms / S.tspeed * (1 - o.t), ease.lin, 0, t => { if (home) text(1 - seg(t, 0, .16)); show_(o, t, reveal) });
+      if (!MOVES.includes(p) || !T[p]) p = pageOf(p); const o = T[p], was = busy; still(); clear(p); shine(null); busy = p; tell(null); show(true); o.b.blur(); o.hovT = 0; if (!o.o) { text(0); away(null, 200); reveal({ l: 0, r: 0 }); return true }
+      if (calm) { up(); melt(o); o.t = 1; text(0); reveal({ l: 0, r: 0 }); wake(); return true }
+      const home = from === 'home' && !was, near = home && seenNow(o); o.far = phone && !near; sharp(1.5);
+      if (home) away(p, 420 / S.tspeed); else { up(); text(0) } if (o.t === 0 && !near) o.t = o.mid || (phone ? .12 : 0); melt(o); if (!near) canvas.animate([{ opacity: 0 }, { opacity: 1 }], 160);
+      const t0 = o.t; o.drop = 0; draw(); const done = await anim(o, 't', 1, o.o.ms / S.tspeed * (1 - o.t), ease.lin, 0, t => { if (home) text(1 - seg(t, t0, t0 + .16)); show_(o, t, reveal) });
+      if (done && phone && busy === p && !FLAT.includes(p)) { sharp(2); draw() }
       if (done && FLAT.includes(p) && busy === p) show(false); return done;
     },
     /** The same movement backwards, to the landing page. */
     async close(p, reveal) {
       const o = T[p]; still(); clear(p); show(true); if (!o.o || calm) { o.t = 0; reveal(null); this.enter(true); return true }
-      if (o.t === 0) o.t = 1; o.drop = 0; o.o.rewind?.(); busy = p; let back = false;
+      if (o.t === 0) o.t = 1; o.drop = 0; o.o.rewind?.(); busy = p; let back = false; melt(o); o.far = !seenNow(o); sharp(1.5); draw();
+      if (o.far) { // its place is further down the page: it closes in the middle of the screen, then the page comes back
+        const end = o.mid || .12, ok = await anim(o, 't', end, o.o.ms / S.tspeed * Math.max(0, o.t - end) * .85, ease.lin, 0, t => { show_(o, t, reveal); canvas.style.opacity = seg(t, end, end + .1) }); if (!ok) { canvas.style.opacity = ''; return ok }
+        reveal(null); shine(null); o.far = false; o.t = 0; busy = null; land(p, 800 / S.tspeed); stick(300 / S.tspeed); draw(); canvas.style.opacity = ''; await anim(o, 'in', 1, 240, ease.lin, 0, t => text(t)); o.in = 0; return true;
+      }
       const done = await anim(o, 't', 0, o.o.ms / S.tspeed * o.t * .85, ease.lin, 0, t => { show_(o, t, reveal); if (t < .5 && !back) { back = true; land(p, 800 / S.tspeed); swing.on = 0; stick(420 / S.tspeed) } text(1 - seg(t, .05, .4)) });
       if (done) { busy = null; text(1) } return done;
     },
     /** Leaves an open object behind without going home (page to page). */
-    leave(p) { const o = T[p]; shine(null); if (!o?.o) return; canvas.animate([{ opacity: 1 }, { opacity: 0 }], 180); setTimeout(() => { if (busy !== p) { o.t = 0; o.drop = 1; wake() } }, 170); if (busy === p) busy = null },
+    leave(p) { const o = T[p]; shine(null); if (!o?.o) return; canvas.animate([{ opacity: 1 }, { opacity: 0 }], 180); setTimeout(() => { if (busy !== p) { o.t = 0; o.far = false; o.drop = 1; wake() } }, 170); if (busy === p) busy = null },
     label(p) { return THINGS[p] }
   };
 }

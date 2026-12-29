@@ -14,7 +14,7 @@ window.Search = function (box, { on, isPhone, calm }) {
 
   async function find() {
     const q = input.value, c = picked ? hex(hsv) : null; clr.hidden = !q; $('.ask').hidden = !!q; chip.hidden = !c; if (c) chip.firstChild.style.background = c;
-    let s = null; if (q.trim() || c) { let P; try { P = await load() } catch { return } if (q !== input.value || (picked ? hex(hsv) : null) !== c) return; s = P.combine(P.textScores(P.photos, q), c ? P.colourScores(P.photos, c) : null) }
+    let s = null; if (q.trim() || c) { let P; try { P = await load() } catch { return } if (q !== input.value || (picked ? hex(hsv) : null) !== c) return; s = P.combine(P.textScores(P.photos, q), c ? P.colourScores(P.photos, c) : null); if (s) for (const i of P.off) s[i] = 0; const roll = q.trim().toLowerCase(); if (s && P.photos.some(p => p.film?.toLowerCase() === roll)) P.photos.forEach((p, i) => { if (p.film.toLowerCase() !== roll) s[i] = 0 }) } // the full name of a film shows that film only
     const n = s ? s.reduce((a, v) => a + (v >= PHOTO_SEARCH.SHOWN ? 1 : 0), 0) : null; num.textContent = n ?? ''; none.hidden = n !== 0; if (n === 0) none.textContent = q.trim() ? `No photos for "${q.trim()}"${c ? ' in this colour' : ''}` : 'No photos in this colour';
     on.scores(n === 0 ? s.map(() => 0) : s, n); on.size(); clearTimeout(said); said = setTimeout(() => { $('.sr').textContent = n == null ? '' : n ? `${n} ${n === 1 ? 'photo' : 'photos'}` : none.textContent }, 500);
   }
@@ -41,6 +41,7 @@ window.Search = function (box, { on, isPhone, calm }) {
   const hint = () => { $('.ask').innerHTML = `<span>Try "${EXAMPLES[ex]}"</span>` }; hint(); paint();
   return {
     open() { clearInterval(tick); if (!calm) tick = setInterval(() => { if (document.activeElement !== input && !input.value) { ex = (ex + 1) % EXAMPLES.length; hint() } }, 3600) },
+    set(q) { input.value = q; picked = false; find() },
     close() { clearInterval(tick); wheel(false); if (input.value || picked) { input.value = ''; picked = false; find() } }, shut: () => wheel(false), focus: () => input.focus(), refresh: find
   };
 };

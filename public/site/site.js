@@ -11,8 +11,10 @@ window.Site = function (root, S, on) {
   const auto = () => live && !phone && !calm && !touch.matches && !document.hidden;
   const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const clean = t => String(t).replace(/\s*\u2014\s*/g, ', ');
-  const byId = id => PROJECTS.find(p => p.id === id);
   const cover = p => p.fm || p.media[0];
+  // The travel films are one box, on the Video page and in the list of films. It plays one clip of every trip, Colombia first, and opens a page with all of them.
+  const TRIP = (() => { const a = TRAVEL.ids.map(id => PROJECTS.find(p => p.id === id)).filter(Boolean), lead = a.find(p => p.id === 'colombia') || a[0]; if (!lead) return null; return { id: 'travel', title: 'Travel', page: 'video', year: TRAVEL.year, sticker: TRAVEL.sticker, sk: TRAVEL.sk, media: [{ ...cover(lead), list: [lead, ...a.filter(p => p !== lead)].map(p => (p.fm || p.media.find(m => m.s))?.s).filter(Boolean) }] } })();
+  const byId = id => id === 'travel' ? TRIP : PROJECTS.find(p => p.id === id), viewOf = id => id === 'travel' ? { type: 'travel' } : { type: 'project', id };
 
   // ---- small helpers ----
   const bez = (a, b, c, d) => { // cubic-bezier as a function
@@ -24,7 +26,7 @@ window.Site = function (root, S, on) {
       return f(t, b, d);
     };
   };
-  const natural = bez(.8, 0, .2, 1), smooth = bez(.5, 0, 0, 1), slowdown = bez(0, 0, 0, 1), lin = x => x;
+  const natural = bez(.8, 0, .2, 1), smooth = bez(.5, 0, 0, 1), slowdown = bez(0, 0, 0, 1), wide = bez(.3, 0, .1, 1), lin = x => x;
   const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
   const shuffle = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
@@ -51,7 +53,7 @@ window.Site = function (root, S, on) {
   const works = $('#works'), field = $('#field');
   // The Video page holds the eight picked films, in order, plus anything the panel sends there. Havas films never join it.
   const list = p => p !== 'video' ? PROJECTS.filter(x => !S.off[x.id] && (S.at[x.id] || x.page) === p)
-    : PROJECTS.filter(x => !S.off[x.id] && !x.id.startsWith('havas-') && (x.feat ? (S.at[x.id] || 'video') === 'video' : S.at[x.id] === 'video')).sort((a, b) => (a.feat || 99) - (b.feat || 99));
+    : (a => { if (TRIP) a.splice(1, 0, TRIP); return a })(PROJECTS.filter(x => !S.off[x.id] && !x.id.startsWith('havas-') && !TRAVEL.ids.includes(x.id) && (x.feat ? (S.at[x.id] || 'video') === 'video' : S.at[x.id] === 'video')).sort((a, b) => (a.feat || 99) - (b.feat || 99)));
   function build(p) {
     items.forEach(drop); field.textContent = ''; hovered = null; title(null); works.classList.remove('hov'); works.scrollTop = 0;
     const per = p === 'video' ? 1 : S.pics, media = [];
@@ -77,7 +79,7 @@ window.Site = function (root, S, on) {
   let runs = null; const shown = new Set(), clip = new Map();
   function reel() {
     const r = $('#reel'); runs?.disconnect(); shown.clear(); clip.clear(); r.innerHTML = allHTML();
-    for (const b of r.querySelectorAll('.card')) b.onclick = () => { opener = b; enter({ type: 'project', id: b.dataset.id, from: 'all' }) };
+    for (const b of r.querySelectorAll('.card')) b.onclick = () => { opener = b; enter({ ...viewOf(b.dataset.id), from: 'all' }) };
     runs = new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? shown.add(e.target) : shown.delete(e.target); reelPlay() }, { root: works, threshold: .35 });
     r.querySelectorAll('.card').forEach(b => runs.observe(b));
   }
@@ -101,7 +103,7 @@ window.Site = function (root, S, on) {
   let low = false; works.addEventListener('scroll', () => { if (hovered) hover(null); const l = page === 'video' && works.scrollTop > field.offsetHeight * .8; if (l !== low) { low = l; works.classList.toggle('low', l); films() } }, { passive: true });
   // The Video page is composed by hand on a 1360 x 712 sheet: [left, top, width] for each film, largest first.
   const EDGE = () => phone ? 0 : 44;
-  const SLOTS = [[370, 150, 540], [990, 20, 340], [0, 24, 355], [40, 290, 255], [985, 300, 300], [575, 0, 215], [175, 530, 285], [720, 520, 235]], STICK = [1160, 556, 170, 96];
+  const SLOTS = [[370, 150, 540], [975, 24, 385], [0, 24, 340], [40, 290, 255], [985, 318, 300], [575, 0, 215], [230, 520, 290]], STICK = [1160, 556, 170, 96];
   function compose() {
     const top = 76, bot = 76, px = 40, Aw = W - px * 2 - EDGE(), Ah = H - top - bot, sx = Aw / 1360, sy = Ah / 712, u = Math.min(sx, sy, 1.35), r = rng(S.seed * 131);
     const slots = S.seed === 4 ? SLOTS : [SLOTS[0], ...shuffle(SLOTS.slice(1), r)], jit = (S.mess - 70) / 100 * 70;
@@ -202,6 +204,7 @@ window.Site = function (root, S, on) {
   }
   // every clip on the page runs, muted and looped, for as long as the page is in view. They wait for the objects to land: eight clips starting at once halve the frame rate
   function film(i) {
+    if (!i.v && i.m.list?.length > 1) { const r = roll(i.e.querySelector('img'), i.m.list); i.v = { play: async () => r.play(), pause: r.pause, remove: r.end, load() { }, removeAttribute() { } } }
     if (!i.v) { i.v = el('video'); i.v.muted = i.v.loop = i.v.playsInline = true; i.v.preload = 'auto'; i.v.src = i.m.s; i.v.onplaying = () => i.v.classList.add('on'); i.e.querySelector('.pic').append(i.v) }
     i.v.play().catch(() => { });
   }
@@ -247,7 +250,7 @@ window.Site = function (root, S, on) {
   const chrome = off => ['#nav', '#mail', '#dock'].forEach(q => $(q).classList.toggle('off', off));
 
   async function scatter(sp, k) {
-    slit(null); const st = Math.min(S.stagger, 900 / Math.max(1, items.length)); tween(500 / sp, lin, t => see([bl, br], 1 - t));
+    slit(null); const st = Math.min(S.stagger, 900 / Math.max(1, items.length));
     items.forEach(i => i.a = [i.x, i.y, i.s]);
     await Promise.all(shuffle(items, rng(5)).map((i, a) => tween((i.out ? 700 : 1150) / sp, i.out ? lin : smooth, t => {
       if (i.out) { i.x = i.hx; i.y = i.hy; i.o = t } else { i.x = mix(i.a[0], i.hx, t); i.y = mix(i.a[1], i.hy, t); i.s = mix(i.a[2], 1, t) }
@@ -257,8 +260,8 @@ window.Site = function (root, S, on) {
 
   // ---- the opening ----
   // Timing and easing follow the opening of remygodet.fr. The name and its brackets rise 20px in .5s (slowdown), wait, and open to both sides in .8s (natural).
-  // The pictures then cut on one by one between the brackets, always the same time apart, each further to the right and on top of the last, as if somebody put them down by hand.
-  // One cut takes away the name, the brackets and all pictures but the last: the portrait, which moves to its place and becomes the polaroid.
+  // While they open, the pictures come on one by one between them, always the same time apart, each with a short fade, further to the right and on top of the last, as if somebody put them down by hand.
+  // One fade takes away the name, the brackets and all pictures but the last: the portrait, which moves to its place and becomes the polaroid.
   async function play() {
     const k = ++token; tweens.clear(); closeProject(true); rest = false; S.arrange = false; flick.textContent = pile.textContent = ''; intro.classList.remove('live'); see([L, R, bl, br, flick, pile], 0);
     leavePage(page); page = 'home'; tabs(); on.page(page); const home = $('#home'), po = $('.pola'); home.scrollTop = 0; words(); host?.gone(); home.classList.add('wait');
@@ -278,14 +281,14 @@ window.Site = function (root, S, on) {
     // put down by hand: the steps are uneven, and no two neighbours lie at the same height
     const mess = S.imess / 100, high = Math.min(side * .62, H * .17) * mess; let last = 0; row.forEach((r, n) => { r.x = n * step + (n && n < N - 1 ? (rnd() - .5) * step * 1.5 * mess : 0); let y; do y = rnd() * 2 - 1; while (Math.abs(y - last) < .4); last = y; r.y = y * high * (n === N - 1 ? .3 : 1) });
     const l = Math.min(...row.map(r => r.x - r.w / 2)), r_ = Math.max(...row.map(r => r.x + r.w / 2)); row.forEach(r => r.x += W / 2 - (l + r_) / 2); const far = Math.min((r_ - l) / 2 + z * .3, W / 2 - edge - 12);
-    await tween(sec(.8), natural, t => brackets(mix(near, far, t))); if (k !== token) return;
     const me = row[N - 1]; pile.style.opacity = 1;
     row.forEach(r => { r.i.alt = ''; r.e = r === me ? flick : r.i; (r === me ? flick : pile).append(r.i); r.e.style.cssText = `width:${r.w}px;height:${r.h}px;opacity:0`; r.at = (y, o = 1) => { r.e.style.opacity = o; place(r.e, r.x - r.w / 2, H / 2 - r.h / 2 + r.y + y) } });
-    // hard cuts, always the same time apart
-    const gap = S.igap / 1000; await tween(Math.max(1, sec(gap * (N - 1))), lin, t => row.forEach((r, n) => r.at(0, t * (N - 1) >= n - 1e-6 ? 1 : 0))); if (k !== token) return;
-    await Promise.all([hostReady, pause(sec(.55))]); if (k !== token) return; host.layout();
-    // one cut takes everything away except the portrait
-    see(all, 0); row.forEach(r => r !== me && r.at(0, 0));
+    // the brackets start to open, and the first picture follows as soon as there is room for it
+    const gap = S.igap / 1000, soft = .2, runs = gap * (N - 1) + soft; tween(sec(.62), wide, t => brackets(mix(near, far, t)));
+    await tween(sec(runs), lin, t => row.forEach((r, n) => r.at(0, clamp((t * runs - n * gap) / soft, 0, 1))), sec(.2)); if (k !== token) return;
+    await Promise.all([hostReady, pause(sec(.32))]); if (k !== token) return; host.layout();
+    // everything but the portrait fades while it sets off
+    tween(sec(.26), lin, t => { see(all, 1 - t); row.forEach(r => r !== me && r.at(0, 1 - t)) });
     // the portrait lands as the polaroid, while the menu comes in and the objects fall onto the page
     const wait = 0, pw = po.offsetWidth, ph = po.offsetHeight, q = { x: po.offsetLeft + pw * .07, y: po.offsetTop + ph * .06, w: pw * .86, h: ph * .76 };
     const tilt = S.tilt * Math.PI / 180, ox = po.offsetLeft + pw / 2, oy = po.offsetTop + ph * host.PIN, dx = q.x + q.w / 2 - ox, dy = q.y + q.h / 2 - oy, ex = ox + dx * Math.cos(tilt) - dy * Math.sin(tilt), ey = oy + dx * Math.sin(tilt) + dy * Math.cos(tilt);
@@ -302,7 +305,7 @@ window.Site = function (root, S, on) {
   // ---- addresses ----
   // On the real site (S.paths) every page, About and every project has its own address, so a link opens the right place and the browser's Back button works everywhere. In the lab only the pages leave a #name.
   const PATHS = { home: '/', video: '/video', photo: '/photography', art: '/art-direction', dev: '/development' };
-  const same = (a, b) => !!a && !!b && a.type === b.type && a.id === b.id, addr = s => s.v ? '/work/' + (s.v.type === 'agency' ? 'havas-play' : s.v.id) : s.a ? '/about' : PATHS[s.p];
+  const same = (a, b) => !!a && !!b && a.type === b.type && a.id === b.id, addr = s => s.v ? '/work/' + (s.v.type === 'agency' ? 'havas-play' : s.v.type === 'travel' ? 'travel' : s.v.id) : s.a ? '/about' : PATHS[s.p];
   const named = () => { const t = S.titles?.[location.pathname.replace(/(.)\/$/, '$1')]; if (t) document.title = t };
   function note(s, swap) { // s: {p: page, v: project or agency, a: About}. swap keeps the same step in the history
     if (!S.paths) { if (!s.v && !s.a && !swap) try { history.pushState(s, '', s.p === 'home' ? '#' : '#' + s.p) } catch { } return }
@@ -310,7 +313,7 @@ window.Site = function (root, S, on) {
   }
   function read() { // what an address stands for
     const u = location.pathname.replace(/(.)\/$/, '$1'), id = u.startsWith('/work/') && u.slice(6); if (u === '/about') return { p: 'home', a: 1 };
-    if (id === 'havas-play') return { p: 'home', v: { type: 'agency' } }; if (id && byId(id)) return { p: 'home', v: { type: 'project', id } };
+    if (id === 'havas-play') return { p: 'home', v: { type: 'agency' } }; if (id && byId(id)) return { p: 'home', v: viewOf(id) };
     return { p: Object.keys(PATHS).find(k => PATHS[k] === u) || 'home' };
   }
   function moved(s) { // the browser's Back and Forward
@@ -328,8 +331,8 @@ window.Site = function (root, S, on) {
 
   // ---- moving between pages ----
   // Every page but the landing one is opened by an object (scene/host.js). The object says how much of the page may be seen.
-  let host = null; const hostReady = new Promise(ok => { const start = () => window.Host(root, S, { mark: on.mark, save: on.save, open: (p, by) => p === 'squeegee' ? pull() : go(p, false, by), about: () => toAbout(), project: (id, b) => { opener = b; project(byId(id)) } }).then(h => { host = h; host.size(W, H); wireBook(); ok() }); window.Host ? start() : addEventListener('host', start, { once: true }) });
-  let via = 'photo'; const thing = p => p === 'photo' ? via : p; // Photography opens with the Olympus or with the Sony. Back plays the one that opened it
+  let host = null; const hostReady = new Promise(ok => { const start = () => window.Host(root, S, { mark: on.mark, save: on.save, open: (p, by) => p === 'squeegee' ? pull() : go(p, false, by), about: () => toAbout(), link: (id, b) => { opener = b; if (id.startsWith('film:')) go('photo', false, 'photo', id.slice(5)); else if (id === WEAR.ticket) pull('ticket'); else project(byId(id)) } }).then(h => { host = h; host.size(W, H); wireBook(); ok() }); window.Host ? start() : addEventListener('host', start, { once: true }) });
+  let homeY = 0, via = 'photo'; const thing = p => p === 'photo' ? via : p; // Photography opens with the Olympus or with the Sony. Back plays the one that opened it
   // the search (search.js): on the map the photos that match grow and the rest shrink, on a phone only the ones that match are shown
   let scores = null; const cell = (src, ar, alt = '') => `<img src="${src}" alt="${esc(alt)}" loading="lazy" style="aspect-ratio:${ar}">`;
   const tellMap = () => $('#photo iframe')?.contentWindow.postMessage({ scores }, '*');
@@ -340,11 +343,11 @@ window.Site = function (root, S, on) {
   }
   const find = window.Search($('#find'), { isPhone: () => phone, calm, on: { size: () => bend(), scores(s) { scores = s && Array.from(s); phone ? cols() : tellMap() } } });
   const photoOff = () => { const f = $('#photo'); f.classList.remove('on'); f.style.display = 'none'; find.close() }; // display none also stops the map drawing
-  function photoOn() {
+  function photoOn(words) {
     const f = $('#photo'); f.style.display = 'block';
     if (phone) { if (!f.querySelector('.cols')) { f.querySelector('iframe')?.remove(); f.prepend(el('div', 'cols', '<div></div>')); cols() } }
     else if (!f.querySelector('iframe')) { f.querySelector('.cols')?.remove(); const i = el('iframe'); i.title = 'Photo map'; i.src = 'map/index.html'; i.onload = () => scores && tellMap(); f.prepend(i) }
-    void f.offsetWidth; f.classList.add('on'); find.open(); bend();
+    void f.offsetWidth; f.classList.add('on'); find.open(); if (words) find.set(words); bend();
   }
   // the Development page (dev.js)
   const devBox = $('#dev'); let devOn = false;
@@ -355,28 +358,40 @@ window.Site = function (root, S, on) {
   const sheetOf = p => p === 'photo' ? $('#photo') : p === 'dev' ? devBox : isWork(p) ? works : $('#book');
   // rv: null = still covered, {l, r} = pixels cut off on each side, clip = the page shows inside this outline only
   function uncover(p, rv) { const e = sheetOf(p); wiping = !!rv && (rv.l > .5 || rv.r > .5 || !!rv.clip); e.style.visibility = rv ? 'visible' : 'hidden'; e.style.clipPath = rv?.clip ? `polygon(${rv.clip.map(([x, y]) => x.toFixed(1) + 'px ' + y.toFixed(1) + 'px').join()})` : wiping ? `inset(0 ${Math.max(0, rv.r)}px 0 ${Math.max(0, rv.l)}px)` : '' }
+  const parting = new Set(); // pages on their way out. If something else is pressed before they are gone, tidy() takes them away
+  const tidy = () => { for (const p of [...parting]) { parting.delete(p); const now = page; page = p; leavePage(p); page = now } };
   function leavePage(p) {
     if (p === 'home') return; const e = sheetOf(p); wiping = false; e.style.clipPath = ''; e.style.opacity = ''; e.style.visibility = 'hidden'; $('#eject').hidden = true; $('#book').classList.remove('on');
     if (p === 'photo') photoOff(); if (p === 'dev') devLeave(); if (isWork(p)) { slit(null); see([bl, br], 0); build('none') }
   }
   // the squeegee opens the B1NBAGS project: it prints the page while it is pulled down the screen, and wipes it off again on the way back
-  let worn = false; const print = rv => { sheet.style.clipPath = !rv ? 'inset(0 0 100% 0)' : rv.y != null ? `inset(0 0 ${(H - rv.y).toFixed(1)}px 0)` : '' };
-  async function pull() {
-    await hostReady; if (open || worn || page !== 'home') return; skip(); ++token; $('#home').classList.remove('wait'); worn = true; opener = host.T.squeegee.b; print(null); root.classList.add('pull'); enter({ type: 'project', id: 'b1nbags' }, true); await host.open('squeegee', print, { from: 'home' });
+  // the metro ticket opens Modessec, whose first film starts in the metro: it flies up to where that film plays and turns into it
+  const WEAR = { squeegee: 'b1nbags', ticket: 'modessec' }, three = $('#three'); let worn = false, held = false, folding = false;
+  const print = rv => { if (worn === 'ticket') { sheet.style.opacity = rv ? rv.o ?? 1 : 0; three.style.opacity = rv?.c ?? 1 } else sheet.style.clipPath = !rv ? 'inset(0 0 100% 0)' : rv.y != null ? `inset(0 0 ${(H - rv.y).toFixed(1)}px 0)` : '' };
+  const spot = () => { const f = sheet.querySelector('.fr'); if (!f) return null; const b = root.getBoundingClientRect(), r = f.getBoundingClientRect(), z = b.width / W || 1; return { x: (r.left + r.width / 2 - b.left) / z, y: (r.top + r.height / 2 - b.top) / z, w: r.width / z, h: r.height / z } };
+  const bare = () => { sheet.style.clipPath = sheet.style.opacity = three.style.opacity = ''; root.classList.remove('pull', 'ride'); held = false };
+  async function pull(by = 'squeegee') {
+    await hostReady; if (open || worn || page !== 'home') return; skip(); ++token; tidy(); $('#home').classList.remove('wait'); worn = by; opener = host.T[by].b; print(null); root.classList.add(by === 'ticket' ? 'ride' : 'pull'); held = by === 'ticket'; enter({ type: 'project', id: WEAR[by] }, true);
+    if (by === 'ticket') host.goal(spot()); const done = await host.open(by, print, { from: 'home' });
+    if (by === 'ticket' && done && worn === by) { held = false; three.style.opacity = ''; sheetPlay() }
   }
   async function wipe() { // the sheet stays up until the last of it is gone
-    worn = false; const done = await host.close('squeegee', print); if (open || !done) return done; sheet.style.transition = 'none'; sheet.classList.remove('on', 'now'); void sheet.offsetWidth; sheet.style.transition = ''; sheet.style.clipPath = ''; root.classList.remove('pull'); free(); sheet.textContent = ''; if (opener?.isConnected) opener.focus({ preventScroll: true }); return done;
+    const by = worn; let done = true, s = by === 'ticket' && spot(); held = false; folding = true;
+    if (s && s.y < s.h * .2) { host.back(by); if (!calm) await sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).finished; sheet.getAnimations().forEach(a => a.id || a.cancel()); worn = false } // scrolled past the film: there is nothing left for the ticket to come out of
+    else { if (s) host.goal(s); done = await host.close(by, print); worn = false }
+    folding = false; if (open) return done; sheet.style.transition = 'none'; sheet.classList.remove('on', 'now'); void sheet.offsetWidth; sheet.style.transition = ''; bare(); free(); sheet.textContent = ''; if (opener?.isConnected) opener.focus({ preventScroll: true }); return done;
   }
-  async function go(to, past, by) {
+  async function go(to, past, by, words) {
     if (to === 'about') to = 'home'; if (S.paths && !past && (to === page || (open && worn && to === 'home'))) note({ p: to }); if (to === 'squeegee') return page === 'home' ? pull() : undefined; if (worn && to === 'home') { token++; return open ? closeProject() : wipe() } if (open) closeProject(false, true); if (to === page) { if (to === 'home') $('#home').scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return }
     const k = ++token, from = page; tweens.clear(); see([L, R, bl, br, flick, pile], 0); intro.classList.remove('live'); chrome(false); $('.pola').style.opacity = ''; $('#home').classList.remove('wait'); hover(null); S.arrange = false; rest = false; films();
-    await hostReady; if (k !== token) return; page = to; tabs(); on.page(to); $('#eject').hidden = true; $('#book').classList.remove('on'); if (!past) note({ p: to });
-    if (to === 'home') { $('#home').scrollTop = 0; if (from === 'dev' && !calm) { devOn = false; dev.refresh(); const c = await dev.paint(devBox, W, H); if (k !== token) return; host.paint(c) } for (const p of ORDER) if (p !== from) leaveQuiet(p, from); await host.close(thing(from), rv => k === token && uncover(from, rv)); if (k === token) { leavePage(from); items = []; tabs() } return }
+    await hostReady; if (k !== token) return; tidy(); page = to; tabs(); on.page(to); $('#eject').hidden = true; $('#book').classList.remove('on'); if (!past) note({ p: to });
+    if (from === 'home') homeY = $('#home').scrollTop;
+    if (to === 'home') { parting.add(from); $('#home').scrollTop = phone && past === true ? homeY : 0; if (from === 'dev' && !calm) { devOn = false; dev.refresh(); const c = await dev.paint(devBox, W, H, ready); if (k !== token) return; host.paint(c) } for (const p of ORDER) if (p !== from) leaveQuiet(p, from); await host.close(thing(from), rv => k === token && uncover(from, rv)); if (k === token) { parting.delete(from); leavePage(from); items = []; tabs() } return }
     if (from !== 'home') { // from one page to another: this one fades, the next object comes in halfway through its movement
-      const e = sheetOf(from); host.leave(thing(from)); if (!calm) await tween(180, lin, t => e.style.opacity = 1 - t); if (k !== token) return; const p = page; page = from; leavePage(from); page = p;
+      const e = sheetOf(from); parting.add(from); host.leave(thing(from)); if (!calm) await tween(180, lin, t => e.style.opacity = 1 - t); if (k !== token) return; tidy();
     }
     if (to === 'photo') via = by || 'photo';
-    if (to === 'dev') { devBox.scrollTop = 0; devBuild(); dev.paint(devBox, W, H, ready).then(c => k === token && host.paint(c)) } else if (isWork(to)) { build(to); works.style.opacity = 1; rowSpots(); waitInRow(); wake() } else if (to === 'photo') photoOn();
+    if (to === 'dev') { devBox.scrollTop = 0; devBuild(); dev.paint(devBox, W, H, ready).then(c => k === token && host.paint(c)) } else if (isWork(to)) { build(to); works.style.opacity = 1; rowSpots(); waitInRow(); wake() } else if (to === 'photo') photoOn(words);
     uncover(to, null); let falling = null;
     const done = await host.open(thing(to), rv => { if (k !== token) return; uncover(to, rv); if (rv && to === 'video' && !falling) falling = calm ? 1 : scatter(S.cspeed, k) }, { from }); if (!done || k !== token) return;
     uncover(to, { l: 0, r: 0 }); if (to === 'dev') { devOn = true; dev.refresh(); bend() } if (to === 'photo') $('#photo').classList.add('on'); if (isWork(to) && (to !== 'video' || calm)) settle();
@@ -395,19 +410,20 @@ window.Site = function (root, S, on) {
     pad.addEventListener('pointerdown', e => { if (e.button) return; down = true; pad.setPointerCapture(e.pointerId); o.down(...xy(e)); host.wake() });
     pad.addEventListener('pointermove', e => { o.move(...xy(e)); pad.style.cursor = o.cursor?.(...xy(e)) || ''; host.wake() });
     const up = e => { if (!down) return; down = false; o.up(...xy(e)); host.wake() }; pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
+    pad.addEventListener('pointerleave', () => { o.out?.(); host.wake() }); const wave = () => { if (page === 'art' && !open && !document.hidden && o.wave?.()) host.wake() }; setInterval(wave, 4600);
     o.onPick(id => { opener = $('#pad'); project(byId(id)) }); o.onChange(bookBar);
     $('#book .pv').onclick = () => { o.turn(-1); host.wake() }; $('#book .nt').onclick = () => { o.turn(1); host.wake() };
     // the names under the scrapbook follow what is in it: hidden work leaves, new case studies join
     $$('#book .names button').forEach(b => byId(b.dataset.b) || b.remove()); for (const n of window.BOOK || []) if (!$(`#book .names [data-b="${n.id}"]`)) { const b = el('button', '', esc(n.title)); b.dataset.b = n.id; $('#book .names').append(b) }
     $('#book .names').onclick = e => { const b = e.target.closest('button'); if (b) { b.getAttribute('aria-current') ? (opener = b, project(byId(b.dataset.b))) : o.goTo(b.dataset.b); host.wake() } };
   }
-  function bookBar() { const s = host.T.art.o.state(); $$('#book .names button').forEach(b => { b.dataset.b === s.id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current') }); const c = $('#book .names [aria-current]'), n = c?.parentNode; if (c && phone) n.scrollTo({ left: c.offsetLeft - (n.clientWidth - c.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); $('#book .pv').disabled = !phone && s.spread <= 0; $('#book .nt').disabled = !phone && s.spread >= s.spreads - 1; host.wake() }
+  function bookBar() { const s = host.T.art.o.state(); $$('#book .names button').forEach(b => { b.dataset.b === s.id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current') }); const c = $('#book .names [aria-current]'), n = c?.parentNode; if (c && phone) n.scrollTo({ left: c.offsetLeft - (n.clientWidth - c.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); $('#book .pv').disabled = s.spread <= 0 && !(phone && s.side); $('#book .nt').disabled = s.spread >= s.spreads - 1 && (!phone || !!s.side); host.wake() }
 
   function tabs() {
     const t = $('#tabs'), a = t.querySelector(`[data-p=${page}]`), th = $('#thumb'), n = isWork(page) || page === 'dev' ? list(page).length : 0;
     [...t.querySelectorAll('button')].forEach(b => b.removeAttribute('aria-current')); a?.setAttribute('aria-current', 'page');
     if (a) { th.style.width = a.offsetWidth + 'px'; th.style.transform = `translateX(${a.offsetLeft}px)` } th.style.opacity = a ? 1 : 0;
-    $('#hint').textContent = page === 'video' ? n + (page === 'video' ? ' film' : ' project') + (n === 1 ? '' : 's') : '';
+    $('#hint').textContent = '';
   }
   let turn = 0, quiet = 0;
   works.addEventListener('wheel', e => { // one scroll moves one page
@@ -416,7 +432,7 @@ window.Site = function (root, S, on) {
   }, { passive: true });
 
   // ---- the sheet that rises over the previews: a project or the agency work ----
-  const sheet = $('#sheet'), BACK = 'm12 19-7-7 7-7M19 12H5', ORDERED = ['Client', 'Year', 'Location', 'Roles', 'Website', 'Camera', 'Cameras', 'Lens', 'Lenses', 'Post'];
+  const sheet = $('#sheet'), BACK = 'm12 19-7-7 7-7M19 12H5', ORDERED = ['Client', 'Year', 'Roles']; // the only details a project page gives
   let view = null, trail = [], gen = 0, pics = null, blobs = [], seen = null, clips = null;
   const havas = () => [...AGENCY.main, ...AGENCY.also].filter(id => !S.off[id]).map(byId);
   const TRAVELS = TRAVEL.ids;
@@ -425,7 +441,10 @@ window.Site = function (root, S, on) {
   const time = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const out = (url, label, cls = '') => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
 
+  // The covers of the Havas Play work are the clients' logos, [file, size]. Louis Burton has no logo file, so its name sticker stands in.
+  const LOGO = { 'havas-kfc': ['b-kfc.svg', 1], 'havas-renault': ['b-renault.svg', 1.62], 'havas-nissan': ['b-nissan.svg', 1.62], 'havas-sanofi': ['b-sanofi.svg', .95], 'havas-allianz': ['b-allianz.svg', .88], 'havas-kellogs': ['b-kelloggs.svg', 1.3], 'havas-paris-fc': ['b-parisfc.svg', 2], 'havas-ffj': ['b-judo.webp', .62], 'havas-internal': ['b-havas-play.webp', 1.5], 'havas-louis-burton': ['havas-louis-burton.svg', 1.75] };
   function card(p, sub, clips) {
+    const g = LOGO[p.id]; if (g) return `<button class="card" data-id="${p.id}"><span class="pic lg"><img src="s/${g[0]}" alt="" style="--k:${g[1]}" loading="lazy"></span><b>${esc(clean(p.full || p.title))}</b>${sub ? `<small>${esc(clean(sub))}</small>` : ''}</button>`;
     const m = p.fm || p.media.find(m => m.s) || p.media[0];
     return `<button class="card" data-id="${p.id}"><span class="pic" style="aspect-ratio:${Math.max(.8, Math.min(1.78, m.ar))}"><img src="${m.img}" alt="" loading="lazy"${clips || m.s ? ` data-clip="${clips || m.s}"` : ''}></span><b>${esc(clean(p.full || p.title))}</b>${sub ? `<small>${esc(clean(sub))}</small>` : ''}</button>`;
   }
@@ -493,8 +512,7 @@ window.Site = function (root, S, on) {
       return `${h1}${media[0]}${lede(p.headline || name, p.about)}${media.length > 1 ? `<div class="pair">${media.slice(1).join('')}</div>` : ''}${notes(p.about, [['Year', esc(p.year)], ['Role', p.roles.map(esc).join('<br>')]], p.url ? out(p.url, p.link, 'pill glass') : '')}`;
     }
     const credits = { ...(p.client && { Client: p.client }), ...(p.year && { Year: p.year }), ...(p.loc && { Location: p.loc }), ...c.credits };
-    const rows = Object.entries(credits).sort(([a], [b]) => (ORDERED.indexOf(a) + 99) % 99 - (ORDERED.indexOf(b) + 99) % 99).map(([k, v]) => [k, esc(clean(v)).replace(/ · /g, '&nbsp;· ')]);
-    if (p.agency) rows.unshift(['Agency', `<button class="link" data-go="agency">${esc(p.agency)} · Paris · Jan–Jun 2026</button>`]);
+    const rows = Object.entries(credits).filter(([k]) => ORDERED.includes(k)).sort(([a], [b]) => ORDERED.indexOf(a) - ORDERED.indexOf(b)).map(([k, v]) => [k, esc(clean(v)).replace(/ · /g, '&nbsp;· ')]);
     const links = (c.links || []).map(l => out(l.url, l.label, 'pill glass')).join('') + (c.insta ? out(c.insta, 'Instagram', 'pill glass') : '');
     const intro = lede(p.headline || c.sub, c.text), end = notes(c.text, rows, links);
     const a = c.films.map((f, n) => ({ ar: p.fx?.[n]?.ar || 1.778, html: filmFig(f, p.fx?.[n], c.films.length > 1) })), [first, ...rest] = a;
@@ -506,37 +524,40 @@ window.Site = function (root, S, on) {
     return h1 + gallery(c, p) + intro + end; // pictures only: they take the film's place
   }
   function agencyHTML() {
-    const c = CONTENT['havas-play'], A = AGENCY, group = (ids, label, cls) => { const a = ids.filter(id => !S.off[id]).map(byId); return a.length ? `<section class="group"><h2>${esc(label)}</h2><div class="cards ${cls}">${a.map(p => card(p, A.subs[p.id])).join('')}</div></section>` : '' };
-    const rows = Object.entries({ Agency: 'Havas Play', Year: A.year, Location: A.loc, ...c.credits }).map(([k, v]) => [k, esc(clean(v)).replace(/ · /g, '&nbsp;· ')]);
+    const c = CONTENT['havas-play'], A = AGENCY, group = (ids, label, cls) => { const a = ids.filter(id => !S.off[id]).map(byId); return a.length ? `<section class="group"><h2>${esc(label)}</h2><div class="cards ${cls}">${a.map(p => card(p, (A.subs[p.id] || '').replace(/ · Havas Play$/, ''))).join('')}</div></section>` : '' };
+    const rows = Object.entries({ Year: A.year, ...c.credits }).filter(([k]) => ORDERED.includes(k)).map(([k, v]) => [k, esc(clean(v)).replace(/ · /g, '&nbsp;· ')]);
     return `${heading(A, A.title + ', agency work')}${lede(A.headline, c.text)}${group(A.main, A.mainLabel, 'big')}${group(A.also, A.alsoLabel, 'small')}${notes(c.text, rows)}`;
   }
   function allHTML() {
     const group = (a, label, cls = '', sub = () => '', clips = () => '') => a.length ? `<section class="group"><h2>${label}</h2><div class="cards ${cls}">${a.map(p => card(p, [p.year, p.loc, sub(p)].filter(Boolean).join(', '), clips(p))).join('')}</div></section>` : '';
+    const trip = TRIP && `<section class="group trip"><h2>Travel</h2><div class="cards">${card({ ...TRIP, full: TRAVEL.headline }, TRAVEL.year, TRIP.media[0].list.join(' '))}</div></section>`;
     const count = p => { const n = CONTENT[p.id].films.length; return n > 1 ? n + ' films' : '' }; // a project previews all its films in turn, starting with the one on its picture
     const every = p => { const first = (p.fm || p.media.find(m => m.s))?.s; return [...new Set([first, ...CONTENT[p.id].films.map(f => f.clip && `v/${f.clip}-s.mp4`)].filter(Boolean))].join(' ') };
-    const c = [['Camera', 'Lumix S5II · Sony a5100'], ['Lens', 'Lumix 20–60mm f/3.5–5.6 · Lumix S 18mm f/1.8'], ['Post', 'DaVinci Resolve']];
-    return `<h2 class="hd">All films</h2>${group(others(), 'Projects', 'two', count, every)}<div class="intro"><h2>${esc(TRAVEL.headline)}<small>Travel films</small></h2><p>${esc(clean(TRAVEL.text))}</p>${facts(c)}</div>${group(travels(), 'Travel')}`;
+    return `<h2 class="hd">All films</h2>${group(others(), 'Projects', 'two', count, every)}${trip || ''}`;
+  }
+  function travelHTML() {
+    const lead = TRIP.media[0].list[0], a = travels().sort((x, y) => (cover(y).s === lead) - (cover(x).s === lead));
+    return `${heading(TRIP, 'Travel')}${lede(TRAVEL.headline, TRAVEL.text)}<section class="group"><h2 class="sr">Trips</h2><div class="cards seven">${a.map(p => card(p, [p.loc, p.year].filter(Boolean).join(', '))).join('')}</div></section>${notes(TRAVEL.text, [['Year', esc(TRAVEL.year)], ['Roles', TRAVEL.roles.map(esc).join('&nbsp;· ')]])}`;
   }
   // where "Next" leads: along the list the page was opened from
   function after(p) {
-    const from = trail.at(-1)?.type || view.from, films = [...others(), ...travels()], here = list(isWork(page) || page === 'dev' ? page : p.page), its = list(p.page);
-    const a = p.id.startsWith('havas-') && from !== 'all' && (from === 'agency' || p.page === 'agency') || p.page === 'agency' && from !== 'all' ? havas() : from === 'all' ? films : here.includes(p) ? here : its.includes(p) ? its : films;
+    const from = trail.at(-1)?.type || view.from, films = TRAVELS.includes(p.id) ? travels() : others(), here = list(isWork(page) || page === 'dev' ? page : p.page), its = list(p.page);
+    const a = p.id.startsWith('havas-') && from !== 'all' && (from === 'agency' || p.page === 'agency') || p.page === 'agency' && from !== 'all' ? havas() : from === 'all' || TRAVELS.includes(p.id) ? films : here.includes(p) ? here : its.includes(p) ? its : films;
     const n = a[(a.indexOf(p) + 1) % a.length]; return n && n !== p ? n : null;
   }
 
   function render(v) {
     free(); view = v;
     const p = v.type === 'project' ? byId(v.id) : null, nx = p ? after(p) : others()[0];
-    const body = p ? projectHTML(p) : agencyHTML(), wide = p && dev.has(p.id), name = nx && clean(nx.full || nx.title);
+    const body = p ? projectHTML(p) : v.type === 'travel' ? travelHTML() : agencyHTML(), wide = p && dev.has(p.id), name = nx && clean(nx.full || nx.title);
     const foot = nx ? `<section class="nxt" aria-label="Next project"><h2 class="lab">Next project</h2><button class="nx">${S.name === 'sticker' && nx.sk ? `<span class="sr">${esc(name)}</span>${sticker(nx, 1.32)}` : `<b>${esc(name)}</b>`}</button></section>` : '';
     sheet.innerHTML = `<article class="pp ${v.type}${wide ? ' wide' : ' show'}"><button class="back glass">${icon(BACK)}Back</button>${body}${foot}</article>`;
-    sheet.setAttribute('aria-label', p ? clean(p.full || p.title) : 'Agency work'); sheet.scrollTop = 0; open = { id: p ? p.id : 'havas-play' };
+    sheet.setAttribute('aria-label', p ? clean(p.full || p.title) : v.type === 'travel' ? 'Travel films' : 'Agency work'); sheet.scrollTop = 0; open = { id: p ? p.id : v.type === 'travel' ? 'travel' : 'havas-play' };
     sheet.querySelector('.back').onclick = back;
-    const n = sheet.querySelector('.nx'); if (n) n.onclick = () => fly(n, () => { render({ type: 'project', id: nx.id, from: v.from }); note({ p: page, v: { type: 'project', id: nx.id } }, true); focusBack() });
-    sheet.querySelector('[data-go=agency]')?.addEventListener('click', () => step({ type: 'agency' }, '[data-go=agency]'));
+    const n = sheet.querySelector('.nx'); if (n) n.onclick = () => fly(n, () => { const to = viewOf(nx.id); render({ ...to, from: v.from }); note({ p: page, v: to }, true); focusBack() });
     for (const b of sheet.querySelectorAll('.card')) { b.onclick = () => step({ type: 'project', id: b.dataset.id }, `.card[data-id="${b.dataset.id}"]`); preview(b) }
     for (const b of sheet.querySelectorAll('.shot')) b.onclick = () => large(b);
-    for (const b of sheet.querySelectorAll('.watch')) b.onclick = () => roll(b.parentNode);
+    for (const b of sheet.querySelectorAll('.watch')) b.onclick = () => whole(b.parentNode);
     if (p && dev.has(p.id)) dev.wire(sheet); hang(p); watch(); bend();
   }
   // the next project's sticker moves up to become the title of the page it opens
@@ -548,6 +569,7 @@ window.Site = function (root, S, on) {
   }
   const focusBack = () => setTimeout(() => sheet.querySelector('.back')?.focus({ preventScroll: true }), 60);
   function enter(v, now, past) { // from outside the sheet
+    if (folding) { folding = false; const by = worn; worn = false; bare(); host.back(by) } // a project opened again while the last one was still closing
     if (!past) note({ p: page, v: { type: v.type, id: v.id } });
     sheet.classList.toggle('now', !!now); trail = []; hover(null); render(v); sheet.querySelector('.sticker.top')?.classList.add(now ? 'still' : 'late'); sheet.classList.add('on'); sheet.inert = false; works.inert = true; films(); bend(); if (!(now && past)) focusBack();
   }
@@ -561,10 +583,10 @@ window.Site = function (root, S, on) {
     const v = trail.pop(); if (!v) return closeProject();
     render(v); sheet.querySelector('.sticker.top')?.classList.add('still'); sheet.scrollTop = v.y; sheetPlay(); setTimeout(() => sheet.querySelector(v.key)?.focus({ preventScroll: true }), 60);
   }
-  const project = p => { if (!p) return; if (p.id === 'havas-play') return enter({ type: 'agency' }); enter({ type: 'project', id: p.id }) };
+  const project = p => { if (!p) return; if (p.id === 'havas-play') return enter({ type: 'agency' }); enter(viewOf(p.id)) };
   function closeProject(now, stay) {
     if (!open) return; shut(true); cutFilm(); open = view = null; trail = []; sheet.inert = true; works.inert = false; if (worn && !now && !stay) { for (const v of sheet.querySelectorAll('video')) v.pause(); films(); return wipe() }
-    worn = false; sheet.classList.remove('on'); sheet.style.clipPath = ''; root.classList.remove('pull');
+    worn = false; sheet.classList.remove('on'); bare();
     for (const v of sheet.querySelectorAll('video')) v.pause();
     setTimeout(() => { if (!open) { free(); sheet.textContent = '' } }, now ? 0 : 820); films();
     if (!now && !stay && opener?.isConnected) opener.focus({ preventScroll: true });
@@ -582,7 +604,7 @@ window.Site = function (root, S, on) {
   // It is the film under the cursor, else the one nearest the middle of the screen. On a phone nothing plays until it is tapped.
   const inView = new Set(); let pointed = null;
   function sheetPlay() {
-    const on = !!open && auto() && S.play !== 'never', box = sheet.getBoundingClientRect(), mid = box.top + box.height / 2;
+    const on = !!open && !held && auto() && S.play !== 'never', box = sheet.getBoundingClientRect(), mid = box.top + box.height / 2;
     const away = f => { const r = f.getBoundingClientRect(); return Math.abs((r.top + r.bottom) / 2 - mid) };
     const pick = !on ? null : inView.has(pointed) ? pointed : [...inView].sort((a, b) => away(a) - away(b))[0];
     for (const f of sheet.querySelectorAll('.fr')) { const v = f.querySelector('video:not(.whole)'); if (!v) continue; if (f === pick && !f.classList.contains('on')) v.play().catch(() => { }); else v.pause() }
@@ -590,7 +612,7 @@ window.Site = function (root, S, on) {
   }
   // the whole film, in the frame its preview was in. One at a time
   function cutFilm() { for (const f of sheet.querySelectorAll('.fr.on')) { f.querySelector('.whole').remove(); f.classList.remove('on') } }
-  function roll(f) {
+  function whole(f) {
     cutFilm(); const yt = f.dataset.yt, w = el(yt ? 'iframe' : 'video'); w.className = 'whole';
     if (yt) { w.title = f.dataset.name; w.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen'; w.allowFullscreen = true; w.referrerPolicy = 'strict-origin-when-cross-origin'; w.src = `https://www.youtube-nocookie.com/embed/${yt}?rel=0&autoplay=1&playsinline=1` }
     else { w.controls = w.autoplay = w.playsInline = true; w.setAttribute('controlslist', 'nodownload'); w.setAttribute('aria-label', f.dataset.name); w.poster = f.querySelector('video')?.poster || ''; w.src = f.dataset.full }

@@ -20,6 +20,16 @@ dev = rd(L + 'dev.js')
 for n in SILENT:
     dev, k = re.subn(rf"(src: '{n}',[^}}]*?) sound: 1,", r'\1', dev); assert k == 1, n
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{L}v/{n}.mp4', '-an', '-c:v', 'copy', '-movflags', '+faststart', f'{O}v/{n}.mp4'], check=True)
+# projects that Remi took off ("off" in site-src/work.json): their part of dev.js stays in the lab, and so do the films and pictures only they use
+gone = ''
+for n in json.load(open(R + 'site-src/work.json')).get('off', []):
+    m = re.search(rf"\n    '{n}': \(\) => .*?(?=\n    '[a-z-]+': \(\) => |\n  \}};)", dev, re.S); assert m, n; gone += m.group(0); dev = dev.replace(m.group(0), '')
+    c = re.search(rf", '{n}': \[[^\]]*\]", dev)
+    if c: gone += c.group(0); dev = dev.replace(c.group(0), '')
+for n in sorted(set(re.findall(r"(?:src|tall|poster|tallPoster): '([\w-]+)'", gone)) | set(re.findall(r'm/([\w-]+)\.', gone))):
+    if re.search(rf"['/]{n}['.]", dev): continue
+    for f in [f'v/{n}.mp4'] + [f'm/{n}.{e}' for e in ('jpg', 'webp')]:
+        if os.path.exists(O + f): os.remove(O + f)
 open(O + 'dev.js', 'w').write(dev)
 # clips of hidden or removed work stay in the lab
 code = '\n'.join(rd(os.path.join(a, f)) for a, _, fs in os.walk(O) for f in fs if f.endswith('.js') and f != 'three.module.js')
@@ -46,7 +56,7 @@ body = one(body, '<p><a href="https://instagram.com/karlinremi"', f'<p><a href="
 one(body, '<section id="sheet" inert></section>', ''); one(body, '<section id="home" class="wait"', '')
 open(D + 'body.html', 'w').write(body)
 # what the server needs to know about each project
-X = node('global.window=global;const fs=require("fs");require("vm").runInThisContext(["projects.js","content.js"].map(f=>fs.readFileSync("%s"+f,"utf8")).join("\\n")+";globalThis.X={PROJECTS,CONTENT,AGENCY}");console.log(JSON.stringify(X))' % L)
+X = node('global.window=global;const fs=require("fs");require("vm").runInThisContext(["projects.js","content.js"].map(f=>fs.readFileSync("%s"+f,"utf8")).join("\\n")+";globalThis.X={PROJECTS,CONTENT,AGENCY,TRAVEL}");console.log(JSON.stringify(X))' % L)
 def pic(p):
     if p['id'] == 'central-pattana': f = 'm/cpn-map.webp'
     else: f = p['media'][0]['img']
@@ -59,6 +69,6 @@ P = []
 for p in X['PROJECTS']:
     c = X['CONTENT'].get(p['id']) or {}
     P.append(dict(id=p['id'], page=p['page'], title=p.get('full') or p['title'], headline=p.get('headline') or c.get('sub') or '', year=p.get('year') or '', loc=p.get('loc') or '', client=p.get('client') or '', agency=p.get('agency') or '', about=p.get('about') or '', text=c.get('text') or p.get('about') or '', credits=c.get('credits') or {}, roles=p.get('roles') or [], url=p.get('url') or '', pic=pic(p), art=art(p)))
-c = X['CONTENT']['havas-play']
-json.dump(dict(projects=P, agency=dict(title=X['AGENCY']['title'], headline=X['AGENCY']['headline'], text=c['text'], credits=c['credits'], art=art(X['AGENCY'])), modules=sorted('/site/scene/' + f for f in os.listdir(O + 'scene') if f.endswith('.js'))), open(D + 'pages.json', 'w'), ensure_ascii=False, indent=1)
+c = X['CONTENT']['havas-play']; T = X['TRAVEL']; lead = next(p for p in P if p['id'] == 'colombia')
+json.dump(dict(projects=P, agency=dict(title=X['AGENCY']['title'], headline=X['AGENCY']['headline'], text=c['text'], credits=c['credits'], art=art(X['AGENCY'])), travel=dict(headline=T['headline'], text=T['text'], year=T['year'], roles=T['roles'], pic=lead['pic'], art=art(T)), modules=sorted('/site/scene/' + f for f in os.listdir(O + 'scene') if f.endswith('.js'))), open(D + 'pages.json', 'w'), ensure_ascii=False, indent=1)
 print('public/site', subprocess.run(['du', '-sh', O], capture_output=True, text=True).stdout.split()[0], '|', len(P), 'projects')

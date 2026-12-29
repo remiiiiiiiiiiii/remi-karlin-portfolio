@@ -1,11 +1,40 @@
 {
- "_about": "What data/projects.json does not say about a project: its page (art = scrapbook), a shorter title, which pictures stand for it, extra galleries. dev = the Development projects, whose pages are written in the lab's dev.js. Read by scripts/site-work.py.",
+ "_about": "What data/projects.json does not say about a project: its page (art = scrapbook), a shorter title, which pictures stand for it, extra galleries. dev = the Development projects, whose pages are written in the lab's dev.js. Read by scripts/site-work.py. \"off\" takes projects of \"dev\" off the site without deleting them, and \"photosOff\" does the same for photos (their place in data/photo-map.json). Chosen by Remi on 29 December 2026.",
+ "off": [
+  "hago-race",
+  "poker-chips",
+  "megan-sterling",
+  "fanyan-site",
+  "photo-map",
+  "central-pattana"
+ ],
+ "photosOff": [
+  19,
+  21,
+  23,
+  27,
+  28,
+  58,
+  66,
+  101,
+  118,
+  119,
+  120,
+  121,
+  128,
+  134
+ ],
  "projects": {
   "fan-yan": {
    "galleries": [
     {
      "title": "Artwork product photography",
-     "images": ["/images/fan-yan/P1129583.webp", "/images/fan-yan/P1129587.webp", "/images/fan-yan/P1129595.webp", "/images/fan-yan/P1129599.webp"]
+     "images": [
+      "/images/fan-yan/P1129583.webp",
+      "/images/fan-yan/P1129587.webp",
+      "/images/fan-yan/P1129595.webp",
+      "/images/fan-yan/P1129599.webp"
+     ]
     }
    ]
   },
@@ -17,7 +46,12 @@
    "galleries": [
     {
      "title": "Hoodie product photography, 2024",
-     "images": ["/images/modessec/NDLE_2024_RK_-317.webp", "/images/modessec/NDLE_2024_RK_-311.webp", "/images/modessec/NDLE_2024_RK_-304.webp", "/images/modessec/NDLE_2024_RK_-303.webp"]
+     "images": [
+      "/images/modessec/NDLE_2024_RK_-317.webp",
+      "/images/modessec/NDLE_2024_RK_-311.webp",
+      "/images/modessec/NDLE_2024_RK_-304.webp",
+      "/images/modessec/NDLE_2024_RK_-303.webp"
+     ]
     }
    ]
   },
