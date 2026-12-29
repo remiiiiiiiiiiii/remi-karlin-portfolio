@@ -89,6 +89,8 @@ clip = lambda url: CLIP.get(url)
 missing = [p['slug'] for p in live if not any(has(f'{R}public/stickers/{p["slug"]}.{e}') for e in ('svg', 'webp'))]
 if missing: subprocess.run([sys.executable, R + 'scripts/make-stickers.py', *missing], check=True)
 
+SK = {k: [v['width'], v['height'], v['corner']] for k, v in json.load(open(R + 'data/stickers.json')).items()}    # size of each sticker and where its corner peels
+HOST = 'https://remikarlin.com'    # the site takes this off again: the lab has no copy of the large files
 out, content, packs, book, front = [], {}, [], [], []
 for p in live:
     s, o = p['slug'], OVER.get(p['slug'], {}); gal = galleries(p); pics = [i for _, im in gal for i in im]
@@ -107,6 +109,7 @@ for p in live:
         h = sha(f'{R}public/{st.replace("s/", "stickers/", 1)}')
         if not has(L + st) or MADE.setdefault(st, h) != h: shutil.copy(f'{R}public/stickers/{os.path.basename(st)}', L + st); MADE[st] = h
     d = dict(id=s, page=page, title=o.get('title') or p['title'], year=p.get('year', ''), about=p.get('shortDescription', ''), roles=p.get('roles', []), media=[media(n) for n in names], sticker=st)
+    if s in SK: d['sk'] = SK[s]
     if o.get('full'): d['full'] = o['full']
     if feat: front.append((feat, d, clip(p.get('previewVideo')) or own[0]))
     for k, v in (('headline', heads.get(s, {}).get('headline')), ('loc', p.get('location')), ('client', p.get('client')), ('agency', (p.get('agency') or {}).get('name'))):
@@ -116,8 +119,11 @@ for p in live:
         n = clip(v.get('previewVideo')); f = {}
         if v.get('description'): f['d'] = dash(v['description'])
         f['ar'] = ar(f'm/{n}.jpg') if n else SIZE.get(v.get('aspect'), 1.778)
+        if n:    # the project page shows the film large: the full-size preview and its still
+            b = v['previewVideo']; po = f'{os.path.dirname(b)}/posters/{os.path.splitext(os.path.basename(b))[0]}.webp'
+            f['big'] = HOST + b; f['poster'] = HOST + po if has(pub(po)) else f'm/{n}.jpg'
         if not v.get('youtubeId'):
-            if v.get('hosting') == 'self' and v.get('localVideo'): f['full'] = 'https://remikarlin.com' + v['localVideo']
+            if v.get('hosting') == 'self' and v.get('localVideo'): f['full'] = HOST + v['localVideo']
             else: f['soon'] = 1
         fx.append(f); films.append(dict(title=dash(v['title']), yt=v.get('youtubeId') or None, clip=n, sec=round(v['durationSec']) if v.get('durationSec') else None))
     d['fx'] = fx
@@ -127,6 +133,7 @@ for p in live:
     for t, im in gal: gl.append(dict(title=t, from_=len(paths), ar=[round(w / h, 3) for w, h in (Image.open(pub(i)).size for i in im)])); paths += im
     content[s] = dict(sub=p['subtitle'], text=p['description'], credits=p.get('credits', {}), films=films, gal=gl, process=o.get('process'), links=p.get('links', []), insta=p.get('instagramUrl') or None)
     if paths: packs.append((s, paths))
+    if paths and not films and gl[0]['ar'][0] >= 1.2: d['cover'] = HOST + paths[0]    # no film: the first picture takes its place
     # a new case study gets one plain spread in the scrapbook, until its pages are composed by hand in the lab (scene/binder-pages.js)
     if page == 'art' and not s.startswith('havas-') and s not in ('halatia', 'the-outfiters', 'b1nbags', 'ruinarktefact'):
         src = pics[:4] or [u for u in (p.get('thumbnail'), p.get('coverImage')) if u and has(pub(u))][:1]
@@ -152,7 +159,7 @@ for d in packs:
 ids = {d['id'] for d in out}; hub = P['havas-play']; C = sorted(hav['clients'].items(), key=lambda c: c[1]['order'])
 late = [d['id'] for d in out if d['id'].startswith('havas-') and d['id'] not in hav['clients']]    # added with the tool, not in havas-copy.json
 extra = dict(
-    AGENCY=dict(title=hub['title'], headline=heads.get('havas-play', {}).get('headline') or hub['subtitle'], year=hub['year'], loc=hub['location'], sticker='s/havas-play.webp',
+    AGENCY=dict(title=hub['title'], headline=heads.get('havas-play', {}).get('headline') or hub['subtitle'], year=hub['year'], loc=hub['location'], sticker='s/havas-play.webp', sk=SK['havas-play'],
                 main=[s for s, c in C if c['tier'] == 'main' and s in ids], also=[s for s, c in C if c['tier'] == 'also' and s in ids] + late, mainLabel=hav['hub']['mainLabel'], alsoLabel=hav['hub']['alsoLabel'],
                 subs={**{s: c['subtitle'] for s, c in C if s in ids}, **{s: content[s]['sub'] for s in late}}),
     TRAVEL=dict(headline=heads['travel']['headline'], text=P['travel']['description'], ids=[p['slug'] for p in live if p['category'] == 'travel' and p['slug'] in ids]), BOOK=book)

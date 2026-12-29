@@ -40,9 +40,24 @@ function videoLd(slug: string, description: string): Record<string, unknown>[] {
   });
 }
 
-/** The words of a project, for search engines and for the moment before the site has started. */
-function article(title: string, headline: string, text: string, facts: [string, string][], pic?: Entry["pic"]) {
-  return `<article class="pp project"><h1>${esc(clean(title))}</h1><div class="intro"><h2>${esc(clean(headline))}</h2><p>${esc(clean(text))}</p><div class="side"><dl>${facts.filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(clean(v))}</dd></div>`).join("")}</dl></div></div>${pic ? `<figure class="plain"><img src="${pic.src}" alt="${esc(clean(title))}" width="${pic.w}" height="${pic.h}"></figure>` : ""}</article>`;
+/** The first sentence or two stands next to the headline, the rest further down. The same rule as split() in the site's own code. */
+function split(text: string, lead = 230): { lead: string; rest: string[] } {
+  const a = clean(text).split(/(?<=[.!?])\s+(?=[A-Z])/), rest: string[] = [];
+  let n = 1;
+  while (n < a.length && a.slice(0, n + 1).join(" ").length <= lead) n++;
+  for (let i = n; i < a.length; i += 2) rest.push(a.slice(i, i + 2).join(" "));
+  if (rest.length > 1 && rest[rest.length - 1].length < 90) rest.push(rest.splice(-2).join(" "));
+  return { lead: a.slice(0, n).join(" "), rest };
+}
+
+/** A project page as the site draws it, for search engines and for the moment before the site has started. Keep it in step with projectHTML() in the lab's site.js. */
+function article(title: string, headline: string, text: string, facts: [string, string][], art?: Entry["art"], pic?: Entry["pic"]) {
+  const t = esc(clean(title)), { lead, rest } = split(text), [w, h, corner] = art?.sk ?? [1, 1, 1], r = w / h;
+  const sticker = art ? `<span class="sr">${t}</span><span class="sticker top still" style="--k:${Math.sqrt(r).toFixed(3)};--ratio:${r.toFixed(4)};--corner:${corner}" aria-hidden="true"><img class="front" src="${art.sticker}" alt="" width="${w}" height="${h}"></span>` : t;
+  const lede = `<div class="lede"><h2>${esc(clean(headline))}</h2><p>${esc(lead)}</p></div>`;
+  const film = art?.pic ? `<figure class="film" style="--ar:${art.ar}"><div class="fr"><img src="${art.pic}" alt=""></div></figure>` : pic ? `<figure class="plain"><img src="${pic.src}" alt="${t}" width="${pic.w}" height="${pic.h}"></figure>` : "";
+  const side = `<div class="side"><dl>${facts.filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(clean(v))}</dd></div>`).join("")}</dl></div>`;
+  return `<article class="pp project show"><h1 class="ttl">${sticker}</h1>${art && art.ar < 0.95 ? `<div class="split">${film}${lede}</div>` : film + lede}<section class="notes${rest.length ? "" : " bare"}">${rest.length ? `<div class="work"><h2 class="lab">The work</h2>${rest.map((x) => `<p>${esc(x)}</p>`).join("")}</div>` : ""}${side}</section></article>`;
 }
 
 function projectHead(p: Entry): Head {
@@ -50,7 +65,7 @@ function projectHead(p: Entry): Head {
   const title = seo ? clean(seo.title).replace(" | ", ", ") : `${EXTRA_TITLES[p.id] ?? p.title} by ${SITE_NAME}`, description = clean(seo?.description ?? p.about), url = `${SITE_URL}/work/${p.id}`;
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` }, { "@type": "ListItem", position: 2, name: clean(p.title), item: url }] };
   const videos = videoLd(p.id, description);
-  return { title, description, image: p.pic, type: videos.length ? "video.other" : "website", ld: [crumbs, ...videos], content: article(p.title, p.headline || p.about, p.text, [["Agency", p.agency], ["Client", p.client], ["Year", p.year], ["Location", p.loc], ...Object.entries(p.credits as Record<string, string>).filter(([k]) => !["Client", "Year", "Location"].includes(k)), ["Role", Object.keys(p.credits).length ? "" : p.roles.join(", ")]], p.pic) };
+  return { title, description, image: p.pic, type: videos.length ? "video.other" : "website", ld: [crumbs, ...videos], content: article(p.title, p.headline || p.about, p.text, [["Agency", p.agency], ["Client", p.client], ["Year", p.year], ["Location", p.loc], ...Object.entries(p.credits as Record<string, string>).filter(([k]) => !["Client", "Year", "Location"].includes(k)), ["Role", Object.keys(p.credits).length ? "" : p.roles.join(", ")]], p.art ?? undefined, p.art ? undefined : p.pic) };
 }
 
 export const projectIds = [...pages.projects.map((p) => p.id), "havas-play"];
@@ -60,7 +75,7 @@ function headFor(path: string): Head | undefined {
   const id = path.replace("/work/", "");
   if (id === "havas-play") {
     const a = pages.agency;
-    return { title: "Havas Play, editor and art director, Paris, by Remi Karlin", description: "Six months at Havas Play, the sports and entertainment agency of Havas in Paris, January to June 2026: editing, art direction and some filming for sports and entertainment brands.", content: article(a.title, a.headline, a.text, Object.entries(a.credits)) };
+    return { title: "Havas Play, editor and art director, Paris, by Remi Karlin", description: "Six months at Havas Play, the sports and entertainment agency of Havas in Paris, January to June 2026: editing, art direction and some filming for sports and entertainment brands.", content: article(a.title, a.headline, a.text, Object.entries(a.credits), a.art ?? undefined) };
   }
   const p = pages.projects.find((x) => x.id === id);
   return p && projectHead(p);

@@ -51,10 +51,14 @@ def pic(p):
     if p['id'] == 'central-pattana': f = 'm/cpn-map.webp'
     else: f = p['media'][0]['img']
     w, hh = Image.open(L + f).size; return dict(src='/site/' + f, w=w, h=hh)
+# the sticker, and what stands under it: the first film's still, or the cover
+def art(p):
+    own = lambda u: u.replace('https://remikarlin.com', '') if u.startswith('http') else '/site/' + u; f = (p.get('fx') or [{}])[0]
+    return dict(sticker='/site/' + p['sticker'], sk=p['sk'], pic=own(f.get('poster') or p.get('cover')) if f.get('poster') or p.get('cover') else '', ar=f['ar'] if f.get('poster') else 1.778) if p.get('sk') else None
 P = []
 for p in X['PROJECTS']:
     c = X['CONTENT'].get(p['id']) or {}
-    P.append(dict(id=p['id'], page=p['page'], title=p.get('full') or p['title'], headline=p.get('headline') or c.get('sub') or '', year=p.get('year') or '', loc=p.get('loc') or '', client=p.get('client') or '', agency=p.get('agency') or '', about=p.get('about') or '', text=c.get('text') or p.get('about') or '', credits=c.get('credits') or {}, roles=p.get('roles') or [], url=p.get('url') or '', pic=pic(p)))
+    P.append(dict(id=p['id'], page=p['page'], title=p.get('full') or p['title'], headline=p.get('headline') or c.get('sub') or '', year=p.get('year') or '', loc=p.get('loc') or '', client=p.get('client') or '', agency=p.get('agency') or '', about=p.get('about') or '', text=c.get('text') or p.get('about') or '', credits=c.get('credits') or {}, roles=p.get('roles') or [], url=p.get('url') or '', pic=pic(p), art=art(p)))
 c = X['CONTENT']['havas-play']
-json.dump(dict(projects=P, agency=dict(title=X['AGENCY']['title'], headline=X['AGENCY']['headline'], text=c['text'], credits=c['credits']), modules=sorted('/site/scene/' + f for f in os.listdir(O + 'scene') if f.endswith('.js'))), open(D + 'pages.json', 'w'), ensure_ascii=False, indent=1)
+json.dump(dict(projects=P, agency=dict(title=X['AGENCY']['title'], headline=X['AGENCY']['headline'], text=c['text'], credits=c['credits'], art=art(X['AGENCY'])), modules=sorted('/site/scene/' + f for f in os.listdir(O + 'scene') if f.endswith('.js'))), open(D + 'pages.json', 'w'), ensure_ascii=False, indent=1)
 print('public/site', subprocess.run(['du', '-sh', O], capture_output=True, text=True).stdout.split()[0], '|', len(P), 'projects')

@@ -423,54 +423,83 @@ window.Site = function (root, S, on) {
   function facts(rows, links = '') {
     return `<div class="side"><dl>${rows.filter(r => r[1]).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>${links}</div>`;
   }
-  function filmFig(f, x, p) {
-    const d = x || { ar: 1.778 }, yt = f.yt ? out('https://youtu.be/' + f.yt, 'Watch the full film', 'pill glass') : d.full ? out(d.full, 'Watch the full film', 'pill glass') : d.soon ? '<span class="soon">Full film coming soon</span>' : '';
-    const player = f.clip ? `<video controls muted loop playsinline preload="none" poster="m/${f.clip}.jpg" src="v/${f.clip}-l.mp4" aria-label="${esc(clean(f.title))}" style="aspect-ratio:${d.ar}"></video>` : '';
-    return `<figure class="film" style="--ar:${d.ar}">${player}<figcaption><h3>${esc(clean(f.title))}</h3>${f.sec ? `<span>${time(f.sec)}</span>` : ''}${d.d ? `<p>${esc(clean(d.d))}</p>` : ''}${yt}</figcaption></figure>`;
+  // a die-cut sticker whose corner lifts when it is pointed at: the front is cut along a diagonal, and a copy mirrored across that line is its paper back (site.css)
+  function sticker(o, size = 1, cls = '') {
+    const [w, h, corner] = o.sk, r = w / h, src = new URL(o.sticker, document.baseURI).href;
+    return `<span class="sticker ${cls}" style="--k:${(Math.sqrt(r) * size).toFixed(3)};--ratio:${r.toFixed(4)};--corner:${corner};--art:url('${src}')" aria-hidden="true"><img class="front" src="${src}" alt="" width="${w}" height="${h}" draggable="false"><span class="fold"><span class="paper"></span></span></span>`;
+  }
+  const own = u => S.paths ? u.replace('https://remikarlin.com', '') : u; // the lab has no copy of the large files, so there they come from the site
+  const heading = (o, name) => `<h1 class="ttl">${S.name === 'sticker' && o.sk ? `<span class="sr">${esc(name)}</span>${sticker(o, 1, 'top')}` : esc(name)}</h1>`;
+  // the first sentence or two stands next to the headline, the rest further down
+  function split(text, lead = 230) {
+    const a = clean(text).split(/(?<=[.!?])\s+(?=[A-Z])/), rest = []; let n = 1;
+    while (n < a.length && a.slice(0, n + 1).join(' ').length <= lead) n++;
+    for (let i = n; i < a.length; i += 2) rest.push(a.slice(i, i + 2).join(' '));
+    if (rest.length > 1 && rest.at(-1).length < 90) rest.push(rest.splice(-2).join(' '));
+    return { lead: a.slice(0, n).join(' '), rest };
+  }
+  const lede = (head, text) => `<div class="lede rv"><h2>${esc(clean(head))}</h2><p>${esc(split(text).lead)}</p></div>`;
+  function notes(text, rows, links = '') {
+    const { rest } = split(text), work = rest.length ? `<div class="work"><h2 class="lab">The work</h2>${rest.map(t => `<p>${esc(t)}</p>`).join('')}</div>` : '';
+    return `<section class="notes rv${work ? '' : ' bare'}" aria-label="Notes and credits">${work}${facts(rows, links && `<div class="links">${links}</div>`)}</section>`;
+  }
+  // one film: a silent preview, and the whole film with its sound in the same frame when it is asked for
+  const PLAY = 'M6 3l14 9-14 9V3z';
+  function filmFig(f, x, words) {
+    const d = x || { ar: 1.778 }, name = esc(clean(f.title)), full = f.yt ? ` data-yt="${esc(f.yt)}"` : d.full ? ` data-full="${esc(own(d.full))}"` : '';
+    const pre = d.big ? `<video muted loop playsinline preload="none" poster="${own(d.poster)}" src="${own(d.big)}" aria-hidden="true" tabindex="-1"></video>` : '';
+    const btn = full ? `<button class="watch" aria-label="Watch ${name}"><span class="wf glass">${icon(PLAY)}Watch film</span></button>` : d.soon ? '<span class="wf glass soon">Full film coming soon</span>' : '';
+    return `<figure class="film" style="--ar:${d.ar}"><div class="fr" data-name="${name}"${full}>${pre}${btn}</div>${words || d.d ? `<figcaption><h3>${name}</h3>${f.sec ? `<span>${time(f.sec)}</span>` : ''}${d.d ? `<p>${esc(clean(d.d))}</p>` : ''}</figcaption>` : ''}</figure>`;
   }
   // wide films in pairs (an odd one first, alone), tall ones up to three in a row
   function filmRows(a) {
     const wide = a.filter(f => f.ar >= .95), tall = a.filter(f => f.ar < .95), rows = [];
     if (wide.length % 2) rows.push(wide.slice(0, 1)); for (let i = wide.length % 2; i < wide.length; i += 2) rows.push(wide.slice(i, i + 2));
     for (let i = 0; i < tall.length; i += 3) rows.push(tall.slice(i, i + 3));
-    return rows.map(r => `<div class="films${r[0].ar < .95 ? ' tall' : r.length === 1 ? ' one' : ''}">${r.map(f => f.html).join('')}</div>`).join('');
+    return rows.map(r => `<div class="films rv${r[0].ar < 1.2 ? ' small' : ''}">${r.map(f => f.html).join('')}</div>`).join('');
   }
-  function gallery(c, p) {
-    const total = c.gal.reduce((n, g) => n + g.ar.length, 0);
-    return c.gal.map(g => {
-      const n = g.ar.length; if (!n) return '';
-      const process = g.title === 'Creative process' && c.process;
-      const head = process ? `<div class="proc"><h2>Creative process</h2><p>${esc(clean(c.process))}</p></div>` : `<h2>${esc(clean(g.title))}</h2>`;
-      const rows = `<div class="just" style="--row:${phone ? (n <= 2 ? 240 : 120) : n <= 2 ? 440 : n <= 6 ? 300 : 220}px">${g.ar.map((a, k) => `<button class="shot" data-i="${g.from_ + k}" style="--ar:${a}" aria-label="${esc(clean(p.full || p.title))}, ${esc(clean(g.title))}, picture ${k + 1} of ${n}. Open large"><img alt=""></button>`).join('')}</div>`;
-      return `<section class="shots">${head}${rows}${g.title === 'Mood board' && p.board ? `<p>${out(p.board, 'Open the mood board in Milanote', 'pill glass')}</p>` : ''}</section>`;
+  // pictures in rows of equal height. `fill` is how wide a row gets, in heights: 3 is two 3:2 pictures side by side
+  function shotRows(a, fill) {
+    const want = [].concat(fill), rows = []; let row = [], sum = 0;
+    for (const s of a) { row.push(s); sum += s.ar; if (sum >= want[rows.length % want.length] - .05) { rows.push(row); row = []; sum = 0 } }
+    if (row.length) { if (rows.length && sum < 1.4) rows.at(-1).push(...row); else rows.push(row) } // what is left joins the last row rather than standing alone at a giant size
+    return rows;
+  }
+  function gallery(c, p, cover) {
+    return c.gal.map((g, i) => {
+      const name = esc(clean(g.title)), n = g.ar.length, a = g.ar.map((ar, k) => ({ ar, k })).slice(cover && !i ? 1 : 0); if (!a.length) return '';
+      const head = g.title === 'Creative process' && c.process ? `<div class="lede small rv"><h2>Creative process</h2><p>${esc(clean(c.process))}</p></div>` : `<h2 class="lab">${name}</h2>`;
+      const rows = shotRows(a, a.length > 12 ? [3, 4.5] : a.length === 10 ? [3, 4.5] : a.length === 9 ? [3.4, 3.4, 3.4, 5.2] : 2.4).map(r => {
+        const wide = r.reduce((t, s) => t + s.ar, 0), whole = Math.max(wide, wide < 1.4 ? 1.9 : 0);
+        return `<div class="row rv">${r.map(s => `<button class="shot${s.ar > 1.2 ? ' wd' : ''}" data-i="${g.from_ + s.k}" style="--ar:${s.ar};--part:${(s.ar / whole).toFixed(4)}" aria-label="${esc(clean(p.full || p.title))}, ${name}, picture ${s.k + 1} of ${n}. Open large"><img alt=""></button>`).join('')}</div>`;
+      }).join('');
+      return `<section class="shots${a.length > 9 ? ' long' : ''}">${head}${rows}${g.title === 'Mood board' && p.board ? `<p>${out(p.board, 'Open the mood board in Milanote', 'pill glass')}</p>` : ''}</section>`;
     }).join('');
   }
   function projectHTML(p) {
     if (dev.has(p.id)) return dev.one(p.id);
-    const c = CONTENT[p.id], name = clean(p.full || p.title);
-    const h1 = `<h1>${S.name === 'sticker' && p.sticker ? `<img src="${p.sticker}" alt="${esc(name)}">` : esc(name)}</h1>`;
-    if (!c) { // development and photo projects
+    const c = CONTENT[p.id], name = clean(p.full || p.title), h1 = heading(p, name);
+    if (!c) { // a project without a page of its own words
       const media = p.media.map((m, n) => `<figure class="plain">${m.l ? `<video muted loop playsinline controls preload="none" poster="${m.img}" src="${m.l}" aria-label="${esc(name)}, clip ${n + 1}"></video>` : `<img src="${m.img}" alt="${esc(name)}, picture ${n + 1}">`}</figure>`);
-      return `${h1}<div class="intro"><div></div><p>${esc(p.about)}${p.url ? `<br><br>${out(p.url, p.link)}` : ''}</p>${facts([['Year', esc(p.year)], ['Role', p.roles.map(esc).join('<br>')]])}</div>${media[0]}${media.length > 1 ? `<div class="pair">${media.slice(1).join('')}</div>` : ''}`;
+      return `${h1}${media[0]}${lede(p.headline || name, p.about)}${media.length > 1 ? `<div class="pair">${media.slice(1).join('')}</div>` : ''}${notes(p.about, [['Year', esc(p.year)], ['Role', p.roles.map(esc).join('<br>')]], p.url ? out(p.url, p.link, 'pill glass') : '')}`;
     }
     const credits = { ...(p.client && { Client: p.client }), ...(p.year && { Year: p.year }), ...(p.loc && { Location: p.loc }), ...c.credits };
-    const rows = Object.entries(credits).sort(([a], [b]) => (ORDERED.indexOf(a) + 99) % 99 - (ORDERED.indexOf(b) + 99) % 99).map(([k, v]) => [k, esc(clean(v))]);
+    const rows = Object.entries(credits).sort(([a], [b]) => (ORDERED.indexOf(a) + 99) % 99 - (ORDERED.indexOf(b) + 99) % 99).map(([k, v]) => [k, esc(clean(v)).replace(/ · /g, '&nbsp;· ')]);
     if (p.agency) rows.unshift(['Agency', `<button class="link" data-go="agency">${esc(p.agency)} · Paris · Jan–Jun 2026</button>`]);
     const links = (c.links || []).map(l => out(l.url, l.label, 'pill glass')).join('') + (c.insta ? out(c.insta, 'Instagram', 'pill glass') : '');
-    const intro = `<div class="intro"><h2>${esc(clean(p.headline || c.sub))}${p.headline && c.sub ? `<small>${esc(clean(c.sub))}</small>` : ''}</h2><p>${esc(clean(c.text))}</p>${facts(rows, links)}</div>`;
-    const a = c.films.map((f, n) => ({ ar: p.fx?.[n]?.ar || 1.778, html: filmFig(f, p.fx?.[n], p) })), [first, ...rest] = a;
-    let top = intro;
+    const intro = lede(p.headline || c.sub, c.text), end = notes(c.text, rows, links);
+    const a = c.films.map((f, n) => ({ ar: p.fx?.[n]?.ar || 1.778, html: filmFig(f, p.fx?.[n], c.films.length > 1) })), [first, ...rest] = a;
     if (first) {
-      if (a.length > 1 && a.every(f => f.ar < .95)) top = filmRows(a) + intro;
-      else if (first.ar < .95) top = `<div class="split">${first.html}${intro}</div>` + filmRows(rest);
-      else top = `<div class="films one first">${first.html}</div>${intro}` + filmRows(rest);
+      const top = a.length > 1 && a.every(f => f.ar < .95) ? filmRows(a) + intro : first.ar < .95 ? `<div class="split">${first.html}${intro}</div>${filmRows(rest)}` : first.html + intro + filmRows(rest);
+      return h1 + top + gallery(c, p) + end;
     }
-    return h1 + top + gallery(c, p);
+    if (p.cover) return `${h1}<button class="shot cover" data-i="0" style="--ar:${c.gal[0].ar[0]}" aria-label="${esc(name)}, ${esc(clean(c.gal[0].title))}, picture 1 of ${c.gal[0].ar.length}. Open large"><img src="${own(p.cover)}" alt=""></button>${intro}${gallery(c, p, true)}${end}`;
+    return h1 + gallery(c, p) + intro + end; // pictures only: they take the film's place
   }
   function agencyHTML() {
     const c = CONTENT['havas-play'], A = AGENCY, group = (ids, label, cls) => { const a = ids.filter(id => !S.off[id]).map(byId); return a.length ? `<section class="group"><h2>${esc(label)}</h2><div class="cards ${cls}">${a.map(p => card(p, A.subs[p.id])).join('')}</div></section>` : '' };
-    const rows = Object.entries({ Agency: 'Havas Play', Year: A.year, Location: A.loc, ...c.credits }).map(([k, v]) => [k, esc(clean(v))]);
-    return `<h1><img src="${A.sticker}" alt="${esc(A.title)}, agency work"></h1><div class="intro"><h2>${esc(A.headline)}<small>${esc(clean(c.sub))}</small></h2><p>${esc(clean(c.text))}</p>${facts(rows)}</div>${group(A.main, A.mainLabel, 'big')}${group(A.also, A.alsoLabel, 'small')}`;
+    const rows = Object.entries({ Agency: 'Havas Play', Year: A.year, Location: A.loc, ...c.credits }).map(([k, v]) => [k, esc(clean(v)).replace(/ · /g, '&nbsp;· ')]);
+    return `${heading(A, A.title + ', agency work')}${lede(A.headline, c.text)}${group(A.main, A.mainLabel, 'big')}${group(A.also, A.alsoLabel, 'small')}${notes(c.text, rows)}`;
   }
   function allHTML() {
     const group = (a, label, cls = '', sub = () => '', clips = () => '') => a.length ? `<section class="group"><h2>${label}</h2><div class="cards ${cls}">${a.map(p => card(p, [p.year, p.loc, sub(p)].filter(Boolean).join(', '), clips(p))).join('')}</div></section>` : '';
@@ -481,27 +510,37 @@ window.Site = function (root, S, on) {
   }
   // where "Next" leads: along the list the page was opened from
   function after(p) {
-    const from = trail.at(-1)?.type || view.from, a = p.id.startsWith('havas-') && from !== 'all' && (from === 'agency' || p.page === 'agency') ? havas() : from === 'all' ? [...others(), ...travels()] : p.page === 'agency' ? havas() : list(isWork(page) || page === 'dev' ? page : p.page).includes(p) ? list(isWork(page) || page === 'dev' ? page : p.page) : list(p.page);
+    const from = trail.at(-1)?.type || view.from, films = [...others(), ...travels()], here = list(isWork(page) || page === 'dev' ? page : p.page), its = list(p.page);
+    const a = p.id.startsWith('havas-') && from !== 'all' && (from === 'agency' || p.page === 'agency') || p.page === 'agency' && from !== 'all' ? havas() : from === 'all' ? films : here.includes(p) ? here : its.includes(p) ? its : films;
     const n = a[(a.indexOf(p) + 1) % a.length]; return n && n !== p ? n : null;
   }
 
   function render(v) {
     free(); view = v;
-    const p = v.type === 'project' ? byId(v.id) : null, nx = p && after(p);
-    const body = p ? projectHTML(p) : agencyHTML();
-    sheet.innerHTML = `<article class="pp ${v.type}${p && dev.has(p.id) ? ' wide' : ''}"><button class="back glass">${icon(BACK)}Back</button>${body}${nx ? `<button class="nx"><span><small>Next</small>${esc(clean(nx.full || nx.title))}</span>${icon('M5 12h14M12 5l7 7-7 7')}</button>` : ''}</article>`;
+    const p = v.type === 'project' ? byId(v.id) : null, nx = p ? after(p) : others()[0];
+    const body = p ? projectHTML(p) : agencyHTML(), wide = p && dev.has(p.id), name = nx && clean(nx.full || nx.title);
+    const foot = nx ? `<section class="nxt" aria-label="Next project"><h2 class="lab">Next project</h2><button class="nx">${S.name === 'sticker' && nx.sk ? `<span class="sr">${esc(name)}</span>${sticker(nx, 1.32)}` : `<b>${esc(name)}</b>`}</button></section>` : '';
+    sheet.innerHTML = `<article class="pp ${v.type}${wide ? ' wide' : ' show'}"><button class="back glass">${icon(BACK)}Back</button>${body}${foot}</article>`;
     sheet.setAttribute('aria-label', p ? clean(p.full || p.title) : 'Agency work'); sheet.scrollTop = 0; open = { id: p ? p.id : 'havas-play' };
     sheet.querySelector('.back').onclick = back;
-    const n = sheet.querySelector('.nx'); if (n) n.onclick = () => { render({ type: 'project', id: nx.id, from: v.from }); note({ p: page, v: { type: 'project', id: nx.id } }, true); focusBack() };
+    const n = sheet.querySelector('.nx'); if (n) n.onclick = () => fly(n, () => { render({ type: 'project', id: nx.id, from: v.from }); note({ p: page, v: { type: 'project', id: nx.id } }, true); focusBack() });
     sheet.querySelector('[data-go=agency]')?.addEventListener('click', () => step({ type: 'agency' }, '[data-go=agency]'));
     for (const b of sheet.querySelectorAll('.card')) { b.onclick = () => step({ type: 'project', id: b.dataset.id }, `.card[data-id="${b.dataset.id}"]`); preview(b) }
     for (const b of sheet.querySelectorAll('.shot')) b.onclick = () => large(b);
+    for (const b of sheet.querySelectorAll('.watch')) b.onclick = () => roll(b.parentNode);
     if (p && dev.has(p.id)) dev.wire(sheet); hang(p); watch(); bend();
+  }
+  // the next project's sticker moves up to become the title of the page it opens
+  function fly(b, go) {
+    const from = b.querySelector('.sticker'); if (!from || !document.startViewTransition || calm) return go();
+    from.style.viewTransitionName = 'project-sticker'; let to = null;
+    const t = document.startViewTransition(() => { go(); to = sheet.querySelector('.sticker.top'); if (to) { to.classList.add('still'); to.style.viewTransitionName = 'project-sticker' } });
+    t.ready.catch(() => { }); t.finished.catch(() => { }).then(() => { if (to) to.style.viewTransitionName = '' });
   }
   const focusBack = () => setTimeout(() => sheet.querySelector('.back')?.focus({ preventScroll: true }), 60);
   function enter(v, now, past) { // from outside the sheet
     if (!past) note({ p: page, v: { type: v.type, id: v.id } });
-    sheet.classList.toggle('now', !!now); trail = []; hover(null); render(v); sheet.classList.add('on'); sheet.inert = false; works.inert = true; films(); bend(); if (!(now && past)) focusBack();
+    sheet.classList.toggle('now', !!now); trail = []; hover(null); render(v); sheet.querySelector('.sticker.top')?.classList.add(now ? 'still' : 'late'); sheet.classList.add('on'); sheet.inert = false; works.inert = true; films(); bend(); if (!(now && past)) focusBack();
   }
   function step(v, key) { trail.push({ ...view, y: sheet.scrollTop, key }); render(v); note({ p: page, v: { type: v.type, id: v.id } }); sheetPlay(); focusBack() } // one level further in
   function back() { // with an address, a step back is the browser's own
@@ -511,11 +550,11 @@ window.Site = function (root, S, on) {
   }
   function stepBack() {
     const v = trail.pop(); if (!v) return closeProject();
-    render(v); sheet.scrollTop = v.y; sheetPlay(); setTimeout(() => sheet.querySelector(v.key)?.focus({ preventScroll: true }), 60);
+    render(v); sheet.querySelector('.sticker.top')?.classList.add('still'); sheet.scrollTop = v.y; sheetPlay(); setTimeout(() => sheet.querySelector(v.key)?.focus({ preventScroll: true }), 60);
   }
   const project = p => { if (!p) return; if (p.id === 'havas-play') return enter({ type: 'agency' }); enter({ type: 'project', id: p.id }) };
   function closeProject(now, stay) {
-    if (!open) return; shut(true); open = view = null; trail = []; sheet.inert = true; works.inert = false; if (worn && !now && !stay) { for (const v of sheet.querySelectorAll('video')) v.pause(); films(); return wipe() }
+    if (!open) return; shut(true); cutFilm(); open = view = null; trail = []; sheet.inert = true; works.inert = false; if (worn && !now && !stay) { for (const v of sheet.querySelectorAll('video')) v.pause(); films(); return wipe() }
     worn = false; sheet.classList.remove('on'); sheet.style.clipPath = ''; root.classList.remove('pull');
     for (const v of sheet.querySelectorAll('video')) v.pause();
     setTimeout(() => { if (!open) { free(); sheet.textContent = '' } }, now ? 0 : 820); films();
@@ -530,15 +569,31 @@ window.Site = function (root, S, on) {
     const end = () => { v?.remove(); v = null };
     b.addEventListener('pointerenter', e => e.pointerType !== 'touch' && go_()); b.addEventListener('pointerleave', end); b.addEventListener('focus', () => b.matches(':focus-visible') && go_()); b.addEventListener('blur', end);
   }
-  // the clips on a page run silently while they are on screen (computers); on a phone only a tap starts one
-  const inView = new Set();
+  // The previews on a page run silently, one at a time: with two, Chrome drops the whole page from 60 frames a second to 30.
+  // It is the film under the cursor, else the one nearest the middle of the screen. On a phone nothing plays until it is tapped.
+  const inView = new Set(); let pointed = null;
   function sheetPlay() {
-    const on = !!open && auto() && S.play !== 'never';
-    for (const v of sheet.querySelectorAll('video[controls]')) { if (on && inView.has(v)) v.play().catch(() => { }); else if (!v.paused && (!open || !live || document.hidden || v.muted)) v.pause() }
+    const on = !!open && auto() && S.play !== 'never', box = sheet.getBoundingClientRect(), mid = box.top + box.height / 2;
+    const away = f => { const r = f.getBoundingClientRect(); return Math.abs((r.top + r.bottom) / 2 - mid) };
+    const pick = !on ? null : inView.has(pointed) ? pointed : [...inView].sort((a, b) => away(a) - away(b))[0];
+    for (const f of sheet.querySelectorAll('.fr')) { const v = f.querySelector('video:not(.whole)'); if (!v) continue; if (f === pick && !f.classList.contains('on')) v.play().catch(() => { }); else v.pause() }
+    if (!on) for (const v of sheet.querySelectorAll('.plain video')) if (!open || v.muted) v.pause();
+  }
+  // the whole film, in the frame its preview was in. One at a time
+  function cutFilm() { for (const f of sheet.querySelectorAll('.fr.on')) { f.querySelector('.whole').remove(); f.classList.remove('on') } }
+  function roll(f) {
+    cutFilm(); const yt = f.dataset.yt, w = el(yt ? 'iframe' : 'video'); w.className = 'whole';
+    if (yt) { w.title = f.dataset.name; w.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen'; w.allowFullscreen = true; w.referrerPolicy = 'strict-origin-when-cross-origin'; w.src = `https://www.youtube-nocookie.com/embed/${yt}?rel=0&autoplay=1&playsinline=1` }
+    else { w.controls = w.autoplay = w.playsInline = true; w.setAttribute('controlslist', 'nodownload'); w.setAttribute('aria-label', f.dataset.name); w.poster = f.querySelector('video')?.poster || ''; w.src = f.dataset.full }
+    f.append(w); f.classList.add('on'); sheetPlay(); w.focus({ preventScroll: true }); if (!yt) w.play().catch(() => { });
   }
   function watch() {
-    inView.clear(); clips = new IntersectionObserver(es => { for (const e of es) { const v = e.target; if (e.intersectionRatio > .5) { inView.add(v); if (auto() && S.play !== 'never') v.play().catch(() => { }) } else { inView.delete(v); v.pause() } } }, { root: sheet, threshold: [0, .6] });
-    for (const v of sheet.querySelectorAll('video[controls]')) clips.observe(v);
+    inView.clear(); pointed = null; clips = new IntersectionObserver(es => {
+      for (const e of es) { const t = e.target; if (t.classList.contains('rv')) { if (e.isIntersecting) { t.classList.add('in'); clips.unobserve(t) } } else if (e.intersectionRatio >= .29) inView.add(t); else inView.delete(t) }
+      sheetPlay();
+    }, { root: sheet, threshold: [0, .3, .5, .7, .85, 1] });
+    for (const f of sheet.querySelectorAll('.fr')) { clips.observe(f); f.onpointerenter = e => { if (e.pointerType !== 'touch') { pointed = f; sheetPlay() } }; f.onpointerleave = () => { pointed = null } }
+    for (const r of sheet.querySelectorAll('.rv')) clips.observe(r);
   }
   // gallery pictures come packed in one file; each is unpacked as it nears the view and freed when the page goes
   const url = i => blobs[i] ||= URL.createObjectURL(new Blob([Uint8Array.from(atob(pics[i]), c => c.charCodeAt(0))], { type: 'image/webp' }));
@@ -547,7 +602,7 @@ window.Site = function (root, S, on) {
     fetch(`g/${p.id}.json`).then(r => r.json()).then(a => {
       if (k !== gen) return; pics = a;
       seen = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.firstChild.src = url(+e.target.dataset.i); seen.unobserve(e.target) } }, { root: sheet, rootMargin: '600px' });
-      shots.forEach(s => seen.observe(s));
+      for (const s of shots) if (!s.firstChild.getAttribute('src')) seen.observe(s);
     }).catch(() => { });
   }
   function free() { gen++; dev.unwire(sheet); shut(true); seen?.disconnect(); clips?.disconnect(); blobs.forEach(u => u && URL.revokeObjectURL(u)); blobs = []; pics = null }

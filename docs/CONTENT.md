@@ -70,7 +70,7 @@ Change a thumbnail later: `node scripts/add-project.mjs set-thumbnail halatia /p
 
 ## The project pages
 
-Every project page is made from its entry: sticker, films, text, facts, galleries. The line next to the text is the `subtitle`. For a better one, add the slug to `data/project-pages.json` with a `headline`, then run `python3 scripts/from-lab.py`. Phones never play a film by themselves.
+Every project page is made from its entry: sticker, films, text, facts, galleries. The first film is shown large with a silent preview, and "Watch film" plays the whole film with its sound in the same frame, from YouTube or from `public/videos/full/`. A project without films opens on its first picture. The first two or so sentences of `description` stand next to the headline and the rest goes under "The work". To try YouTube films on your own computer, open the site at `localhost`, not `127.0.0.1`: YouTube refuses films with licensed music there. The line next to the text is the `subtitle`. For a better one, add the slug to `data/project-pages.json` with a `headline`, then run `python3 scripts/from-lab.py`. Phones never play a film by themselves.
 
 ## Agency work and the Havas hub
 
