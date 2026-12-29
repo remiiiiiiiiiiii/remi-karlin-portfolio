@@ -14,7 +14,7 @@ subprocess.run([sys.executable, R + 'scripts/site-work.py'], check=True)
 shutil.rmtree(O, ignore_errors=True); os.makedirs(O); os.makedirs(D, exist_ok=True)
 skip = shutil.ignore_patterns('.DS_Store', 'harness.html', '*.md', '__pycache__')
 for d in 'b g m map p s scene v'.split(): shutil.copytree(L + d, O + d, ignore=skip)
-for f in 'projects.js content.js site.js site.css three.module.js nohemi.ttf'.split(): shutil.copy(L + f, O + f)
+for f in 'projects.js content.js photos.js search.js site.js site.css three.module.js nohemi.ttf'.split(): shutil.copy(L + f, O + f)
 for f in 'page.css main.js'.split(): shutil.copy(R + 'site-src/' + f, O + f)
 dev = rd(L + 'dev.js')
 for n in SILENT:

@@ -127,7 +127,7 @@ ${[siteJsonLd, ...(h.ld ?? [])].map((x) => `<script type="application/ld+json">$
 ${page}
 ${list}
 <script>window.TITLES=${json(titles)}</script>
-${["settings", "projects", "content", "dev", "site", "main"].map((f) => `<script src="${f}.js"></script>`).join("\n")}
+${["settings", "projects", "content", "dev", "search", "site", "main"].map((f) => `<script src="${f}.js"></script>`).join("\n")}
 <script type="module" src="scene/host.js"></script>
 </body>
 </html>`;

@@ -330,12 +330,21 @@ window.Site = function (root, S, on) {
   // Every page but the landing one is opened by an object (scene/host.js). The object says how much of the page may be seen.
   let host = null; const hostReady = new Promise(ok => { const start = () => window.Host(root, S, { mark: on.mark, save: on.save, open: (p, by) => p === 'squeegee' ? pull() : go(p, false, by), about: () => toAbout(), project: (id, b) => { opener = b; project(byId(id)) } }).then(h => { host = h; host.size(W, H); wireBook(); ok() }); window.Host ? start() : addEventListener('host', start, { once: true }) });
   let via = 'photo'; const thing = p => p === 'photo' ? via : p; // Photography opens with the Olympus or with the Sony. Back plays the one that opened it
-  const photoOff = () => { const f = $('#photo'); f.classList.remove('on'); f.style.display = 'none' }; // display none also stops the map drawing
+  // the search (search.js): on the map the photos that match grow and the rest shrink, on a phone only the ones that match are shown
+  let scores = null; const cell = (src, ar, alt = '') => `<img src="${src}" alt="${esc(alt)}" loading="lazy" style="aspect-ratio:${ar}">`;
+  const tellMap = () => $('#photo iframe')?.contentWindow.postMessage({ scores }, '*');
+  function cols() {
+    const b = $('#photo .cols div'); if (!b) return; if (!scores) return void (b.innerHTML = PHOTOS.map(p => cell(p.img, p.ar)).join(''));
+    const { photos, SHOWN } = PHOTO_SEARCH, own = i => S.paths ? '/images/photography/small/' + photos[i].f : PHOTOS.find(p => p.img === `p/${i}.webp`)?.img;
+    b.innerHTML = photos.map((p, i) => i).filter(i => scores[i] >= SHOWN && own(i)).sort((a, z) => scores[z] - scores[a] || a - z).map(i => cell(own(i), photos[i].ar, photos[i].alt)).join(''); b.parentNode.scrollTop = 0;
+  }
+  const find = window.Search($('#find'), { isPhone: () => phone, calm, on: { size: () => bend(), scores(s) { scores = s && Array.from(s); phone ? cols() : tellMap() } } });
+  const photoOff = () => { const f = $('#photo'); f.classList.remove('on'); f.style.display = 'none'; find.close() }; // display none also stops the map drawing
   function photoOn() {
     const f = $('#photo'); f.style.display = 'block';
-    if (phone) { if (!f.querySelector('.cols')) { f.querySelector('iframe')?.remove(); f.append(el('div', 'cols', '<div>' + PHOTOS.map(p => `<img src="${p.img}" alt="" style="aspect-ratio:${p.ar}">`).join('') + '</div>')) } }
-    else if (!f.querySelector('iframe')) { f.querySelector('.cols')?.remove(); const i = el('iframe'); i.title = 'Photo map'; i.src = 'map/index.html'; f.prepend(i) }
-    void f.offsetWidth; f.classList.add('on'); bend();
+    if (phone) { if (!f.querySelector('.cols')) { f.querySelector('iframe')?.remove(); f.prepend(el('div', 'cols', '<div></div>')); cols() } }
+    else if (!f.querySelector('iframe')) { f.querySelector('.cols')?.remove(); const i = el('iframe'); i.title = 'Photo map'; i.src = 'map/index.html'; i.onload = () => scores && tellMap(); f.prepend(i) }
+    void f.offsetWidth; f.classList.add('on'); find.open(); bend();
   }
   // the Development page (dev.js)
   const devBox = $('#dev'); let devOn = false;
@@ -684,6 +693,7 @@ window.Site = function (root, S, on) {
       else if (e.key === 'Tab') { e.preventDefault(); const k = [...big.querySelectorAll('button')]; k[(k.indexOf(document.activeElement) + (e.shiftKey ? k.length - 1 : 1)) % k.length].focus() }
       return }
     if (e.key === 'Escape' && !skip()) { if (open) { e.preventDefault(); back() } else if (page !== 'home') { e.preventDefault(); go('home') } }
+    if (e.key === '/' && page === 'photo' && !open && !e.metaKey && !e.ctrlKey && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); find.focus() }
     if (page === 'art' && !open && !flatBook() && /^Arrow(Left|Right)$/.test(e.key) && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); host.T.art.o.turn(e.key === 'ArrowLeft' ? -1 : 1); host.wake() }
   });
 

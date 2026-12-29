@@ -170,6 +170,10 @@ photos = [dict(img=f'p/{f}', ar=ar('p/' + f)) for f in sorted((f for f in os.lis
 dump = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':'))
 open(L + 'projects.js', 'w', encoding='utf-8').write('window.PROJECTS=' + dump(out).replace('},{"id"', '},\n{"id"') + ';\n' + ''.join(f'window.{k}={dump(v)};\n' for k, v in extra.items()) + 'window.PHOTOS=' + json.dumps(photos) + ';\n')
 open(L + 'content.js', 'w', encoding='utf-8').write('window.CONTENT=' + dump(content).replace('},"', '},\n"') + ';\n')
+# what the search on the photography page needs: the search itself (lib/photo-search.ts, without its types) and what is known about each photo
+js = subprocess.run(['node', '-e', 'const ts=require("typescript"),fs=require("fs");process.stdout.write(ts.transpileModule(fs.readFileSync("lib/photo-search.ts","utf8"),{compilerOptions:{target:"ES2022",module:"ESNext"}}).outputText)'], cwd=R, capture_output=True, text=True, check=True).stdout.replace('export ', '')
+known = [{'f': p['src'].split('/')[-1], 'ar': round(p['ar'], 3), **{k: p[k] for k in ('alt', 'at', 'cam', 'film', 'section', 'group', 'words', 'pal')}} for p in J('data/photo-map.json')['photos']]
+open(L + 'photos.js', 'w', encoding='utf-8').write('// Made by scripts/site-work.py from lib/photo-search.ts and data/photo-map.json.\nwindow.PHOTO_SEARCH = (() => {\n' + js + f'\nreturn {{ photos: {dump(known)}, SHOWN, textScores, colourScores, combine }};\n}})();\n')
 json.dump(dict(sorted(MADE.items())), open(R + 'site-src/made.json', 'w'), indent=1)
 print(len(out), 'projects on the site')
 for n in notes: print('NOTE:', n)

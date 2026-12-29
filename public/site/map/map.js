@@ -14,7 +14,7 @@ window.PhotoMap = function (canvas, DATA, S, A, on) {
   let TW = 1, TH = 1, PW = 1, PH = 1, M = 0, unit = 118, near = [];
   // per copy of a photo: rest place, spring offset from it, growth, dimming, and their speeds
   let bx = F(0), by = F(0), ox = F(0), oy = F(0), gs = F(0), dm = F(0), vx = F(0), vy = F(0), vs = F(0), vd = F(0), tx = F(0), ty = F(0), ts = F(0), td = F(0), X = F(0), Y = F(0), Z = F(0), QX = F(0), QY = F(0), QZ = F(0), PM = F(0), RX = F(0), RY = F(0), lift = F(0), vl = F(0), born = F(0);
-  function relaxTile(x, y, hw, hh, pin, rounds) {
+  function relaxTile(x, y, hw, hh, pin, rounds, mass) {
     const HX = TW / 2, HY = TH / 2; let left = 0; relaxTile.done = false;
     for (let r = 0; r < rounds; r++) {
       left = 0; let moved = false;
@@ -23,7 +23,7 @@ window.PhotoMap = function (canvas, DATA, S, A, on) {
         const g = (gapOf[i] + gapOf[j]) / 2; let dx = x[j] - x[i]; if (dx > HX) dx -= TW; else if (dx < -HX) dx += TW; const u = hw[i] + hw[j] + g - Math.abs(dx); if (u <= 0) continue;
         let dy = y[j] - y[i]; if (dy > HY) dy -= TH; else if (dy < -HY) dy += TH; const v = hh[i] + hh[j] + g - Math.abs(dy); if (v <= 0) continue;
         if (pin[i] && pin[j]) continue; moved = true; if (Math.min(u, v) > g * .4) left++;
-        const mi = pin[i] ? 0 : pin[j] ? 1 : .5, mj = 1 - mi;
+        const mi = pin[i] ? 0 : pin[j] ? 1 : mass ? hw[j] * hh[j] / (hw[i] * hh[i] + hw[j] * hh[j]) : .5, mj = 1 - mi;
         if (u < v) { const p = dx < 0 ? -u : u; x[i] -= p * mi; x[j] += p * mj } else { const p = dy < 0 ? -v : v; y[i] -= p * mi; y[j] += p * mj }
       }
       if (!moved) { relaxTile.done = true; break }
@@ -41,7 +41,7 @@ window.PhotoMap = function (canvas, DATA, S, A, on) {
   }
   // the next set of sizes and places is worked out a little every frame, so opening a photo never waits for it
   function plan() {
-    job = null; if (!S.mix || arrange || reduce.matches || !M) return; const pos = A.pos[S.group] || {}, was = Int16Array.from(rank), j = { rank: new Int16Array(N), w: F(N), hw: F(N), hh: F(N), x: F(N), y: F(N), pin: new Uint8Array(N), rounds: 0, ready: false };
+    job = null; if (!S.mix || score || arrange || reduce.matches || !M) return; const pos = A.pos[S.group] || {}, was = Int16Array.from(rank), j = { rank: new Int16Array(N), w: F(N), hw: F(N), hh: F(N), x: F(N), y: F(N), pin: new Uint8Array(N), rounds: 0, ready: false };
     deal(j.rank); rank.set(j.rank); for (let i = 0; i < N; i++) j.w[i] = unit * scaleOf(i) * Math.sqrt(P[i].ar / 1.5); rank.set(was);
     for (let i = 0; i < N; i++) { j.hw[i] = A.hide[i] ? -1e5 : j.w[i] / 2; j.hh[i] = A.hide[i] ? -1e5 : j.w[i] / P[i].ar / 2; j.pin[i] = i in pos ? 1 : 0; const k = j.pin[i] ? 0 : .35; j.x[i] = bx[i] + wrap(hx[i] - bx[i], TW) * k; j.y[i] = by[i] + wrap(hy[i] - by[i], TH) * k }
     job = j;
@@ -53,8 +53,59 @@ window.PhotoMap = function (canvas, DATA, S, A, on) {
     for (let m = 0; m < M; m++) { const i = m % N, k = bw[i] / job.w[i], sx = wrap(job.x[i] - x0[i], TW), sy = wrap(job.y[i] - y0[i], TH); bx[m] += sx; by[m] += sy; ox[m] -= sx; oy[m] -= sy; gs[m] *= k; vs[m] *= k; Z[m] *= k; QZ[m] *= k }
     rank.set(job.rank); for (let i = 0; i < N; i++) { bw[i] = job.w[i]; bh[i] = bw[i] / P[i].ar; if (base[rank[i]] > .6 && large[i] < 2) large[i]++ } job = null; return true;
   }
-  const nearOf = i => { const d = j => Math.hypot(wrap(bx[j] - bx[i], TW), wrap(by[j] - by[i], TH)); return (S.group === 'colour' ? P[i].nn : [...Array(N).keys()].filter(j => j !== i && group[j] === group[i]).sort((a, b) => d(a) - d(b))).filter(j => !A.hide[j]).slice(0, 14) };
+  /* ---------- search: matches grow, the rest shrink, and the tile draws in so the matches share one screen ---------- */
+  let score = null; const home = { x: F(N), y: F(N), w: F(N), g: F(N), tw: 1, th: 1 }, sim = { on: false, age: 9, rounds: 0, tries: 0 }, goal = { x: 0, y: 0, vx: 0, vy: 0, on: false }, none = new Uint8Array(N), vary = Float32Array.from({ length: N }, () => Math.random());
+  const tightest = () => Math.min(1, Math.max(W / home.tw, H / home.th));
+  function save() { for (let i = 0; i < N; i++) { home.x[i] = bx[i]; home.y[i] = by[i]; home.w[i] = bw[i]; home.g[i] = gapOf[i] } home.tw = TW; home.th = TH }
+  // move a photo's rest place, or change its size, without moving anything on screen: the springs carry it there
+  function shift(i, sx, sy) { if (sx || sy) for (let m = i; m < M; m += N) { bx[m] += sx; by[m] += sy; ox[m] -= sx; oy[m] -= sy } }
+  function resizeTo(i, w) { const k = bw[i] / w; if (k !== 1) for (let m = i; m < M; m += N) { gs[m] *= k; vs[m] *= k; Z[m] *= k; QZ[m] *= k } bw[i] = w; bh[i] = w / P[i].ar }
+  function rescale(tw) { const k = tw / TW; if (Math.abs(k - 1) < 1e-6) return; for (let m = 0; m < M; m++) { const rx = wrap(bx[m] - cam.x, PW), ry = wrap(by[m] - cam.y, PH); bx[m] *= k; by[m] *= k; ox[m] += rx * (1 - k); oy[m] += ry * (1 - k) } TW *= k; TH *= k; PW *= k; PH *= k; cam.x *= k; cam.y *= k; goal.x *= k; goal.y *= k }
+  function match(next) {
+    if (!next && !score) return; const first = !score; if (!M) { score = next && Float32Array.from(next); return }
+    if (focus >= 0) close(); if (first) { job = null; save() } score = next && Float32Array.from(next); retarget(); if (!score) plan();
+  }
+  function retarget() {
+    sim.on = true; sim.age = sim.rounds = sim.tries = 0; cam.thrown = false;
+    if (!score) { goal.on = false; rescale(home.tw); for (let i = 0; i < N; i++) { resizeTo(i, home.w[i]); gapOf[i] = home.g[i]; shift(i, wrap(home.x[i] - bx[i], TW), wrap(home.y[i] - by[i], TH)) } sim.on = false; sim.age = 0; return wake() }
+    let n = 0; for (let i = 0; i < N; i++) n += score[i]; const top = clamp(3.1 * Math.max(n, 1) ** -.25, 1, 2.1), w = F(N), k = F(N), room = () => { let a = 0; for (let i = 0; i < N; i++) a += (w[i] + gapOf[i]) * (w[i] / P[i].ar + gapOf[i]); return a * 1.6 };
+    for (let i = 0; i < N; i++) {
+      const t = clamp((score[i] - .06) / .5, 0, 1), r = Math.sqrt(P[i].ar / 1.5); k[i] = t * t * (3 - 2 * t);
+      w[i] = unit * r * lerp(.34 * (.78 + .44 * vary[i]), top * (.6 + .4 * score[i]) * (.86 + .28 * vary[i]), k[i]); gapOf[i] = lerp(11, clamp(home.g[i], 18, 34), k[i]);
+    }
+    const all = home.tw * home.th, z0 = tightest(); let z = Math.sqrt(room() / all);
+    if (z < z0) { const f = Math.min(1.3, z0 / z); for (let i = 0; i < N; i++) w[i] *= 1 + (f - 1) * k[i]; z = Math.max(z0, Math.sqrt(room() / all)) }
+    if (z > 1) { for (let i = 0; i < N; i++) w[i] /= z; z = 1 }
+    rescale(home.tw * z); for (let i = 0; i < N; i++) resizeTo(i, w[i]); look(); wake();
+  }
+  // the camera goes where most of the matches are, and stays put unless somewhere else is clearly better
+  function look() {
+    const vw = W * .4, vh = H * .36; let bestS = 0, gx = 0, gy = 0;
+    const sum = (x, y) => { let s = 0, ax = 0, ay = 0; for (let j = 0; j < N; j++) if (score[j] > .1) { const dx = wrap(bx[j] - x, TW), dy = wrap(by[j] - y, TH); if (Math.abs(dx) < vw && Math.abs(dy) < vh) { const q = score[j] * score[j]; s += q; ax += dx * q; ay += dy * q } } return [s, ax, ay] };
+    const at = goal.on ? [goal.x, goal.y] : [cam.x, cam.y], [s0, ax0, ay0] = sum(at[0], at[1]); if (s0 > 0) { bestS = s0 * 1.18; gx = at[0] + ax0 / s0; gy = at[1] + ay0 / s0 }
+    for (let i = 0; i < N; i++) if (score[i] > .1) { const [s, ax, ay] = sum(bx[i], by[i]); if (s > bestS) { bestS = s; gx = bx[i] + ax / s; gy = by[i] + ay / s } }
+    if (bestS > 0) { goal.x = cam.x + wrap(gx - cam.x, TW); goal.y = cam.y + wrap(gy - cam.y, TH); goal.on = true }
+  }
+  const simX = F(N), simY = F(N), simW = F(N), simH = F(N);
+  function settle(dt) {
+    if (sim.age < 9) sim.age += dt; if (!sim.on || focus >= 0) return; const z = TW / home.tw, pull = sim.age < .3 ? .05 : 0;
+    for (let i = 0; i < N; i++) { simX[i] = bx[i]; simY[i] = by[i]; simW[i] = bw[i] / 2; simH[i] = bh[i] / 2; if (pull) { simX[i] += wrap(home.x[i] * z - bx[i], TW) * pull; simY[i] += wrap(home.y[i] * z - by[i], TH) * pull } }
+    if (sim.rounds < 70) for (let i = 0; i < N; i++) if (score[i] < .2) simW[i] = simH[i] = -1e5; // the matches find room first
+    relaxTile(simX, simY, simW, simH, none, 14, true); if (sim.rounds < 70) relaxTile.done = false; sim.rounds += 14; for (let i = 0; i < N; i++) shift(i, wrap(simX[i] - bx[i], TW), wrap(simY[i] - by[i], TH));
+    // a small photo caught between larger ones moves to the nearest free gap
+    if (!relaxTile.done && sim.rounds > 110 && sim.rounds < 140) {
+      const hit = (i, x, y) => { for (let j = 0; j < N; j++) if (j !== i) { const g = (gapOf[i] + gapOf[j]) / 2; if (Math.abs(wrap(simX[j] - x, TW)) < simW[i] + simW[j] + g - .5 && Math.abs(wrap(simY[j] - y, TH)) < simH[i] + simH[j] + g - .5) return true } return false };
+      for (let i = 0; i < N; i++) if (score[i] < .2 && hit(i, simX[i], simY[i])) for (let n = 1; n < 700; n++) { const r = 7 * Math.sqrt(n), a = n * 2.39996, x = simX[i] + Math.cos(a) * r, y = simY[i] + Math.sin(a) * r; if (!hit(i, x, y)) { simX[i] = x; simY[i] = y; break } }
+      for (let i = 0; i < N; i++) shift(i, wrap(simX[i] - bx[i], TW), wrap(simY[i] - by[i], TH));
+    }
+    // too tight to come apart: give the photos a little more room, or make them a little smaller
+    if (!pull && !relaxTile.done && sim.rounds > 160 && sim.tries < 14) { sim.rounds = 80; sim.tries++; if (TW < home.tw * .97) rescale(Math.min(home.tw, TW * 1.04)); else for (let i = 0; i < N; i++) resizeTo(i, bw[i] * .96) }
+    if (!pull && (relaxTile.done || sim.rounds > 160)) { sim.on = false; if (goal.on) look() } wake();
+  }
+
+  const nearOf = i => { const d = j => Math.hypot(wrap(bx[j] - bx[i], TW), wrap(by[j] - by[i], TH)); if (score && score[i] > .1) return [...Array(N).keys()].filter(j => j !== i && score[j] > .1).sort((a, b) => d(a) - d(b)).slice(0, 14); return (S.group === 'colour' ? P[i].nn : [...Array(N).keys()].filter(j => j !== i && group[j] === group[i]).sort((a, b) => d(a) - d(b))).filter(j => !A.hide[j]).slice(0, 14) };
   function layout() {
+    sim.on = goal.on = false;
     const R = rng(S.seed * 7919 + 13), u = [], ang = [], jit = [], hw = F(N), hh = F(N), pin = new Uint8Array(N), x = F(N), y = F(N);
     for (let i = 0; i < N; i++) { u[i] = Math.pow(R(), 1.7); ang[i] = R() * 6.283; jit[i] = R() }
     const spin = R() * 6.283, mess = S.mess / 100; unit = S.size;
@@ -86,7 +137,7 @@ window.PhotoMap = function (canvas, DATA, S, A, on) {
       layout.tries = go + 1; if (!relaxTile(x, y, hw, hh, pin, 220) || go === 8) break; size *= 1.07;
     }
     // enough copies of the tile that nobody can see the same place twice at the edges
-    const kx = Math.max(1, Math.ceil((W * 1.25 + 520) / TW)), ky = Math.max(1, Math.ceil((H * 1.25 + 520) / TH)), M0 = M, was = { X, Y, Z, dm, born, RX, RY, gs, lift };
+    const zm = Math.min(1, Math.max(W / TW, H / TH)), kx = Math.max(1, Math.ceil((W * 1.25 + 520) / TW / zm)), ky = Math.max(1, Math.ceil((H * 1.25 + 520) / TH / zm)), M0 = M, was = { X, Y, Z, dm, born, RX, RY, gs, lift };
     PW = kx * TW; PH = ky * TH; M = N * kx * ky; hx.set(x); hy.set(y);
     if (!M0 && S.mix) { cam.x = Math.random() * TW; cam.y = Math.random() * TH } // every visit starts somewhere else
     bx = F(M); by = F(M); ox = F(M); oy = F(M); gs = F(M).fill(1); dm = F(M); vx = F(M); vy = F(M); vs = F(M); vd = F(M); tx = F(M); ty = F(M); ts = F(M).fill(1); td = F(M); X = F(M); Y = F(M); Z = F(M).fill(1); QX = F(M).fill(1e6); QY = F(M).fill(1e6); QZ = F(M).fill(1); PM = F(M).fill(1); RX = F(M); RY = F(M); lift = F(M); vl = F(M); born = F(M).fill(-1); order = [];
@@ -94,7 +145,7 @@ window.PhotoMap = function (canvas, DATA, S, A, on) {
       const i = m % N, c = m / N | 0; bx[m] = x[i] + c % kx * TW; by[m] = y[i] + (c / kx | 0) * TH; order.push(m);
       const o = m < M0 ? m : M0 ? i : -1; if (o >= 0) { X[m] = was.X[o]; Y[m] = was.Y[o]; Z[m] = was.Z[o]; ox[m] = was.RX[o] - wrap(bx[m] - cam.x, PW); oy[m] = was.RY[o] - wrap(by[m] - cam.y, PH); gs[m] = was.gs[o]; lift[m] = was.lift[o]; dm[m] = was.dm[o]; born[m] = was.born[o] } else { X[m] = wrap(bx[m] - cam.x, PW); Y[m] = wrap(by[m] - cam.y, PH) }
     }
-    near = P.map((_, i) => nearOf(i));
+    near = P.map((_, i) => nearOf(i)); if (score) { save(); retarget() }
     if (focus >= M) focus = -1; if (last >= M) last = -1; if (focus >= 0) open(focus, true); plan(); wake();
   }
 
@@ -113,7 +164,7 @@ window.PhotoMap = function (canvas, DATA, S, A, on) {
         ox[m] += x0 - RX[m]; oy[m] += y0 - RY[m]; gs[m] = Z[m] / (1 - shrink(x0, y0, lift[m]));
       } // start from what is on screen, lens included
       lens.a = 0; focus = last = f; full(fi); travel = dwell = 0; aim = -1; from.x = cam.x; from.y = cam.y; cam.thrown = false; cam.px = cam.py = 0; on.focus && on.focus(fi);
-      opened.add(fi); if (opened.size > N * .85) { opened.clear(); large.fill(0) } if (swap()) near[fi] = nearOf(fi); if (!job) plan();
+      if (score) near[fi] = nearOf(fi); goal.on = false; opened.add(fi); if (opened.size > N * .85) { opened.clear(); large.fill(0) } if (swap()) near[fi] = nearOf(fi); if (!job) plan();
     }
     const [pw, ph] = bigSize(fi), w = pw + 2 * side(), h = ph + side() + foot(), R = S.reach, now = [], hw = [], hh = [], px = [], py = [];
     for (let m = 0; m < M; m++) {
@@ -241,13 +292,13 @@ c*=1.-amt*.13*pow(t,7.)*(1.-.6*abs(up));c*=1.-amt*.10*smoothstep(-1.4,-.2,d);o=v
 
   /* ---------- every frame ---------- */
   const lens = { x: 0, y: 0, a: 0, n: 0, st: 0, dx: 1, dy: 0 }, glass = { q: 0, v: 0, x: 0, y: 0, w: 0, h: 0 }; let line = 0, bg = [255, 255, 255], awake = 0, prev = performance.now(), intro = 0, busy = true, slow = 0, drop = 1;
-  const wake = () => { awake = .6 };
+  const wake = () => { awake = Math.max(awake, .6) };
   function damp(a, v, i, to, T, dt) { const w = 2 / T, x = w * dt, e = 1 / (1 + x + .48 * x * x + .235 * x * x * x), c = a[i] - to, t = (v[i] + w * c) * dt; v[i] = (v[i] - w * t) * e; a[i] = to + (c + t) * e }
   function dampO(o, k, v, to, T, dt) { const w = 2 / T, x = w * dt, e = 1 / (1 + x + .48 * x * x + .235 * x * x * x), c = o[k] - to, t = (o[v] + w * c) * dt; o[v] = (o[v] - w * t) * e; o[k] = to + (c + t) * e }
   function frame(now) {
     requestAnimationFrame(frame);
     const raw = (now - prev) / 1000, dt = Math.min(.034, raw); prev = now; if (!W || dt <= 0 || gl.isContextLost()) return;
-    if (awake <= 0 && !queue.length) return; awake -= dt; intro += dt; upload(); work();
+    if (awake <= 0 && !queue.length) return; awake -= dt; intro += dt; upload(); work(); settle(dt);
     // if a machine cannot keep up, draw fewer pixels rather than fewer frames
     slow = lerp(slow, raw > .024 && raw < .2 ? 1 : 0, .04); if (slow > .6 && drop > .5 && intro > 3) { drop = Math.max(.5, drop - .25); slow = 0; size() }
     const live = !arrange, still = reduce.matches, T = still ? .001 : S.glide / 2.6;
@@ -256,11 +307,12 @@ c*=1.-amt*.13*pow(t,7.)*(1.-.6*abs(up));c*=1.-amt*.10*smoothstep(-1.4,-.2,d);o=v
     const mouse = live && ptr.in && ptr.moved && !drag.on, recent = now - ptr.at < 420;
     const z = S.edge / 100, nx = ptr.x / W * 2 - 1, ny = ptr.y / H * 2 - 1, ax = mouse ? clamp((Math.abs(nx) - 1 + z) / z, 0, 1) : 0, ay = mouse ? clamp((Math.abs(ny) - 1 + z) / z, 0, 1) : 0, rim = Math.max(ax, ay);
     // which photo the cursor is caught by; the outermost rim belongs to travelling
-    const zone = S.zone * clamp(1.25 - rim, .35, 1), c = mouse && rim < .95 ? catchAt(ptr.x, ptr.y, zone, aim) : -1, ok = c >= 0 && c !== focus && !A.still[c % N];
-    const calm = ptr.v < 420; if (ok && ptr.v < 1500) full(c % N);
+    const zone = S.zone * clamp(1.25 - rim, .35, 1), c = mouse && rim < .95 ? catchAt(ptr.x, ptr.y, zone, aim) : -1, ok = c >= 0 && c !== focus && !A.still[c % N] && sim.age > .45;
+    const calm = ptr.v < 420; if (ok && ptr.v < 1500) full(c % N); if (goal.on && mouse && recent) goal.on = false;
     // camera
     let flow = 0;
     if (focus >= 0) { dampO(cam, 'x', 'vx', fc.x, T, dt); dampO(cam, 'y', 'vy', fc.y, T, dt) }
+    else if (goal.on && !drag.on) { const x = cam.x, y = cam.y; goal.vx = cam.vx; goal.vy = cam.vy; dampO(cam, 'x', 'vx', goal.x, still ? .001 : .55, dt); dampO(cam, 'y', 'vy', goal.y, still ? .001 : .55, dt); cam.px = cam.py = 0; if (Math.hypot(goal.x - cam.x, goal.y - cam.y) < .3) { cam.vx = cam.vy = 0 } }
     else if (!drag.on) {
       let gx = Math.sign(nx) * ax * ax * S.drift, gy = Math.sign(ny) * ay * ay * S.drift; if (ok && calm && recent) gx = gy = 0;
       if (cam.thrown && Math.hypot(cam.vx, cam.vy) < 90) cam.thrown = false;
@@ -278,7 +330,7 @@ c*=1.-amt*.13*pow(t,7.)*(1.-.6*abs(up));c*=1.-amt*.10*smoothstep(-1.4,-.2,d);o=v
     const le = ease(.022, dt); lens.x += (ptr.x - W / 2 - lens.x) * le; lens.y += (ptr.y - H / 2 - lens.y) * le; const lensOn = mouse && focus < 0; lens.a += ((lensOn ? 1 : 0) - lens.a) * ease(lensOn ? .1 : .07, dt);
     const K = (S.lens - 1) * .6 * lens.a, R = S.reach * .62, R2 = R * R, push = still || !mouse || focus >= 0 ? 0 : S.wake / 100 * 7 * clamp((ptr.v - 500) / 900, 0, 1) * dt;
     const nt = mouse ? lerp(.25, 1, clamp(1 - (closest - S.zone * .5) / 130, 0, 1)) : lens.n; lens.n += (nt - lens.n) * ease(.08, dt);
-    if (closing > 0) closing -= dt; const Tb = still ? .001 : S.shuffling > 0 ? .3 : focus >= 0 ? T : closing > 0 ? Math.min(T, .17) : .2; let move = 0;
+    if (closing > 0) closing -= dt; const Tb = still ? .001 : S.shuffling > 0 ? .3 : sim.age < 1.2 && focus < 0 ? .27 : focus >= 0 ? T : closing > 0 ? Math.min(T, .17) : .2; let move = 0;
     const dt0 = arrange ? 0 : focus >= 0 ? 1 : .6; dep += (dt0 - dep) * ease(still ? .001 : .16, dt);
     for (let m = 0; m < M; m++) {
       const i = m % N, rx = wrap(bx[m] - cam.x, PW), ry = wrap(by[m] - cam.y, PH);
@@ -300,7 +352,7 @@ c*=1.-amt*.13*pow(t,7.)*(1.-.6*abs(up));c*=1.-amt*.10*smoothstep(-1.4,-.2,d);o=v
     if (last >= 0) { const i = last % N; glass.x = X[last]; glass.y = Y[last]; glass.y += (foot() - side()) / 2 * lift[last]; glass.w = bw[i] * Z[last] / 2 + side() * lift[last]; glass.h = bh[i] * Z[last] / 2 + (side() + foot()) / 2 * lift[last] }
     line += ((focus >= 0 && S.lines ? 1 : 0) - line) * ease(focus >= 0 ? .16 : .05, dt);
     const tint = focus >= 0 ? S.tint / 100 : 0, col = P[last < 0 ? 0 : last % N].c, kb = ease(.14, dt); for (let q = 0; q < 3; q++) bg[q] += (lerp(255, col[q], tint) - bg[q]) * kb;
-    if (move > 1.5 || flow > 1 || ptr.v > 3 || Math.hypot(cam.vx, cam.vy) > 1 || intro < 2.5 || drag.down || S.shuffling > 0 || Math.abs(glass.v) > .01 || rim > 0 || Math.abs(dep - dt0) > .003 || Math.abs(lens.a - (lensOn ? 1 : 0)) > .01) wake();
+    if (move > 1.5 || flow > 1 || ptr.v > 3 || Math.hypot(cam.vx, cam.vy) > 1 || intro < 2.5 || sim.age < 1.2 || drag.down || S.shuffling > 0 || Math.abs(glass.v) > .01 || rim > 0 || Math.abs(dep - dt0) > .003 || Math.abs(lens.a - (lensOn ? 1 : 0)) > .01) wake();
     draw();
   }
   const use = k => { const p = prog[k]; gl.useProgram(p.p); gl.uniform2f(p.u.res, W, H); return p.u }, quad = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -394,7 +446,7 @@ c*=1.-amt*.13*pow(t,7.)*(1.-.6*abs(up));c*=1.-amt*.10*smoothstep(-1.4,-.2,d);o=v
   function size() { dpr = Math.min(2, devicePixelRatio || 1) * drop; const w = Math.max(1, Math.round(W * dpr)), h = Math.max(1, Math.round(H * dpr)); if (canvas.width !== w || canvas.height !== h || !scene) { canvas.width = w; canvas.height = h; target() } wake() }
   const api = {
     resize(w, h) { const need = !M || w * 1.25 + 520 > PW || h * 1.25 + 520 > PH; W = w; H = h; canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; size(); place(); if (need) layout(); else if (focus >= 0) open(focus, true); draw() },
-    layout, close, open, wake, setData(s, a) { S = s; A = a; layout() }, arrange(v) { arrange = v; sel = -1; close(); cam.vx = cam.vy = 0; layout() }, select(i) { sel = i; wake() },
+    match, layout, close, open, wake, setData(s, a) { S = s; A = a; layout() }, arrange(v) { arrange = v; sel = -1; close(); cam.vx = cam.vy = 0; layout() }, select(i) { sel = i; wake() },
     demo() { if (focus >= 0) return; let b = -1, q = 1e9; for (let m = 0; m < M; m++) { const d = Math.hypot(X[m], Y[m]); if (d < q && !A.hide[m % N] && !A.still[m % N]) { q = d; b = m } } if (b >= 0) open(b) },
     state: () => ({ focus, last, links, dep, ready: !!(job && job.ready), opened: opened.size, N, M, W, H, TW, TH, PW, PH, dpr, loaded, tries: layout.tries, lens, glass, cam: { x: cam.x, y: cam.y }, list: order.map(m => ({ m, id: m % N, x: X[m], y: Y[m], w: bw[m % N] * Z[m], h: bh[m % N] * Z[m], rw: bw[m % N], rh: bh[m % N], bx: bx[m], by: by[m], dim: dm[m], lift: lift[m], hidden: !!A.hide[m % N] })) })
   };

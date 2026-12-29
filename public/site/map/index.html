@@ -8,5 +8,5 @@ const S={group:'colour',seed:1+Math.floor(Math.random()*1e6),size:118,variety:70
 const A={pos:{subject:{},colour:{},place:{}},size:{},still:{},hide:{}},c=document.getElementById('map');
 const m=PhotoMap(c,DATA,S,A,{fail(){document.body.innerHTML='<p>The photo map needs WebGL 2, which this browser has turned off.</p>'},select(){},change(){},arranged(){}});
 if(m){const fit=()=>{if(innerWidth&&innerHeight)m.resize(innerWidth,innerHeight)};addEventListener('resize',fit);fit();
-addEventListener('message',e=>{if(e.data&&['subject','colour','place'].includes(e.data.group)){S.group=e.data.group;S.shuffling=.8;m.close();m.layout()}if(e.data==='shuffle'){S.seed++;S.shuffling=.8;m.close();m.layout()}})}
+addEventListener('message',e=>{if(e.data&&['subject','colour','place'].includes(e.data.group)){S.group=e.data.group;S.shuffling=.8;m.close();m.layout()}if(e.data&&'scores'in Object(e.data))m.match(e.data.scores);if(e.data==='shuffle'){S.seed++;S.shuffling=.8;m.close();m.layout()}})}
 }</script></body></html>
