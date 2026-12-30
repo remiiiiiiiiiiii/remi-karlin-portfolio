@@ -92,9 +92,9 @@ export async function Host(root, S, cb) {
   const laid = document.createElement('div'); laid.id = 'laid'; hits.before(laid);
   const melt = o => { if (o?.snap) { o.snap.remove(); o.snap = null } }, alive = () => ALL.some(p => T[p].o && !T[p].snap && (T[p].drop < 1 || T[p].t > 0));
   let fine = 2; const sharp = q => { if (phone && fine !== q) { fine = q; stage.size(W, H, Math.min(devicePixelRatio || 1, q)) } }; // half the points while a page opens, all of them at rest
-  function lay(o) {
+  function lay(o, shadow = S.oshadow / 40) {
     sharp(2); const live = o.y - desk.scrollTop, y = live > H * .05 && live < H * .95 ? live : H / 2, c = ctx(o), air = o.p === 'pin' ? 90 : 30; c.slot.y = H / 2 - y; c.px = c.py = 0; // seen from where it is on the screen now, or from straight ahead
-    for (const p of ALL) if (T[p].g) T[p].g.visible = T[p] === o; o.o.pose(0, c); o.g.position.z = 0; stage.page.amount.value = S.oshadow / 40;
+    for (const p of ALL) if (T[p].g) T[p].g.visible = T[p] === o; o.o.pose(0, c); o.g.position.z = 0; stage.page.amount.value = shadow;
     stage.cam.setViewOffset(W, H, 0, y - H / 2, W, H); stage.render(); stage.cam.clearViewOffset(); // the picture is taken with the object in the middle, without turning the camera
     const m = Math.ceil(o.w * .3 + air), l = Math.max(0, Math.floor(o.x - o.w / 2 - m)), r = Math.min(W, Math.ceil(o.x + o.w / 2 + m)), h = Math.min(H, Math.ceil(o.h + m * 2)), q = canvas.width / W, e = o.snap || document.createElement('canvas');
     e.width = Math.round((r - l) * q); e.height = Math.round(h * q); e.getContext('2d').drawImage(canvas, l * q, (H - h) / 2 * q, (r - l) * q, h * q, 0, 0, e.width, e.height);
@@ -129,7 +129,7 @@ export async function Host(root, S, cb) {
   /** The name, the text and the Shuffle button are never under an object: whatever lies on one of them is moved the shortest way off it. */
   const aside = o => {
     const box = $('#desk'), w = $('.who'), rg = document.createRange(), z = box.getBoundingClientRect().width / (box.offsetWidth || 1) || 1, sure = w.getBoundingClientRect(); // the words themselves, not the wide boxes they sit in
-    for (const [e, kw, kh, air] of [[$('.who h1'), .84, .8, 8], [$('#line'), .84, .8, 8], [$('#shuffle'), .9, .86, 8]]) {
+    for (const [e, kw, kh, air] of [[$('.who h1'), .84, .8, 8], [$('#line'), .84, .8, 8], [$('#near'), .88, .8, 4], [$('#shuffle'), .9, .86, 8]]) {
       rg.selectNodeContents(e); const r = e.id === 'shuffle' ? e.getBoundingClientRect() : rg.getBoundingClientRect(); if (!r.width) continue;
       const bw = r.width / z, bh = r.height / z, x = w.offsetLeft + w.offsetWidth / 2, y = w.offsetTop + (r.top - sure.top) / z + bh / 2, dx = (o.w * kw + bw) / 2 + air;
       const dy = (o.h * kh + bh) / 2 + 4; if (Math.abs(o.x - x) >= dx || Math.abs(o.y - y) >= dy) continue;
@@ -230,9 +230,13 @@ export async function Host(root, S, cb) {
   const land = (skip, ms, wait = 0) => ALL.filter(p => p !== skip && !T[p].snap).forEach((p, n) => { T[p].t = 0; if (p !== 'pin') anim(T[p], 'drop', 0, ms, ease.out, wait + n * 90) });
   // the pin comes last: it goes in with a tap, and the photo swings from it
   /** In the intro the pin sets off with the portrait, from just above the screen, and both arrive together. The photo already leans with the cursor on the way, so nothing about it changes once it is there. */
+  /** On a phone the pin of the intro is a picture, made before anything moves: no 3D is drawn while the portrait is on its way. */
+  const prepare = () => { const o = T.pin; if (phone && o?.o && !o.snap) { lay(o, 0); const a = o.snap; o.snap = null; a.remove(); lay(o); o.snap.air = a; canvas.style.visibility = 'hidden' } }; // air: the same picture without its shadow, for while it is up in the air
   const pin = (ms, e) => {
-    clear(); show(true); text(1); for (const p of ALL) { melt(T[p]); T[p].t = 0; T[p].drop = 1 } swing.on = 0; anim(swing, 'on', 1, ms * .6, ease.out); const o = T.pin; if (!o?.o) return;
-    const up = Math.max(1, H / 2 - o.y), s = Math.max(1.05, (H / 2 + o.w * .7) / up); o.high = 1 - 1 / s; anim(o, 'drop', 0, ms, e).then(ok => { o.high = 0; if (ok) { swing.vz = 40; wake() } });
+    prepare(); clear(); show(true); text(1); for (const p of ALL) { if (p !== 'pin') melt(T[p]); T[p].t = 0; T[p].drop = 1 } swing.on = 0; anim(swing, 'on', 1, ms * .6, ease.out); const o = T.pin; if (!o?.o) return;
+    const up = Math.max(1, H / 2 - o.y), s = Math.max(1.05, (H / 2 + o.w * .7) / up); o.high = 1 - 1 / s; const pic = o.snap, air = pic?.air, fly = d => { const z = 1 / (1 - d * o.high), m = `translateY(${((1 - z) * up).toFixed(2)}px) scale(${z.toFixed(4)})`; air.style.transform = pic.style.transform = m; pic.style.opacity = clamp(1 - d / .3, 0, 1) };
+    if (air) { air.style.cssText = pic.style.cssText; air.style.opacity = 1; air.style.willChange = pic.style.willChange = 'transform'; $('#intro').append(pic, air); fly(1) } // in front of the portrait for as long as it moves
+    anim(o, 'drop', 0, ms, e, 0, air && fly).then(ok => { air?.remove(); if (air && o.snap === pic) { laid.append(pic); pic.style.transform = pic.style.opacity = pic.style.willChange = '' } o.high = 0; if (ok) { swing.vz = 40; wake() } });
   };
   const stick = wait => T.pin?.snap ? void (swing.on = 1) : T.pin?.o && anim(T.pin, 'drop', 0, 340 / S.tspeed, ease.in, wait).then(ok => { if (ok) { swing.vz = 62; anim(swing, 'on', 1, 700, ease.out); wake() } });
   const clear = p => ALL.forEach(q => { if (q !== p) { const o = T[q]; for (const a of [...anims]) if (a.o === o && a.k === 't') { anims.delete(a); a.done(false) } o.far = false; if (o.t > 0) { o.t = 0; o.drop = 1 } } });
@@ -255,7 +259,7 @@ export async function Host(root, S, cb) {
     PIN, T, stage, shuffle, layout, wake, text, strip, size,
     paint(c) { screen?.dispose(); screen = new stage.THREE.CanvasTexture(c); screen.colorSpace = stage.THREE.SRGBColorSpace; screen.generateMipmaps = true; screen.minFilter = stage.THREE.LinearMipmapLinearFilter; screen.anisotropy = 8; wake() }, get busy() { return busy },
     /** Objects fall onto the page. now = no movement. */
-    enter(now) { busy = null; clear(); show(true); text(1); for (const p of ALL) T[p].t = 0; if (now || calm) { ALL.forEach(p => T[p].drop = 0); swing.on = 1; return wake() } const down = [...anims].some(a => a.o === T.pin && a.k === 'drop'); for (const p of ALL) if (p !== 'pin' || !down) { melt(T[p]); T[p].drop = 1 } land(null, 950 / S.tspeed); if (!down) stick(0) }, pin, lean: swing,
+    enter(now, wait = 0) { busy = null; clear(); show(true); text(1); for (const p of ALL) T[p].t = 0; if (now || calm) { ALL.forEach(p => T[p].drop = 0); swing.on = 1; return wake() } const down = [...anims].some(a => a.o === T.pin && a.k === 'drop'); for (const p of ALL) if (p !== 'pin' || !down) { melt(T[p]); T[p].drop = 1 } land(null, 950 / S.tspeed, wait); if (!down) stick(0) }, pin, prepare, lean: swing,
     gone() { busy = null; shine(null); anims.clear(); ALL.forEach(p => { melt(T[p]); T[p].t = 0; T[p].drop = 1 }); text(0); show(false); swing.on = 0 },
     /** Plays an object's movement into its page. reveal gets {l, r} in px, or null. Resolves true when it ran to the end. */
     async open(p, reveal, { from = 'home' } = {}) {

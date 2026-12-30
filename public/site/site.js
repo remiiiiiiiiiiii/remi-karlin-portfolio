@@ -26,7 +26,7 @@ window.Site = function (root, S, on) {
       return f(t, b, d);
     };
   };
-  const natural = bez(.8, 0, .2, 1), smooth = bez(.5, 0, 0, 1), slowdown = bez(0, 0, 0, 1), wide = bez(.3, 0, .1, 1), lin = x => x;
+  const natural = bez(.8, 0, .2, 1), brisk = bez(.55, 0, .15, 1), smooth = bez(.5, 0, 0, 1), slowdown = bez(0, 0, 0, 1), wide = bez(.3, 0, .1, 1), lin = x => x;
   const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
   const shuffle = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
@@ -274,9 +274,10 @@ window.Site = function (root, S, on) {
     const loads = [...pool.slice(0, S.icount), 'm/portrait.jpg'].map(ready);
     const all = [L, bl, br, R], near = z * .3, edge = bl.offsetWidth + z * .28 + Math.max(L.offsetWidth, R.offsetWidth); brackets(near); // edge: what stands on each side of the pictures
     await tween(sec(.5), slowdown, t => { see(all, t); all.forEach(e => e.style.translate = `0 ${20 * (1 - t)}px`) }); if (k !== token) return;
-    const [im] = await Promise.all([Promise.all(loads), pause(sec(.6))]); if (k !== token) return;
+    // all loading is waited for here, behind the name. Once the pictures start, nothing may hold them up any more
+    const [im] = await Promise.all([Promise.all(loads), hostReady, pause(sec(.6))]); if (k !== token) return; host.layout(); host.prepare();
     // the row: sizes differ a little, proportions stay as they are
-    const seen = im.filter((i, n) => i.naturalWidth || n === im.length - 1), N = seen.length, rnd = rng(S.seed * 17 + 3), room = W - 2 * (edge + z * .3 + (phone ? 12 : 40)), big = clamp(Math.min(W / 1440, H / 860), 1, 1.7), side = Math.min(S.fsize * big, room * (phone ? .5 : .42), H * .36);
+    const seen = im.filter((i, n) => i.naturalWidth || n === im.length - 1), N = seen.length, rnd = rng(S.seed * 17 + 3), room = W - 2 * (edge + z * .3 + (phone ? 12 : 40)), big = clamp(Math.min(W / 1440, H / 860), 1, 1.7), side = Math.min(S.fsize * big, room * .42, H * .36);
     const row = seen.map((i, n) => { const a = (i.naturalWidth || 4) / (i.naturalHeight || 5), q = side * (n === N - 1 ? 1.1 : [.82, 1.12, .94, 1.2, .76, 1.04][n % 6] + (rnd() - .5) * .1), c = Math.min(1, H * .6 / (q / Math.sqrt(a))); return { i, w: q * Math.sqrt(a) * c, h: q / Math.sqrt(a) * c, a } });
     const step = N > 1 ? Math.max(4, Math.min(S.istep * big, (room - row[0].w / 2 - row[N - 1].w / 2) / (N - 1))) : 0; 
     // put down by hand: the steps are uneven, and no two neighbours lie at the same height
@@ -287,16 +288,16 @@ window.Site = function (root, S, on) {
     // the brackets start to open, and the first picture follows as soon as there is room for it
     const gap = S.igap / 1000, soft = .2, runs = gap * (N - 1) + soft; tween(sec(.62), wide, t => brackets(mix(near, far, t)));
     await tween(sec(runs), lin, t => row.forEach((r, n) => r.at(0, clamp((t * runs - n * gap) / soft, 0, 1))), sec(.2)); if (k !== token) return;
-    await Promise.all([hostReady, pause(sec(.32))]); if (k !== token) return; host.layout();
+    await pause(sec(phone ? .05 : .32)); if (k !== token) return; const leave = phone ? brisk : natural; // on a phone the portrait sets off at once
     // everything but the portrait fades while it sets off
     tween(sec(.26), lin, t => { see(all, 1 - t); row.forEach(r => r !== me && r.at(0, 1 - t)) });
     // the portrait lands as the polaroid and the pin comes down with it, while the menu comes in and the objects fall onto the page.
     // On the way it takes on all that the polaroid has: the reflection, the lean, the paper. So nothing changes once it is there
     const pw = po.offsetWidth, ph = po.offsetHeight, q = { x: po.offsetLeft + pw * .07, y: po.offsetTop + ph * .06, w: pw * .86, h: ph * .76 };
     const ox = po.offsetLeft + pw / 2 - q.x, oy = po.offsetTop + ph * host.PIN - q.y, lean = host.lean; // the pin, seen from the corner of the picture: the photo turns around it
-    po.style.opacity = 0; intro.classList.add('under'); host.pin(sec(1), natural); const soon = (ms, f) => pause(ms).then(() => k === token && f());
-    soon(sec(.55), () => { intro.classList.remove('live'); chrome(false); home.classList.remove('wait'); host.enter(false) }); tween(sec(.3), lin, t => po.style.opacity = t, sec(.36)); // the paper
-    await tween(sec(1), natural, t => {
+    po.style.opacity = 0; intro.classList.add('under'); host.pin(sec(1), leave); const soon = (ms, f) => pause(ms).then(() => k === token && f());
+    soon(sec(.55), () => { intro.classList.remove('live'); chrome(false); home.classList.remove('wait'); host.enter(false, phone ? sec(.4) : 0) }); tween(sec(.3), lin, t => po.style.opacity = t, sec(phone ? .24 : .36)); // the paper. On a phone the objects wait for the photo: drawing them would make it stutter
+    await tween(sec(1), leave, t => {
       const w = mix(me.w, q.w, t), h = mix(me.h, q.h, t), f = flick.style; f.width = w + 'px'; f.height = h + 'px'; f.transformOrigin = `${ox * w / q.w}px ${oy * h / q.h}px`; f.setProperty('--k', clamp(t / .8, 0, 1).toFixed(3)); f.setProperty('--gl', lean.y.toFixed(2));
       f.transform = `translate(${mix(me.x - me.w / 2, q.x, t)}px,${mix(H / 2 + me.y - me.h / 2, q.y, t)}px) perspective(900px) rotateZ(${S.tilt * t + lean.z}deg) rotateX(${lean.x}deg) rotateY(${lean.y}deg)`;
       // the paper is under the photo all the way, at the same angle and size
@@ -483,7 +484,7 @@ window.Site = function (root, S, on) {
   // one film: a silent preview, and the whole film with its sound in the same frame when it is asked for
   const PLAY = 'M6 3l14 9-14 9V3z';
   function filmFig(f, x, words) {
-    const d = x || { ar: 1.778 }, name = esc(clean(f.title)), full = f.yt ? ` data-yt="${esc(f.yt)}"` : d.full ? ` data-full="${esc(own(d.full))}"` : '';
+    const d = x || { ar: 1.778 }, name = esc(clean(f.title)), full = f.src || f.yt ? `${f.src ? ` data-src="${esc(f.src)}" data-q="${f.q}"` : ''}${f.yt ? ` data-yt="${esc(f.yt)}"` : ''}` : d.full ? ` data-full="${esc(own(d.full))}"` : '';
     const pre = d.big ? `<video muted loop playsinline preload="none" poster="${own(d.poster)}" src="${own(d.big)}" aria-hidden="true" tabindex="-1"></video>` : '';
     const btn = full ? `<button class="watch" aria-label="Watch ${name}"><span class="wf glass">${icon(PLAY)}Watch film</span></button>` : d.soon ? '<span class="wf glass soon">Full film coming soon</span>' : '';
     return `<figure class="film" style="--ar:${d.ar}"><div class="fr" data-name="${name}"${full}>${pre}${btn}</div>${words || d.d ? `<figcaption><h3>${name}</h3>${f.sec ? `<span>${time(f.sec)}</span>` : ''}${d.d ? `<p>${esc(clean(d.d))}</p>` : ''}</figcaption>` : ''}</figure>`;
@@ -616,16 +617,48 @@ window.Site = function (root, S, on) {
     const on = !!open && !held && auto() && S.play !== 'never', box = sheet.getBoundingClientRect(), mid = box.top + box.height / 2;
     const away = f => { const r = f.getBoundingClientRect(); return Math.abs((r.top + r.bottom) / 2 - mid) };
     const pick = !on ? null : inView.has(pointed) ? pointed : [...inView].sort((a, b) => away(a) - away(b))[0];
-    for (const f of sheet.querySelectorAll('.fr')) { const v = f.querySelector('video:not(.whole)'); if (!v) continue; if (f === pick && !f.classList.contains('on')) v.play().catch(() => { }); else v.pause() }
+    for (const f of sheet.querySelectorAll('.fr')) { const v = f.querySelector(':scope>video:not(.whole)'); if (!v) continue; if (f === pick && !f.classList.contains('on')) v.play().catch(() => { }); else v.pause() }
     if (!on) for (const v of sheet.querySelectorAll('.plain video')) if (!open || v.muted) v.pause();
   }
   // the whole film, in the frame its preview was in. One at a time
   function cutFilm() { for (const f of sheet.querySelectorAll('.fr.on')) { f.querySelector('.whole').remove(); f.classList.remove('on') } }
   function whole(f) {
-    cutFilm(); const yt = f.dataset.yt, w = el(yt ? 'iframe' : 'video'); w.className = 'whole';
-    if (yt) { w.title = f.dataset.name; w.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen'; w.allowFullscreen = true; w.referrerPolicy = 'strict-origin-when-cross-origin'; w.src = `https://www.youtube-nocookie.com/embed/${yt}?rel=0&autoplay=1&playsinline=1` }
-    else { w.controls = w.autoplay = w.playsInline = true; w.setAttribute('controlslist', 'nodownload'); w.setAttribute('aria-label', f.dataset.name); w.poster = f.querySelector('video')?.poster || ''; w.src = f.dataset.full }
-    f.append(w); f.classList.add('on'); sheetPlay(); w.focus({ preventScroll: true }); if (!yt) w.play().catch(() => { });
+    cutFilm(); const yt = f.dataset.yt, name = f.dataset.name, base = f.dataset.src, v = el('video'); let w = v;
+    const tube = () => { w = el('iframe', 'whole'); w.title = name; w.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen'; w.allowFullscreen = true; w.referrerPolicy = 'strict-origin-when-cross-origin'; w.src = `https://www.youtube-nocookie.com/embed/${yt}?rel=0&autoplay=1&playsinline=1`; return w };
+    if (!base && yt) tube();
+    else {
+      v.playsInline = v.autoplay = true; v.preload = 'auto'; v.setAttribute('aria-label', name); v.poster = f.querySelector(':scope>video')?.poster || '';
+      if (base) sizes(v, base, f.dataset.q.split(',').map(Number), () => { if (!yt || !w.isConnected) return; const old = w; old.replaceWith(tube()) }); else v.src = f.dataset.full;
+      if (phone) { v.controls = true; v.setAttribute('controlslist', 'nodownload') } else w = controls(v, name);
+      v.addEventListener('ended', () => { if (!w.isConnected) return; if (document.fullscreenElement) document.exitFullscreen(); v.webkitExitFullscreen?.(); cutFilm(); sheetPlay(); f.querySelector('.watch')?.focus({ preventScroll: true }) });
+    }
+    w.classList.add('whole'); f.append(w); f.classList.add('on'); sheetPlay(); (w.querySelector?.('button') || w).focus({ preventScroll: true }); if (w.tagName !== 'IFRAME') v.play().catch(() => { });
+  }
+  /** Every film is there in several heights. The sharpest one the screen can show comes first; when the connection cannot keep up it goes on in the next one down, from the same moment. */
+  function sizes(v, base, q, fail) {
+    const long = Math.max(screen.width, screen.height) * devicePixelRatio, net = navigator.connection, want = net?.saveData ? 1080 : phone || long < 2400 ? 1440 : 2160;
+    let n = Math.max(0, q.findIndex(h => h <= want)), stalls = 0, late = 0;
+    const load = at => { v.src = `${base}-${q[n]}.mp4`; if (at) v.addEventListener('loadedmetadata', () => { v.currentTime = at }, { once: true }); v.play().catch(() => { }) };
+    const lower = () => { clearTimeout(late); if (n + 1 >= q.length || !v.isConnected) return false; n++; stalls = 0; load(v.currentTime); return true };
+    v.addEventListener('error', () => { if (v.isConnected && !lower()) fail() });
+    v.addEventListener('waiting', () => { if (v.seeking) return; clearTimeout(late); late = setTimeout(lower, ++stalls > 2 ? 0 : 2600) });
+    for (const e of ['playing', 'pause', 'seeking']) v.addEventListener(e, () => clearTimeout(late));
+    load();
+  }
+  // the player on a computer. The icons are Lucide's: play, pause, volume-2, volume-x, maximize, minimize
+  const ICON = { play: 'M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z', pause: 'M15 3h3a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM6 3h3a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', loud: 'M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298zM16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728', mute: 'M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298zM16.5 14.5l5-5M16.5 9.5l5 5', big: 'M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3', small: 'M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3' };
+  function controls(v, name) {
+    const w = el('div', 'play', `<div class="bar glass"><button class="pp_"></button><span class="now">0:00</span><input type="range" min="0" max="1000" step="1" value="0" aria-label="Place in the film"><span class="all"></span><button class="mu"></button><button class="fu"></button></div>`), $w = s => w.querySelector(s), line = $w('input'), clock = s => time(Math.floor(s || 0)); w.prepend(v); w.setAttribute('role', 'group'); w.setAttribute('aria-label', name);
+    const set = (b, i, t) => { b.innerHTML = icon(ICON[i]); b.setAttribute('aria-label', t) }, state = () => { set($w('.pp_'), v.paused ? 'play' : 'pause', v.paused ? 'Play' : 'Pause'); set($w('.mu'), v.muted ? 'mute' : 'loud', v.muted ? 'Sound on' : 'Sound off'); const b = document.fullscreenElement === w; set($w('.fu'), b ? 'small' : 'big', b ? 'Leave full screen' : 'Full screen') };
+    let idle = 0, drag = false; const stir = () => { w.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => { if (!v.paused && !drag && !$w('.bar').matches(':has(:focus-visible)')) w.classList.add('idle') }, 2200) };
+    const toggle = () => { v.paused ? v.play().catch(() => { }) : v.pause() }, full = () => document.fullscreenElement ? document.exitFullscreen() : w.requestFullscreen?.().catch(() => { });
+    const show = () => { const d = v.duration || 0; if (!drag) line.value = d ? v.currentTime / d * 1000 : 0; line.style.setProperty('--at', line.value / 10 + '%'); $w('.now').textContent = clock(drag ? line.value / 1000 * d : v.currentTime); line.setAttribute('aria-valuetext', `${$w('.now').textContent} of ${clock(d)}`); if (d) $w('.all').textContent = clock(d) };
+    for (const e of ['play', 'pause', 'volumechange']) v.addEventListener(e, () => { state(); stir() }); for (const e of ['timeupdate', 'durationchange', 'seeked']) v.addEventListener(e, show);
+    for (const [e, on] of [['waiting', 1], ['loadstart', 1], ['playing', 0], ['canplay', 0]]) v.addEventListener(e, () => w.classList.toggle('load', !!on));
+    line.addEventListener('input', () => { drag = true; show(); if (v.duration) v.currentTime = line.value / 1000 * v.duration }); for (const e of ['change', 'pointerup']) line.addEventListener(e, () => { drag = false; stir() });
+    v.onclick = toggle; v.ondblclick = full; $w('.pp_').onclick = toggle; $w('.mu').onclick = () => { v.muted = !v.muted }; $w('.fu').onclick = full; w.onpointermove = stir; w.addEventListener('focusin', stir); w.addEventListener('fullscreenchange', () => { state(); stir() });
+    w.addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(), jump = { arrowleft: -5, arrowright: 5 }[k]; if (k === ' ' && e.target.tagName === 'BUTTON') return; if (k === ' ' || k === 'k') toggle(); else if (k === 'f') full(); else if (k === 'm') v.muted = !v.muted; else if (jump) v.currentTime = clamp(v.currentTime + jump, 0, v.duration || 0); else return; e.preventDefault(); e.stopPropagation(); stir() });
+    state(); stir(); return w;
   }
   function watch() {
     inView.clear(); pointed = null; clips = new IntersectionObserver(es => {

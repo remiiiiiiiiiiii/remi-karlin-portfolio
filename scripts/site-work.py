@@ -91,6 +91,7 @@ missing = [p['slug'] for p in live if not any(has(f'{R}public/stickers/{p["slug"
 if missing: subprocess.run([sys.executable, R + 'scripts/make-stickers.py', *missing], check=True)
 
 SK = {k: [v['width'], v['height'], v['corner']] for k, v in json.load(open(R + 'data/stickers.json')).items()}    # size of each sticker and where its corner peels
+FILMS = json.load(open(R + 'site-src/films.json'))    # his films as files of their own, by YouTube id. Without a host they still play from YouTube
 HOST = 'https://remikarlin.com'    # the site takes this off again: the lab has no copy of the large files
 out, content, packs, book, front = [], {}, [], [], []
 for p in live:
@@ -127,6 +128,8 @@ for p in live:
             if v.get('hosting') == 'self' and v.get('localVideo'): f['full'] = HOST + v['localVideo']
             else: f['soon'] = 1
         fx.append(f); films.append(dict(title=dash(v['title']), yt=v.get('youtubeId') or None, clip=n, sec=round(v['durationSec']) if v.get('durationSec') else None))
+        own_ = FILMS['films'].get(v.get('youtubeId') or '')
+        if FILMS['host'] and own_: films[-1].update(src=FILMS['host'].rstrip('/') + '/' + own_['name'], q=own_['q'])
     d['fx'] = fx
     if o.get('board'): d['board'] = o['board']
     out.append(d)
