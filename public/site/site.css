@@ -302,8 +302,8 @@ clip-path:polygon(var(--cut) 0,200% 0,200% 200%,0 200%,0 var(--cut));transform-o
 #site.phone #mail,#site.phone #title,#site.phone #groups{display:none}
 #site.phone #works{overflow:hidden auto;-webkit-overflow-scrolling:touch}
 #site.phone .it span{opacity:1}
-#site.phone .who h1{font-size:36px}#site.phone .who p{font-size:17px}
-#site.phone .hit{touch-action:auto}#site.phone .tag{max-width:none;font-size:15px}#site.phone .tag i{font-size:14px;line-height:1.4;margin-top:2px}#site.phone #note{display:none}
+#site.phone .who h1{font-size:36px}#site.phone .who p{font-size:17px}#site.phone .who #near{font-size:15px}
+#site.phone .hit{touch-action:auto}#site.phone .tag{max-width:none;font-size:15px}#site.phone .tag i{font-size:13px;line-height:1.4;margin-top:2px}#site.phone #note{display:none}
 #site.phone #book .bar{bottom:72px;width:calc(100% - 24px)}#site.phone #book .names{flex:1}#site.phone #book .names{overflow-x:auto;scrollbar-width:none}
 #site.phone .more{padding:72px 16px 0}#site.phone .ab{display:block;min-height:0;margin-top:112px}#site.phone .ab img{width:100%;margin-top:34px}
 #site.phone .made{padding-top:136px}#site.phone .made ul{justify-content:flex-start;gap:38px;margin:44px -16px 0;padding:0 16px;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain}#site.phone .made button{height:96px}#site.phone .made img{height:calc(30px*var(--k))}#site.phone .hello{padding:150px 0 170px}
