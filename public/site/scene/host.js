@@ -20,6 +20,8 @@ export const THINGS = {
 };
 const NAME = { video: 'Video', photo: 'Photography', art: 'Art direction', dev: 'Development', squeegee: 'B1NBAGS' }, ORDER = ['video', 'photo', 'sony', 'art', 'dev', 'squeegee'], PLAIN = ['card', 'ticket', 'film'], ALL = [...ORDER, ...PLAIN, 'pin'], PAGE = { sony: 'photo' }, pageOf = id => PAGE[id] || id, FLAT = ['photo', 'sony', 'dev', 'squeegee', 'ticket'], LINK = { card: ['See Hong Kong', 'hong-kong'], ticket: ['See Modessec', 'modessec'], film: ['See the Kodak Gold photos', 'film:Kodak Gold'] }, MOVES = [...ORDER, 'ticket']; // LINK: where a click on the object leads, and the button under its text. FLAT: nothing of the object is left once the page is open. MOVES: these have a movement into their page
 
+const PHONE = ['video', 'art', 'dev', 'photo', 'sony', 'squeegee']; // the order on a phone, two on a row, until it is shuffled
+
 export const PIN = .042; // where the pin goes in, as a share of the height of the polaroid
 export async function Host(root, S, cb) {
   const $ = q => root.querySelector(q), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, canvas = $('#three'), desk = $('#home'), hits = $('#hits'), glare = $('#glare'), note = $('#note'), pola = $('.pola');
@@ -140,12 +142,13 @@ export async function Host(root, S, cb) {
     }
   };
   let held = false, order = null; // the order on a phone, once shuffled
+  const lineup = () => { if (!phone) return ALL; const a = (order || PHONE).filter(p => ALL.includes(p)); return [...a, ...ALL.filter(p => !a.includes(p))] };
   function layout() {
     ALL.forEach(p => { if (T[p]?.snap) { melt(T[p]); if (busy && p !== busy) T[p].drop = 1 } }); phone = W < 700; crew(); // while a page is open its neighbours stay away, they land again on the way back
     const { D: d, u, pw, below } = cb.place(swing.z), po = pola, box = $('#desk'); D = d; // the polaroid and the text under it: site.js places them, they are there before the objects are
     if (T.pin) { const o = T.pin; o.w = pw * .108; o.x = W / 2; o.y = po.offsetTop + pw * 1.22 * PIN } tell(null);
     for (const p of ALL) { const o = T[p]; o.lift = o.spin = 0; for (const a of [...anims]) if (a.o === o && a.k === 'mx') { anims.delete(a); a.done(false) } }
-    const lie = (phone && order || ALL).filter(p => p !== 'pin' && T[p]), pad = 8, put = o => Object.assign(o.b.style, { width: o.w + pad * 2 + 'px', height: Math.max(o.h, 44) + pad * 2 + 'px', transform: `translate(${o.x - o.w / 2 - pad}px,${o.y - o.h / 2 - pad}px)` });
+    const lie = lineup().filter(p => p !== 'pin' && T[p]), pad = 8, put = o => Object.assign(o.b.style, { width: o.w + pad * 2 + 'px', height: Math.max(o.h, 44) + pad * 2 + 'px', transform: `translate(${o.x - o.w / 2 - pad}px,${o.y - o.h / 2 - pad}px)` });
     if (phone) { // two and two, each with its text under it
       const c = W / 2 - 16; let y = below + 44;
       for (let n = 0; n < lie.length; n += 2) {
@@ -177,7 +180,7 @@ export async function Host(root, S, cb) {
   }
   function shuffle() {
     if (busy) return; still(); ALL.forEach(p => melt(T[p])); const lie = ALL.filter(p => p !== 'pin').map(p => T[p]), from = new Map(lie.map(o => [o, [o.x, o.y, o.lift || 0]])); lie.forEach(o => { o.drop = 0 }); tell(null);
-    if (phone) { const a = lie.map(o => o.p), was = (order || a).join(); do { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } } while (a.join() === was); order = a }
+    if (phone) { const a = lie.map(o => o.p), was = lineup().filter(p => a.includes(p)).join(); do { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } } while (a.join() === was); order = a }
     else { cb.mark(); for (const [o, [x, y]] of places()) S.put[o.p] = [+(x / W).toFixed(4), +(y / D).toFixed(4)]; cb.save() }
     layout(); if (calm) return; hits.classList.add('mixing'); let left = lie.length;
     lie.sort((a, b) => from.get(a)[0] - from.get(b)[0]).forEach((o, n) => { // from left to right, each at its own height so that they pass over each other
@@ -227,7 +230,7 @@ export async function Host(root, S, cb) {
   const away = (skip, ms) => ALL.filter(p => p !== skip && !T[p].snap).forEach((p, n) => T[p].drop < 1 && anim(T[p], 'drop', 1, ms, ease.in, n * 40));
   // the ticket shows the time in Paris: a new print every second while the landing page is up
   const beat = () => { const o = T.ticket; if (o?.snap) { const y = o.y - desk.scrollTop; if (canvas.dataset.on && !busy && !document.hidden && !anims.size && y > -o.h && y < H + o.h && performance.now() - rolled > 400 && o.o.tick()) { lay(o); draw() } } else if (canvas.dataset.on && !busy && !document.hidden && o?.drop < 1 && o.o?.tick()) wake(); setTimeout(beat, 1010 - Date.now() % 1000) }; beat();
-  const land = (skip, ms, wait = 0) => ALL.filter(p => p !== skip && !T[p].snap).forEach((p, n) => { T[p].t = 0; if (p !== 'pin') anim(T[p], 'drop', 0, ms, ease.out, wait + n * 90) });
+  const land = (skip, ms, wait = 0) => lineup().filter(p => p !== skip && !T[p].snap).forEach((p, n) => { T[p].t = 0; if (p !== 'pin') anim(T[p], 'drop', 0, ms, ease.out, wait + n * 90) });
   // the pin comes last: it goes in with a tap, and the photo swings from it
   /** In the intro the pin sets off with the portrait, from just above the screen, and both arrive together. The photo already leans with the cursor on the way, so nothing about it changes once it is there. */
   /** On a phone the pin of the intro is a picture, made before anything moves: no 3D is drawn while the portrait is on its way. */
