@@ -101,7 +101,7 @@ export async function create({ stage, base = '', reduced = false }) {
   const M = materials(), root = new THREE.Group();
   const { cam, door, rewind, crank, handle } = buildCamera(M), cassette = buildCassette(M);
   stage.solid(cam); stage.solid(cassette);
-  const atlas = await filmAtlas(base), film = filmMaterial(atlas);
+  const atlas = await filmAtlas(base); await stage.turn(); const film = filmMaterial(atlas);
   const gate = ribbon(90, film); gate.userData.solid = true; // in the depth pass, so nothing behind it shades through
   const pane = new THREE.Mesh(gate.geometry, openMaterial()); pane.frustumCulled = false; pane.renderOrder = -20; pane.userData.solid = false;
   cam.add(gate, pane); root.add(cam, cassette);

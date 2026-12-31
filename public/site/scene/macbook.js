@@ -198,7 +198,7 @@ export async function create({ stage, base = new URL('../', import.meta.url).hre
   }
   const rim = S({ color: 0x413f3e, roughness: .38, metalness: .88, envMapIntensity: 1.25, vertexColors: true });
   lid.add(mesh(ls, rim), mesh(lt, top), mesh(lb, alu));
-  const decals = await stickerTex(base);
+  const decals = await stickerTex(base); await stage.turn();
   const st = new THREE.MeshPhysicalMaterial({ map: decals, transparent: true, roughness: .55, metalness: 0, clearcoat: .35, clearcoatRoughness: .18, envMapIntensity: .35, specularIntensity: .5, color: 0xcfcfcf }); over(st);
   lid.add(plane(BW, BD, LID + .06, st));
   // bezel, display, notch

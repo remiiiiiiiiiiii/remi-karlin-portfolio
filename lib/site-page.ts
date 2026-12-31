@@ -95,8 +95,9 @@ export function sitePage(path: string): Response {
   const h = headFor(path);
   if (!h) return new Response("Not found", { status: 404 });
   const img = h.image ?? { src: "/og.jpg", w: 1200, h: 630 }, url = SITE_URL + (path === "/" ? "/" : path), d = esc(h.description), t = esc(h.title);
-  const list = `<noscript><style>#home.wait :is(.pola,.who,.more){opacity:1!important}</style><ul style="position:relative;z-index:99;background:#fff">${paths.map((p) => `<li><a href="${p}">${esc(titles[p])}</a></li>`).join("")}</ul></noscript>`;
-  const page = body
+  const list = `<noscript><style>#home.wait :is(.pola,.who,.more),#nav.off,#mail.off{opacity:1!important}</style><ul style="position:relative;z-index:99;background:#fff">${paths.map((p) => `<li><a href="${p}">${esc(titles[p])}</a></li>`).join("")}</ul></noscript>`;
+  // the opening plays on the front page: the menu is away from the start, or it shows for a moment and leaves again. The 3D code loads after the pictures of the opening (fetchpriority)
+  const page = (path === "/" ? body.replace(/<(nav id="nav"|div id="dock"|div id="mail")/g, '<$1 class="off"') : body)
     .replace("%EMAIL%", EMAIL)
     .replace('<section id="sheet" inert></section>', () => (h.content ? `<section id="sheet" class="on now">${h.content}</section>` : '<section id="sheet" inert></section>'));
   const html = `<!DOCTYPE html>
@@ -125,8 +126,8 @@ export function sitePage(path: string): Response {
 <link rel="preload" href="nohemi.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="page.css">
 <link rel="stylesheet" href="site.css">
-<link rel="modulepreload" href="three.module.js">
-${pages.modules.map((m) => `<link rel="modulepreload" href="${m}">`).join("\n")}
+<link rel="modulepreload" fetchpriority="low" href="three.module.js">
+${pages.modules.map((m) => `<link rel="modulepreload" fetchpriority="low" href="${m}">`).join("\n")}
 ${[siteJsonLd, ...(h.ld ?? [])].map((x) => `<script type="application/ld+json">${json(x)}</script>`).join("\n")}
 </head>
 <body>

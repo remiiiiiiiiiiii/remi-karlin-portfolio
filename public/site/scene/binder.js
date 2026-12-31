@@ -22,7 +22,7 @@ function weld(group, keep = []) {
 }
 
 export async function create({ stage, base = '', reduced = false }) {
-  await Promise.all([loadArt(base), document.fonts.load('700 40px Nohemi'), document.fonts.load('500 40px Nohemi')]);
+  await Promise.all([loadArt(base), document.fonts.load('700 40px Nohemi'), document.fonts.load('500 40px Nohemi')]); await stage.turn();
   const root = new THREE.Group(), holder = new THREE.Group(), book = new THREE.Group(); root.add(holder); holder.add(book);
   const right = new THREE.Group(), left = new THREE.Group(), front = new THREE.Group(), spine = new THREE.Group(), flying = new THREE.Group();
   book.add(right, left, front, spine, flying);

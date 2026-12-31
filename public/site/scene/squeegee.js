@@ -42,7 +42,8 @@ function wood(name, len, up) { // colour, height and shine of the handle in one 
 }
 
 export async function create({ stage, base = new URL('../', import.meta.url).href, reduced = false }) {
-  const doc = new DOMParser().parseFromString(await (await fetch(base + 's/b1nbags.svg')).text(), 'image/svg+xml'), letters = [...doc.querySelectorAll('#t path')].map(p => [new Path2D(p.getAttribute('d')), +(/translate\(([-\d.]+)/.exec(p.getAttribute('transform') || '')?.[1] || 0)]);
+  const svg = await (await fetch(base + 's/b1nbags.svg')).text(); await stage.turn();
+  const doc = new DOMParser().parseFromString(svg, 'image/svg+xml'), letters = [...doc.querySelectorAll('#t path')].map(p => [new Path2D(p.getAttribute('d')), +(/translate\(([-\d.]+)/.exec(p.getAttribute('transform') || '')?.[1] || 0)]);
   const name = { x: -9540, y: -2921, w: 19080, h: 2980, draw: c => letters.forEach(([p, x]) => { c.save(); c.translate(x, 0); c.fill(p); c.restore() }) };
   const root = new THREE.Group(), body = new THREE.Group(), inner = new THREE.Group(); root.add(body); body.add(inner); const add = (g, m, ...p) => { const o = mesh(g, m, ...p); inner.add(o); return o };
 

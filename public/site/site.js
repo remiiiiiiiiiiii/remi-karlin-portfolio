@@ -26,7 +26,7 @@ window.Site = function (root, S, on) {
       return f(t, b, d);
     };
   };
-  const natural = bez(.8, 0, .2, 1), brisk = bez(.55, 0, .15, 1), smooth = bez(.5, 0, 0, 1), slowdown = bez(0, 0, 0, 1), wide = bez(.3, 0, .1, 1), lin = x => x;
+  const natural = bez(.8, 0, .2, 1), brisk = bez(.55, 0, .15, 1), smooth = bez(.5, 0, 0, 1), slowdown = bez(0, 0, 0, 1), lin = x => x;
   const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
   const shuffle = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
@@ -38,6 +38,12 @@ window.Site = function (root, S, on) {
   const tweens = new Set(); let raf = 0, last = 0;
   const tween = (ms, ease, fn, delay = 0) => { const k = token; return new Promise(done => { tweens.add({ t: -delay, ms: Math.max(1, ms), ease, fn, k, done }); wake() }) };
   const pause = ms => tween(ms, lin, () => { });
+  // The first half of the opening runs in the browser itself instead of on that clock, so it stays smooth while the 3D objects are being built.
+  const glides = new Set(), halt = () => { glides.forEach(a => a.cancel()); glides.clear() };
+  const glide = (e, from, to, ms, easing, delay = 0) => { const a = e.animate([from, to], { duration: ms, easing, delay, fill: 'backwards' }); Object.assign(e.style, to); glides.add(a); return a.finished.catch(() => { }) };
+  // The objects are built in small steps. No step starts while the portrait is on its way: hush(ms, wait) keeps them quiet for ms, from `wait` ms on. near: all are built, only the last bit is left.
+  let quietFrom = 0, quietTo = 0, near3d = false; const nap = ms => new Promise(r => setTimeout(r, ms)), hush = (ms, wait = 0) => { quietFrom = performance.now() + wait; quietTo = quietFrom + ms };
+  const buildTurn = async () => { do await nap(quietTo && performance.now() >= quietFrom ? 30 : 0); while (performance.now() >= quietFrom && performance.now() < quietTo) };
   const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick) } };
   function tick(now) {
     const dt = clamp(now - last, 0, 48); last = now; raf = 0;
@@ -237,12 +243,12 @@ window.Site = function (root, S, on) {
 
   // ---- the brackets and the row between them ----
   const L = $('#in1'), R = $('#in2'), bl = $('#br1'), br = $('#br2'), flick = $('#flick'), pile = $('#pile'), intro = $('#intro');
-  let half = 0; const place = (e, x, y, s = 1) => e.style.transform = `translate(${x}px,${y}px) scale(${s})`;
+  const place = (e, x, y, s = 1) => e.style.transform = `translate(${x}px,${y}px) scale(${s})`;
   const isize = () => S.isize * (phone ? .8 : 1);
-  function brackets(h, words = 1) {
-    half = h; const c = H / 2, bh = bl.offsetHeight / 2, wh = L.offsetHeight / 2, gap = isize() * .28;
-    place(bl, W / 2 - h - bl.offsetWidth, c - bh); place(br, W / 2 + h, c - bh);
-    if (words) { place(L, W / 2 - h - bl.offsetWidth - gap - L.offsetWidth, c - wh); place(R, W / 2 + h + br.offsetWidth + gap, c - wh) }
+  const stand = (x, y) => ({ transform: `translate(${x}px,${y}px) scale(1)` });
+  function brackets(h) { // where they stand when the row between them is 2h wide
+    const c = H / 2, bh = bl.offsetHeight / 2, wh = L.offsetHeight / 2, gap = isize() * .28;
+    return [[L, stand(W / 2 - h - bl.offsetWidth - gap - L.offsetWidth, c - wh)], [bl, stand(W / 2 - h - bl.offsetWidth, c - bh)], [br, stand(W / 2 + h, c - bh)], [R, stand(W / 2 + h + br.offsetWidth + gap, c - wh)]];
   }
   let wiping = false; const slit = h => { if (!wiping) works.style.clipPath = h == null ? '' : `inset(0 ${Math.max(0, W / 2 - h)}px)` };
   const see = (es, o) => es.forEach(e => e.style.opacity = o);
@@ -259,25 +265,29 @@ window.Site = function (root, S, on) {
   }
 
   // ---- the opening ----
-  // Timing and easing follow the opening of remygodet.fr. The name and its brackets rise 20px in .5s (slowdown), wait, and open to both sides in .8s (natural).
+  // It began as the opening of remygodet.fr, and starts faster. The name and its brackets rise 20px and open to both sides before they have quite stopped.
+  // Nothing in it waits for the 3D objects: they are built behind it, and if they are late (a slow phone) they fall onto the page after the portrait has landed.
   // While they open, the pictures come on one by one between them, always the same time apart, each with a short fade, further to the right and on top of the last, as if somebody put them down by hand.
   // One fade takes away the name, the brackets and all pictures but the last: the portrait, which moves to its place and becomes the polaroid.
   const unframe = () => { const s = $('.pola').style; s.opacity = s.translate = s.rotate = s.scale = '' }; // what the intro did to the polaroid is taken off again
-  async function play() {
-    const k = ++token; tweens.clear(); closeProject(true); rest = false; S.arrange = false; flick.textContent = pile.textContent = ''; intro.classList.remove('live', 'under'); unframe(); see([L, R, bl, br, flick, pile], 0);
-    leavePage(page); page = 'home'; tabs(); on.page(page); const home = $('#home'), po = $('.pola'); home.scrollTop = 0; words(); host?.gone(); home.classList.add('wait');
-    if (!S.intro || calm) { chrome(false); await hostReady; if (k !== token) return; home.classList.remove('wait'); host.enter(calm); return }
-    chrome(true); intro.classList.add('live'); const sp = S.ispeed, z = isize(), sec = n => n * 1000 / sp;[L.textContent, R.textContent] = S.words === 'initials' || phone ? ['R.', 'K'] : ['Remi', 'Karlin'];
-    // no Havas work here, whatever page it is on, and no screenshots of apps: they do not sit well next to photographs
+  // the pictures of the row, asked for as soon as this file runs. No Havas work here, whatever page it is on, and no screenshots of apps: they do not sit well next to photographs
+  const names = () => {
     const own = p => list(p).filter(x => !x.id.startsWith('havas-')), at = (p, n) => own(p)[n] && cover(own(p)[n]).img, eight = [0, 1, 2, 3, 4, 5, 6, 7];
-    const pool = (S.flash === 'video' ? own('video').map(p => cover(p).img) : eight.flatMap(n => [at('video', n), PHOTOS[n * 3 % PHOTOS.length].img, at('art', n)])).filter(Boolean);
-    const loads = [...pool.slice(0, S.icount), 'm/portrait.jpg'].map(ready);
-    const all = [L, bl, br, R], near = z * .3, edge = bl.offsetWidth + z * .28 + Math.max(L.offsetWidth, R.offsetWidth); brackets(near); // edge: what stands on each side of the pictures
-    await tween(sec(.5), slowdown, t => { see(all, t); all.forEach(e => e.style.translate = `0 ${20 * (1 - t)}px`) }); if (k !== token) return;
-    // all loading is waited for here, behind the name. Once the pictures start, nothing may hold them up any more
-    const [im] = await Promise.all([Promise.all(loads), hostReady, pause(sec(.6))]); if (k !== token) return; host.layout(); host.prepare();
+    const pool = (S.flash === 'video' ? own('video').map(p => cover(p).img) : eight.flatMap(n => [at('video', n), PHOTOS[n * 3 % PHOTOS.length].img, at('art', n)])).filter(Boolean); return [...pool.slice(0, S.icount), 'm/portrait.jpg'];
+  };
+  let asked = S.intro && !calm && (!S.paths || location.pathname === '/') ? (src => ({ key: src.join(), loads: src.map(ready) }))(names()) : null;
+  const stack = () => { const src = names(), was = asked; asked = null; return was?.key === src.join() ? was.loads : src.map(ready) }; // used once: a picture can only lie in one row
+  async function play() {
+    const k = ++token; tweens.clear(); halt(); hush(0); closeProject(true); rest = false; S.arrange = false; flick.textContent = pile.textContent = ''; intro.classList.remove('live', 'under'); unframe(); see([L, R, bl, br, flick, pile], 0);
+    leavePage(page); page = 'home'; tabs(); on.page(page); const home = $('#home'), po = $('.pola'); home.scrollTop = 0; words(); host?.gone(); home.classList.add('wait');
+    if (!S.intro || calm) { begin(); chrome(false); await hostReady; if (k !== token) return; home.classList.remove('wait'); host.enter(calm); return }
+    chrome(true); intro.classList.add('live'); const sp = S.ispeed, z = isize(), sec = n => n * 1000 / sp;[L.textContent, R.textContent] = S.words === 'initials' || phone ? ['R.', 'K'] : ['Remi', 'Karlin'];
+    const loads = stack(), all = [L, bl, br, R], near = z * .3, edge = bl.offsetWidth + z * .28 + Math.max(L.offsetWidth, R.offsetWidth); // edge: what stands on each side of the pictures
+    const t0 = performance.now(), rise = brackets(near); rise.forEach(([e, p]) => { e.style.transform = p.transform; glide(e, { opacity: 0, translate: '0 20px' }, { opacity: 1, translate: '0 0' }, sec(.45), 'cubic-bezier(0,0,0,1)') });
+    // the pictures are light and were asked for before anything else. On a slow line the row is made of those that have come after a second, the portrait always among them
+    const im = []; loads.forEach((p, n) => p.then(i => im[n] = i)); await Promise.race([Promise.all(loads), Promise.all([pause(1000), loads.at(-1)])]); if (k !== token) return;
     // the row: sizes differ a little, proportions stay as they are
-    const seen = im.filter((i, n) => i.naturalWidth || n === im.length - 1), N = seen.length, rnd = rng(S.seed * 17 + 3), room = W - 2 * (edge + z * .3 + (phone ? 12 : 40)), big = clamp(Math.min(W / 1440, H / 860), 1, 1.7), side = Math.min(S.fsize * big, room * .42, H * .36);
+    const seen = Object.values(im).filter((i, n, a) => i.naturalWidth || n === a.length - 1), N = seen.length, rnd = rng(S.seed * 17 + 3), room = W - 2 * (edge + z * .3 + (phone ? 12 : 40)), big = clamp(Math.min(W / 1440, H / 860), 1, 1.7), side = Math.min(S.fsize * big, room * .42, H * .36);
     const row = seen.map((i, n) => { const a = (i.naturalWidth || 4) / (i.naturalHeight || 5), q = side * (n === N - 1 ? 1.1 : [.82, 1.12, .94, 1.2, .76, 1.04][n % 6] + (rnd() - .5) * .1), c = Math.min(1, H * .6 / (q / Math.sqrt(a))); return { i, w: q * Math.sqrt(a) * c, h: q / Math.sqrt(a) * c, a } });
     const step = N > 1 ? Math.max(4, Math.min(S.istep * big, (room - row[0].w / 2 - row[N - 1].w / 2) / (N - 1))) : 0; 
     // put down by hand: the steps are uneven, and no two neighbours lie at the same height
@@ -286,28 +296,33 @@ window.Site = function (root, S, on) {
     const me = row[N - 1]; pile.style.opacity = 1;
     row.forEach(r => { r.i.alt = ''; r.e = r === me ? flick : r.i; (r === me ? flick : pile).append(r.i); r.e.style.cssText = `width:${r.w}px;height:${r.h}px;opacity:0`; r.at = (y, o = 1) => { r.e.style.opacity = o; place(r.e, r.x - r.w / 2, H / 2 - r.h / 2 + r.y + y) } });
     // the brackets start to open, and the first picture follows as soon as there is room for it
-    const gap = S.igap / 1000, soft = .2, runs = gap * (N - 1) + soft; tween(sec(.62), wide, t => brackets(mix(near, far, t)));
-    await tween(sec(runs), lin, t => row.forEach((r, n) => r.at(0, clamp((t * runs - n * gap) / soft, 0, 1))), sec(.2)); if (k !== token) return;
-    await pause(sec(phone ? .05 : .32)); if (k !== token) return; const leave = phone ? brisk : natural; // on a phone the portrait sets off at once
+    // All of it is handed to the browser at once, before the objects take the processor
+    const gap = sec(S.igap / 1000), wait = Math.max(0, sec(.3) - performance.now() + t0), wide = brackets(far);
+    const down = [...wide.map(([e, p], n) => glide(e, rise[n][1], p, sec(.62), 'cubic-bezier(.3,0,.1,1)', wait)), ...row.map((r, n) => { r.at(0, 0); return glide(r.e, { opacity: 0 }, { opacity: 1 }, sec(.2), 'linear', wait + sec(.14) + n * gap) })];
+    const runs = wait + sec(.34) + (N - 1) * gap; if (!near3d) hush(4000, runs); requestAnimationFrame(() => requestAnimationFrame(begin));
+    await Promise.all(down); if (k !== token) return;
+    // the row lies still for a moment. If the objects are almost done it lies a little longer, so that the pin can come down with the photo
+    await nap(sec(phone ? .05 : .2)); if (near3d) await Promise.race([hostReady, nap(sec(.35))]); if (k !== token) return;
+    const h3 = host, leave = phone ? brisk : natural; if (h3) { h3.layout(); h3.prepare() } else home.classList.add('on'); hush(sec(1) + 200); // h3: the objects, if they are ready
     // everything but the portrait fades while it sets off
     tween(sec(.26), lin, t => { see(all, 1 - t); row.forEach(r => r !== me && r.at(0, 1 - t)) });
     // the portrait lands as the polaroid and the pin comes down with it, while the menu comes in and the objects fall onto the page.
     // On the way it takes on all that the polaroid has: the reflection, the lean, the paper. So nothing changes once it is there
     const pw = po.offsetWidth, ph = po.offsetHeight, q = { x: po.offsetLeft + pw * .07, y: po.offsetTop + ph * .06, w: pw * .86, h: ph * .76 };
-    const ox = po.offsetLeft + pw / 2 - q.x, oy = po.offsetTop + ph * host.PIN - q.y, lean = host.lean; // the pin, seen from the corner of the picture: the photo turns around it
-    po.style.opacity = 0; intro.classList.add('under'); host.pin(sec(1), leave); const soon = (ms, f) => pause(ms).then(() => k === token && f());
-    soon(sec(.55), () => { intro.classList.remove('live'); chrome(false); home.classList.remove('wait'); host.enter(false, phone ? sec(.4) : 0) }); tween(sec(.3), lin, t => po.style.opacity = t, sec(phone ? .24 : .36)); // the paper. On a phone the objects wait for the photo: drawing them would make it stutter
+    const ox = po.offsetLeft + pw / 2 - q.x, oy = po.offsetTop + ph * .042 - q.y, lean = h3 ? h3.lean : { x: 0, y: 0, z: 0 }; // the pin, seen from the corner of the picture (PIN in scene/host.js): the photo turns around it
+    po.style.opacity = 0; intro.classList.add('under'); h3?.pin(sec(1), leave); const soon = (ms, f) => pause(ms).then(() => k === token && f());
+    soon(sec(.55), () => { intro.classList.remove('live'); chrome(false); home.classList.remove('wait'); h3?.enter(false, phone ? sec(.4) : 0) }); tween(sec(.3), lin, t => po.style.opacity = t, sec(phone ? .24 : .36)); // the paper. On a phone the objects wait for the photo: drawing them would make it stutter
     await tween(sec(1), leave, t => {
       const w = mix(me.w, q.w, t), h = mix(me.h, q.h, t), f = flick.style; f.width = w + 'px'; f.height = h + 'px'; f.transformOrigin = `${ox * w / q.w}px ${oy * h / q.h}px`; f.setProperty('--k', clamp(t / .8, 0, 1).toFixed(3)); f.setProperty('--gl', lean.y.toFixed(2));
       f.transform = `translate(${mix(me.x - me.w / 2, q.x, t)}px,${mix(H / 2 + me.y - me.h / 2, q.y, t)}px) perspective(900px) rotateZ(${S.tilt * t + lean.z}deg) rotateX(${lean.x}deg) rotateY(${lean.y}deg)`;
       // the paper is under the photo all the way, at the same angle and size
       const u = w / q.w, v = h / q.h, p = po.style; p.scale = `${u} ${v}`; p.rotate = `${S.tilt * (t - 1)}deg`; p.translate = `${mix(me.x - me.w / 2, q.x, t) + ox * u - q.x - ox}px ${mix(H / 2 + me.y - me.h / 2, q.y, t) + oy * v - q.y - oy}px`;
     }); if (k !== token) return;
-    flick.style.opacity = 0; unframe(); pile.textContent = '';
+    flick.style.opacity = 0; unframe(); pile.textContent = ''; hush(0); if (!h3) hostReady.then(() => { if (k === token) host.enter() });
   }
   function skip() {
     if (!intro.classList.contains('live')) return false;
-    const k = ++token; tweens.clear(); intro.classList.remove('live'); see([L, R, bl, br, flick, pile], 0); chrome(false); unframe(); hostReady.then(() => { if (k === token) { $('#home').classList.remove('wait'); host.enter() } }); return true;
+    const k = ++token; tweens.clear(); halt(); hush(0); begin(); intro.classList.remove('live'); see([L, R, bl, br, flick, pile], 0); chrome(false); unframe(); $('#home').classList.remove('wait'); if (!host) $('#home').classList.add('on'); hostReady.then(() => { if (k === token) host.enter() }); return true;
   }
 
   // ---- addresses ----
@@ -341,7 +356,17 @@ window.Site = function (root, S, on) {
   // Every page but the landing one is opened by an object (scene/host.js). The object says how much of the page may be seen.
   // where the cursor is, known from the first moment: the 3D scene loads later, and the photo should lean before it lands, not after
   const cursor = {}; addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && !host) { cursor.x = e.clientX; cursor.y = e.clientY } }, { passive: true });
-  let host = null; const hostReady = new Promise(ok => { const start = () => window.Host(root, S, { cursor, mark: on.mark, save: on.save, open: (p, by) => p === 'squeegee' ? pull() : go(p, false, by), about: () => toAbout(), link: (id, b) => { opener = b; if (id.startsWith('film:')) go('photo', false, 'photo', id.slice(5)); else if (id === WEAR.ticket) pull('ticket'); else project(byId(id)) } }).then(h => { host = h; host.size(W, H); wireBook(); ok() }); window.Host ? start() : addEventListener('host', start, { once: true }) });
+  /** The polaroid and the text under it. z: how far the photo has swung. Until the objects are there, the room they will take is kept free. */
+  function place3d(z = 0) {
+    const D = Math.max(H, 660), u = clamp(Math.min(W / 1440, D / 860), .6, 1.3), pw = S.pola * (phone ? .92 : u), po = $('.pola'), who = $('.who');
+    po.style.width = pw + 'px'; po.style.height = pw * 1.22 + 'px'; po.style.left = W / 2 - pw / 2 + 'px'; po.style.top = (phone ? 84 : 88 * Math.max(.92, u)) + 'px'; po.style.transform = `perspective(900px) rotateZ(${S.tilt + z}deg)`;
+    const top = po.offsetTop + pw * 1.22 + (phone ? 34 : 34 * u), tw = phone ? W - 40 : Math.min(470, W * .36); who.style.width = tw + 'px'; who.style.left = W / 2 - tw / 2 + 'px'; who.style.top = top + 'px'; const below = top + who.offsetHeight;
+    if (!host) $('#desk').style.height = (phone ? below + 44 + 3 * ((W / 2 - 16) * .82 + 90) : D) + 'px'; return { D, u, pw, below };
+  }
+  $('#home').classList.add('bare'); // no names of objects on the page before the objects
+  // begin: the objects are built from here on. In the opening that is once the row of pictures is in the browser's hands
+  let begin; const begun = new Promise(r => begin = r);
+  let host = null; const hostReady = new Promise(ok => { const start = () => begun.then(() => window.Host(root, S, { turn: buildTurn, place: place3d, near: () => { near3d = true; if (performance.now() < quietFrom) quietTo = 0 }, cursor, mark: on.mark, save: on.save, open: (p, by) => p === 'squeegee' ? pull() : go(p, false, by), about: () => toAbout(), link: (id, b) => { opener = b; if (id.startsWith('film:')) go('photo', false, 'photo', id.slice(5)); else if (id === WEAR.ticket) pull('ticket'); else project(byId(id)) } }).then(h => { host = h; host.size(W, H); $('#home').classList.remove('bare'); wireBook(); ok() })); window.Host ? start() : addEventListener('host', start, { once: true }) });
   let homeY = 0, via = 'photo'; const thing = p => p === 'photo' ? via : p; // Photography opens with the Olympus or with the Sony. Back plays the one that opened it
   // the search (search.js): on the map the photos that match grow and the rest shrink, on a phone only the ones that match are shown
   let scores = null; const cell = (src, ar, alt = '') => `<img src="${src}" alt="${esc(alt)}" loading="lazy" style="aspect-ratio:${ar}">`;
@@ -393,7 +418,7 @@ window.Site = function (root, S, on) {
   }
   async function go(to, past, by, words) {
     if (to === 'about') to = 'home'; if (S.paths && !past && (to === page || (open && worn && to === 'home'))) note({ p: to }); if (to === 'squeegee') return page === 'home' ? pull() : undefined; if (worn && to === 'home') { token++; return open ? closeProject() : wipe() } if (open) closeProject(false, true); if (to === page) { if (to === 'home') $('#home').scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return }
-    const k = ++token, from = page; tweens.clear(); see([L, R, bl, br, flick, pile], 0); intro.classList.remove('live'); chrome(false); unframe(); $('#home').classList.remove('wait'); hover(null); S.arrange = false; rest = false; films();
+    const k = ++token, from = page; tweens.clear(); halt(); hush(0); begin(); see([L, R, bl, br, flick, pile], 0); intro.classList.remove('live'); chrome(false); unframe(); $('#home').classList.remove('wait'); hover(null); S.arrange = false; rest = false; films();
     await hostReady; if (k !== token) return; tidy(); page = to; tabs(); on.page(to); $('#eject').hidden = true; $('#book').classList.remove('on'); if (!past) note({ p: to });
     if (from === 'home') homeY = $('#home').scrollTop;
     if (to === 'home') { parting.add(from); $('#home').scrollTop = phone && past === true ? homeY : 0; if (from === 'dev' && !calm) { devOn = false; dev.refresh(); const c = await dev.paint(devBox, W, H, ready); if (k !== token) return; host.paint(c) } for (const p of ORDER) if (p !== from) leaveQuiet(p, from); await host.close(thing(from), rv => k === token && uncover(from, rv)); if (k === token) { parting.delete(from); leavePage(from); items = []; tabs() } return }
@@ -801,7 +826,7 @@ window.Site = function (root, S, on) {
   function resize(w, h) {
     const was = phone; W = w; H = h; phone = w < 700; root.classList.toggle('phone', phone); root.classList.toggle('mid', w < 900); phone ? $('#dock').append($('#tabs')) : $('#nav').insertBefore($('#tabs'), $('#aboutBtn')); look();
     if (was !== phone) { items.forEach(drop); $('#photo iframe')?.remove(); $('#photo .cols')?.remove(); if (page === 'photo') { photoOn(); $('#photo').classList.add('on') } if (page === 'dev') devBuild(); hover(null) }
-    words(); host?.size(W, H); about.measure(); layout(); if (rest) settle(); else films(); if (page === 'video' && !$('#eject').hidden) ejectAt();
+    words(); host ? host.size(W, H) : place3d(); about.measure(); layout(); if (rest) settle(); else films(); if (page === 'video' && !$('#eject').hidden) ejectAt();
   }
   let q = 0;
   return {

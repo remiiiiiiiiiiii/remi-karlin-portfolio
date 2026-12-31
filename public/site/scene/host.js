@@ -23,7 +23,8 @@ const NAME = { video: 'Video', photo: 'Photography', art: 'Art direction', dev: 
 export const PIN = .042; // where the pin goes in, as a share of the height of the polaroid
 export async function Host(root, S, cb) {
   const $ = q => root.querySelector(q), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, canvas = $('#three'), desk = $('#home'), hits = $('#hits'), glare = $('#glare'), note = $('#note'), pola = $('.pola');
-  const stage = Stage(canvas); await document.fonts.load('700 20px Nohemi').catch(() => { });
+  const turn = cb.turn || (() => new Promise(r => setTimeout(r))); // the work below is cut into steps, and each one asks for its turn: the opening is playing in front of it
+  const stage = Stage(canvas); stage.turn = turn; await document.fonts.load('700 20px Nohemi').catch(() => { });
   let W = 1, H = 1, phone = false, D = 1, px = 0, py = 0, tx = 0, ty = 0, raf = 0, last = 0, ticking = false, dirty = true, busy = null, screen = null, seen = -1;
   const T = {}, anims = new Set();
   // the card, the ticket and the film roll are for larger screens. A phone never builds them, and a narrow window puts them away
@@ -38,15 +39,16 @@ export async function Host(root, S, cb) {
     const [mod, name, line, k, at, roll, mid] = THINGS[p], plain = !ORDER.includes(p), b = document.createElement(plain ? 'div' : 'button'); b.className = plain ? 'hit plain' : 'hit'; b.dataset.o = p;
     if (p !== 'pin') { if (plain) b.setAttribute('role', LINK[p] ? 'group' : 'img'); b.setAttribute('aria-label', `${name}. ${line}${plain ? '' : ` Opens ${NAME[pageOf(p)]}`}`); b.innerHTML = plain ? `<span class="tag"><b class="own">${name}</b><i>${line}</i>${LINK[p] ? `<button class="to">${LINK[p][0]}</button>` : ''}</span>` : `<span class="tag"><b>${NAME[pageOf(p)]}</b><i>${name}. ${line}</i></span>`; hits.append(b); const to = b.querySelector('.to'); if (to) { to.onpointerdown = e => e.stopPropagation(); to.onclick = e => { e.stopPropagation(); cb.link(LINK[p][1], b) } } if (plain) { b.tabIndex = 0; b.addEventListener('keydown', e => { if (e.target === b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); cb.link(LINK[p][1], b) } }) } }
     const o = T[p] = { p, b, k, at, roll: roll * Math.PI / 180, mid, cast: true, x: 0, y: 0, w: 0, h: 0, hov: 0, hovT: 0, drop: 1, t: 0, o: null, snap: null, far: false, in: 0 };
-    try { o.o = await (await import(`./${mod}.js`)).create({ stage, reduced: calm }); o.g = new stage.THREE.Group(); o.g.visible = false; o.g.add(o.o.root); stage.add(o.g) } catch (e) { console.error(mod, e); if (PAGE[p] || plain) { b.remove(); ALL.splice(ALL.indexOf(p), 1); return } b.classList.add('flat') } // without its model the second camera is left out: its page has another way in
+    try { const m = await import(`./${mod}.js`); await turn(); o.o = await m.create({ stage, reduced: calm }); o.g = new stage.THREE.Group(); o.g.visible = false; o.g.add(o.o.root); stage.add(o.g) } catch (e) { console.error(mod, e); if (PAGE[p] || plain) { b.remove(); ALL.splice(ALL.indexOf(p), 1); return } b.classList.add('flat') } // without its model the second camera is left out: its page has another way in
     hand(o);
   }));
 
+  cb.near?.();
   // the shaders are built in the background while the intro plays; without this the first frame freezes for a second or two
   await Promise.race([stage.R.compileAsync(stage.scene, stage.cam), new Promise(r => setTimeout(r, 6000))]).catch(() => { });
   { // and the pictures go to the graphics card one by one
     const seen = new Set(); for (const p of ALL) T[p].g?.traverse(m => { for (const x of [m.material].flat()) if (x) for (const v of [...Object.values(x), ...Object.values(x.uniforms || {}).map(u => u.value)]) if (v?.isTexture && v.image && !v.isRenderTargetTexture) seen.add(v) });
-    let n = performance.now(); for (const v of seen) { try { stage.R.initTexture(v) } catch { } if (performance.now() - n > 12) { await new Promise(r => setTimeout(r)); n = performance.now() } }
+    let n = performance.now(); for (const v of seen) { try { stage.R.initTexture(v) } catch { } if (performance.now() - n > 12) { await turn(); n = performance.now() } }
   }
 
   // ---- the polaroid hangs from its pin: it turns a little with the cursor, and swings when it is pulled. It never leaves its place ----
@@ -140,9 +142,7 @@ export async function Host(root, S, cb) {
   let held = false, order = null; // the order on a phone, once shuffled
   function layout() {
     ALL.forEach(p => { if (T[p]?.snap) { melt(T[p]); if (busy && p !== busy) T[p].drop = 1 } }); phone = W < 700; crew(); // while a page is open its neighbours stay away, they land again on the way back
-    D = Math.max(H, 660); const u = clamp(Math.min(W / 1440, D / 860), .6, 1.3), pw = S.pola * (phone ? .92 : u), po = pola, who = $('.who'), box = $('#desk');
-    po.style.width = pw + 'px'; po.style.height = pw * 1.22 + 'px'; po.style.left = W / 2 - pw / 2 + 'px'; po.style.top = (phone ? 84 : 88 * Math.max(.92, u)) + 'px'; po.style.transform = `perspective(900px) rotateZ(${S.tilt + swing.z}deg)`;
-    const top = po.offsetTop + pw * 1.22 + (phone ? 34 : 34 * u), tw = phone ? W - 40 : Math.min(470, W * .36); who.style.width = tw + 'px'; who.style.left = W / 2 - tw / 2 + 'px'; who.style.top = top + 'px'; const below = top + who.offsetHeight;
+    const { D: d, u, pw, below } = cb.place(swing.z), po = pola, box = $('#desk'); D = d; // the polaroid and the text under it: site.js places them, they are there before the objects are
     if (T.pin) { const o = T.pin; o.w = pw * .108; o.x = W / 2; o.y = po.offsetTop + pw * 1.22 * PIN } tell(null);
     for (const p of ALL) { const o = T[p]; o.lift = o.spin = 0; for (const a of [...anims]) if (a.o === o && a.k === 'mx') { anims.delete(a); a.done(false) } }
     const lie = (phone && order || ALL).filter(p => p !== 'pin' && T[p]), pad = 8, put = o => Object.assign(o.b.style, { width: o.w + pad * 2 + 'px', height: Math.max(o.h, 44) + pad * 2 + 'px', transform: `translate(${o.x - o.w / 2 - pad}px,${o.y - o.h / 2 - pad}px)` });
@@ -247,7 +247,7 @@ export async function Host(root, S, cb) {
   if (!calm) {
     size(root.clientWidth || innerWidth, root.clientHeight || innerHeight);
     for (const [p, times] of [['video', [0, .3, .5, 1]], ['photo', [0, .3, .5, .7]], ['sony', [0, .3, .5, .7]], ['art', [0, .5, 1]], ['dev', [0, .4, 1]], ['squeegee', [0, .2, .5, .7]], ['card', [0]], ['ticket', [0]], ['film', [0]], ['pin', [0]]]) for (const t of times) {
-      if (!T[p]?.o) continue; await new Promise(r => setTimeout(r, 30)); T[p].t = t; T[p].drop = 0; try { draw() } catch { } T[p].t = 0; T[p].drop = 1;
+      if (!T[p]?.o) continue; await turn(); T[p].t = t; T[p].drop = 0; try { draw() } catch { } T[p].t = 0; T[p].drop = 1;
     }
   }
 

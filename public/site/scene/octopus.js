@@ -3,7 +3,7 @@ import { THREE, roundShape, extrude, mesh, canvasTex, loadTex, loadImage } from 
 import { lying, face } from './flat.js';
 const W = 85.6, H = 54, D = 1.1, R = 3.3;
 export async function create({ stage, base = new URL('../', import.meta.url).href }) {
-  const [art, koi] = await Promise.all([loadTex(base + 'm/octopus.webp'), loadImage(base + 's/b1nbags-koi.webp')]);
+  const [art, koi] = await Promise.all([loadTex(base + 'm/octopus.webp'), loadImage(base + 's/b1nbags-koi.webp')]); await stage.turn();
   const body = new THREE.Group(), shape = roundShape(W, H, R);
   body.add(mesh(extrude(shape, D, .22, 3, 12), new THREE.MeshStandardMaterial({ color: 0xf1f1f3, roughness: .45 })));
   const front = face(shape, W, H, new THREE.MeshPhysicalMaterial({ map: art, roughness: .42, clearcoat: .18, clearcoatRoughness: .2, specularIntensity: .25, envMapIntensity: .06 })); front.scale.setScalar(.996); front.position.z = D / 2 + .02; body.add(front);
